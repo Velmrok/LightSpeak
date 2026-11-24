@@ -9,7 +9,9 @@ module.exports = defineConfig([
   {
     files: ["**/*.ts"],
     extends: [
+      eslint.configs.recommended,
       tseslint.configs.recommendedTypeChecked,
+      angular.configs.tsRecommended,
     ],
     languageOptions: {
       parserOptions: {

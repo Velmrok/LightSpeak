@@ -9,5 +9,5 @@ import { RouterLink } from '@angular/router';
   templateUrl: './item-list.component.html',
 })
 export class ItemListComponent {
-  items = ITEMS;
+  public items = ITEMS;
 }

@@ -1,13 +1,13 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { NavbarComponent } from './components/navbar/navbar.component';
+import { HeaderComponent } from './components/header/header.component';
 
 @Component({
-  imports: [RouterOutlet, NavbarComponent],
   selector: 'app-root',
-  styleUrl: './app.scss',
+  imports: [RouterOutlet, HeaderComponent],
   templateUrl: './app.html',
+  styleUrl: './app.scss',
 })
 export class AppComponent {
-  protected readonly title = signal('projekt');
+  protected readonly title = signal('Frontend');
 }

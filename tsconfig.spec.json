@@ -10,5 +10,5 @@
   "include": [
     "src/**/*.d.ts",
     "src/**/*.spec.ts"
-  ]
+, "src/app/components/servers/servers-list/servers-list.component.spec.ts", "src/app/components/servers/channel-create-form/channel-create-form.component.spec.ts"  ]
 }

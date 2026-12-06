@@ -40,8 +40,14 @@ public sealed class KeycloakAdminClient(HttpClient http, IConfiguration config)
             ["client_secret"] = secret,
         });
 
-        var resp = await http.PostAsync("protocol/openid-connect/token", form, ct);
-        resp.EnsureSuccessStatusCode();
+        var resp = await http.PostAsync("realms/lightspeak/protocol/openid-connect/token", form, ct);
+
+        if (!resp.IsSuccessStatusCode)
+        {
+            var error = await resp.Content.ReadAsStringAsync(ct);
+            throw new InvalidOperationException(
+                $"Keycloak admin token request failed: POST {resp.RequestMessage?.RequestUri} -> {(int)resp.StatusCode}. Body: {error}");
+        }
 
         var json = await resp.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
         return json.GetProperty("access_token").GetString()!;

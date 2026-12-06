@@ -4,6 +4,7 @@ using Common.Dto;
 using Duende.AccessTokenManagement;
 using Duende.AccessTokenManagement.OpenIdConnect;
 using Gateway.src;
+using Gateway.src.Auth;
 using Gateway.src.Extensions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -60,8 +61,7 @@ app.MapPost("/api/logout", async ctx =>
 app.MapHealthChecks("api/health");
 
 
-app.MapGet("/api/login", () => Results.Challenge(new AuthenticationProperties { RedirectUri = "/" },
-[OpenIdConnectDefaults.AuthenticationScheme]));
+app.MapPost("/api/login", LoginEndpoint.HandleAsync);
 
 
 app.UseStaticFiles();   

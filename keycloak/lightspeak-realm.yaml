@@ -16,7 +16,7 @@ clients:
     enabled: true
     publicClient: false
     standardFlowEnabled: true
-    directAccessGrantsEnabled: false
+    directAccessGrantsEnabled: true
     attributes:
       pkce.code.challenge.method: S256 
       post.logout.redirect.uris: "$(env:APP_BASE_URL)##$(env:APP_BASE_URL)/api/signout-callback-oidc##$(env:CLIENT_URL)##$(env:CLIENT_URL)/api/signout-callback-oidc"

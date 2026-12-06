@@ -60,6 +60,31 @@ public class AuthTest : TestBase
 
     }
     [Fact]
+    public async Task Login_Returns401_OnInvalidCredentials()
+    {
+        var ct = CancellationToken.None;
+        await WaitForResourceRunningAsync(ResourcesNames.Gateway, ct);
+        var client = CreateClient();
+
+        var resp = await client.PostAsJsonAsync("/api/login",
+            new { username = "nonexistent", password = "wrong" }, ct);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, resp.StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_Returns400_OnEmptyCredentials()
+    {
+        var ct = CancellationToken.None;
+        await WaitForResourceRunningAsync(ResourcesNames.Gateway, ct);
+        var client = CreateClient();
+
+        var resp = await client.PostAsJsonAsync("/api/login",
+            new { username = "", password = "" }, ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
+    }
+    [Fact]
     public async Task Token_IsValid_AfterLogin()
     {
         var ct = CancellationToken.None;

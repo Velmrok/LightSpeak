@@ -1,0 +1,14 @@
+:host {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 320px;
+  width: 100%;
+}

@@ -3,10 +3,11 @@ import { AuthService } from '../../services/auth-service';
 import { HomeService } from '../../services/home-service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ServersListComponent } from '../servers/servers-list/servers-list.component';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-header',
-  imports: [ServersListComponent],
+  imports: [ServersListComponent,RouterLink],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })

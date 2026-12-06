@@ -10,7 +10,7 @@
         <button type="submit">Wyloguj</button>
     </form>
     } @else {
-    <button (click)="auth.login()">Zaloguj</button>
+    <a routerLink="/login" class="btn">Zaloguj</a>
     }
 
     @let h = home();

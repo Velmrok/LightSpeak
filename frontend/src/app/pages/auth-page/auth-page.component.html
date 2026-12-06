@@ -1,0 +1,21 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <input formControlName="username" placeholder="Login" />
+
+  @if (isRegister()) {
+    <input formControlName="email" type="email" placeholder="E-mail" />
+  }
+
+  <input formControlName="password" type="password" placeholder="Hasło" />
+
+  @if (errorMsg()) {
+    <p>{{ errorMsg() }}</p>
+  }
+
+  <button type="submit" [disabled]="form.invalid || submitting()">
+    {{ isRegister() ? 'Zarejestruj się' : 'Zaloguj się' }}
+  </button>
+
+  <button type="button" [routerLink]="isRegister() ? '/login' : '/register'">
+    {{ isRegister() ? 'Mam już konto' : 'Nie mam konta' }}
+  </button>
+</form>

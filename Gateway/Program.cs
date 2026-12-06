@@ -62,6 +62,7 @@ app.MapHealthChecks("api/health");
 
 
 app.MapPost("/api/login", LoginEndpoint.HandleAsync);
+app.MapPost("/api/register", RegisterEndpoint.HandleAsync);
 
 
 app.UseStaticFiles();   

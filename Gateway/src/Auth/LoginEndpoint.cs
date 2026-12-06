@@ -33,7 +33,7 @@ public static class LoginEndpoint
         return Results.Ok();
     }
 
-    private static ClaimsPrincipal BuildPrincipal(Dictionary<string, JsonElement> userInfo)
+    public static ClaimsPrincipal BuildPrincipal(Dictionary<string, JsonElement> userInfo)
     {
         var claims = new List<Claim>();
 
@@ -59,7 +59,7 @@ public static class LoginEndpoint
         return new ClaimsPrincipal(identity);
     }
 
-    private static AuthenticationProperties BuildProperties(KeycloakTokens tokens)
+    public static AuthenticationProperties BuildProperties(KeycloakTokens tokens)
     {
         var expiresAt = DateTimeOffset.UtcNow.AddSeconds(tokens.ExpiresIn);
 

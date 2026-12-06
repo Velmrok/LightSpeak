@@ -16,6 +16,12 @@ public static class ServiceRegister
                ?? throw new InvalidOperationException("OpenIDConnectSettings:Authority not set");
            http.BaseAddress = new Uri(authority.TrimEnd('/') + "/");
        });
+        services.AddHttpClient<KeycloakAdminClient>((sp, http) =>
+        {
+            var authority = configuration["OpenIDConnectSettings:Authority"]!;
+            var realmBase = new Uri(authority.TrimEnd('/') + "/");
+            http.BaseAddress = new Uri(realmBase, "../../");
+        });
         return services;
     }
 }

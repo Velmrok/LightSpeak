@@ -38,5 +38,16 @@ public sealed class KeycloakTokenClient(HttpClient http, IConfiguration config)
 
         return await resp.Content.ReadFromJsonAsync<Dictionary<string, JsonElement>>(cancellationToken: ct);
     }
+    public async Task LogoutAsync(string refreshToken, CancellationToken ct)
+    {
+        var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["client_id"] = config["OpenIDConnectSettings:ClientId"]!,
+            ["client_secret"] = config["OpenIDConnectSettings:ClientSecret"]!,
+            ["refresh_token"] = refreshToken,
+        });
+
+        await http.PostAsync("protocol/openid-connect/logout", form, ct);
+    }
 }
 

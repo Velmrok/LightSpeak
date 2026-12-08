@@ -7,9 +7,7 @@
 
     @if (auth.getUser(); as user) {
     <span>{{ user.username }}</span>
-    <form method="post" action="/api/logout">
-        <button type="submit">Wyloguj</button>
-    </form>
+        <button (click)="logout()">Wyloguj</button>
     } @else {
     <a routerLink="/login" class="btn">Zaloguj</a>
     }

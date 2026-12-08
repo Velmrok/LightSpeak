@@ -1,9 +1,10 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, Service, signal } from '@angular/core';
-import { catchError, Observable, of, retry, switchMap, tap, throwError, timer } from 'rxjs';
+import { catchError, map, Observable, of, retry, switchMap, tap, throwError, timer } from 'rxjs';
 import { User } from '../models/user';
 import { LoginCredentials, RegisterCredentials } from '../models/auth';
 import { TranslocoService } from '@jsverse/transloco';
+import { ApiResponse } from '../models/api.response';
 
 
 
@@ -16,16 +17,17 @@ export class AuthService {
   public readonly isLoggedIn = computed(() => this.user() !== null);
 
   public loadUser(): Observable<User | null> {
-    return this.http.get<User>('/api/profile/me').pipe(
+    return this.http.get<ApiResponse<User>>('/api/profile/me').pipe(
       retry({
         count: 2,
         delay: (err: HttpErrorResponse) =>
           err.status === 404 ? timer(1000) : throwError(() => err),
       }),
-      tap((user) => {
-        this.user.set(user);
-        this.transloco.setActiveLang(user.language);
+      tap((response) => {
+        this.user.set(response.data);
+        this.transloco.setActiveLang(response.data.language);
       }),
+      map((response) => response.data),
       catchError(() => {
         this.user.set(null);
         return of(null);
@@ -40,6 +42,14 @@ export class AuthService {
   public login(creds: LoginCredentials): Observable<User | null> {
     return this.http.post<void>('/api/login', creds, { withCredentials: true }).pipe(
       switchMap(() => this.loadUser()),
+    );
+  }
+  public logout(): Observable<void> {
+    console.log('Logging out...');
+    return this.http.post<void>('/api/logout', {}, { withCredentials: true }).pipe(
+      tap(() => {
+        this.clear();
+      }),
     );
   }
   public register(creds: RegisterCredentials): Observable<User | null> {

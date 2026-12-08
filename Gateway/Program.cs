@@ -58,12 +58,17 @@ app.MapGet("/api", () => "Hello World!");
 
 
 
-app.MapPost("/api/logout", async ctx =>
+app.MapPost("/api/logout", async (HttpContext ctx, KeycloakTokenClient keycloak, CancellationToken ct) =>
 {
+    var refreshToken = await ctx.GetTokenAsync("refresh_token");
+    if (refreshToken is not null)
+    {
+        await keycloak.LogoutAsync(refreshToken, ct);
+    }
+
     await ctx.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-    await ctx.SignOutAsync(OpenIdConnectDefaults.AuthenticationScheme, new AuthenticationProperties { RedirectUri = "/" });
-    
-}).RequireAuthorization();
+    return Results.NoContent();
+});
 
 app.MapHealthChecks("api/health");
 

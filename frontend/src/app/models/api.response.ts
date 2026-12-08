@@ -15,3 +15,11 @@ export interface ErrorItem{
     code:string;
     details:string;
 }
+
+export function isErrorResponse(body: unknown): body is ErrorResponse {
+  return (
+    typeof body === 'object' &&
+    body !== null &&
+    typeof (body as ErrorResponse).code === 'string'
+  );
+}

@@ -1,0 +1,15 @@
+{
+    "auth": {
+        "login": "Zaloguj się",
+        "logout": "Wyloguj",
+        "register": "Zarejestruj się",
+        "username": "Username",
+        "password": "Hasło",
+        "confirmPassword": "Potwierdź Hasło",
+        "switchToRegister": "Nie masz konta? Zarejestruj się",
+        "switchToLogin": "Masz już konto? Zaloguj się",
+        "InvalidCredentials": "Nieprawidłowy username lub hasło.",
+        "UserAlreadyExists": "Użytkownik o takim username już istnieje."
+    },
+    "UnexpectedError": "Coś poszło nie tak. Spróbuj ponownie."
+}

@@ -1,4 +1,4 @@
-<form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
+<form *transloco="let t" class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
   <input class="auth-input" formControlName="username" placeholder="Login" />
 
   @if (isRegister()) {
@@ -8,14 +8,14 @@
   <input class="auth-input" formControlName="password" type="password" placeholder="Hasło" />
 
   @if (errorMsg(); as msg) {
-    <p class="auth-error">{{ msg }}</p>
+    <p class="auth-error">{{ t(msg) }}</p>
   }
 
   <button class="auth-submit" type="submit" [disabled]="form.invalid || submitting()">
-    {{ isRegister() ? 'Zarejestruj się' : 'Zaloguj się' }}
+    {{ isRegister() ? t('auth.register') : t('auth.login') }}
   </button>
 
   <button class="auth-switch" type="button" [routerLink]="isRegister() ? '/login' : '/register'">
-    {{ isRegister() ? 'Mam już konto' : 'Nie mam konta' }}
+    {{ isRegister() ? t('auth.switchToLogin') : t('auth.switchToRegister') }}
   </button>
 </form>

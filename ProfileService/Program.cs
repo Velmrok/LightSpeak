@@ -71,7 +71,8 @@ app.MapGet("/me", async (HttpContext ctx, IProfileApplicationService profileServ
             Id: user.Id,
             Username: user.Username,
             AvatarUrl: user.AvatarUrl,
-            Email: user.Email 
+            Email: user.Email ,
+            Language: user.Language
         )
     );
 }).RequireAuthorization();

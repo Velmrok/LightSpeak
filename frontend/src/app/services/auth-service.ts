@@ -3,12 +3,14 @@ import { computed, inject, Injectable, Service, signal } from '@angular/core';
 import { catchError, Observable, of, retry, switchMap, tap, throwError, timer } from 'rxjs';
 import { User } from '../models/user';
 import { LoginCredentials, RegisterCredentials } from '../models/auth';
+import { TranslocoService } from '@jsverse/transloco';
 
 
 
 @Service()
 export class AuthService {
   private http = inject(HttpClient);
+  private transloco = inject(TranslocoService);
 
   private user = signal<User | null>(null);
   public readonly isLoggedIn = computed(() => this.user() !== null);
@@ -20,7 +22,10 @@ export class AuthService {
         delay: (err: HttpErrorResponse) =>
           err.status === 404 ? timer(1000) : throwError(() => err),
       }),
-      tap((user) => this.user.set(user)),
+      tap((user) => {
+        this.user.set(user);
+        this.transloco.setActiveLang(user.language);
+      }),
       catchError(() => {
         this.user.set(null);
         return of(null);

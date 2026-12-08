@@ -1,0 +1,15 @@
+{
+    "auth": {
+        "login": "Login",
+        "logout": "Logout",
+        "register": "Register",
+        "username": "Username",
+        "password": "Password",
+        "confirmPassword": "Confirm Password",
+        "switchToRegister": "Don't have an account? Register",
+        "switchToLogin": "Already have an account? Login",
+        "invalidCredentials": "Invalid username or password.",
+        "userAlreadyExists": "A user with this username already exists."
+    },
+    "unexpectedError": "Something went wrong. Please try again."
+}

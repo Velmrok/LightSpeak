@@ -3,10 +3,11 @@ import { Component, computed, inject, input, OnInit, signal } from '@angular/cor
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth-service';
+import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-auth-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoModule],
   templateUrl: './auth-page.component.html',
   styleUrl: './auth-page.component.scss',
 })
@@ -54,9 +55,8 @@ export class AuthPageComponent implements OnInit {
   }
 
   private messageFor(err: HttpErrorResponse): string {
-    if (err.status === 401) return 'Niepoprawny login lub hasło.';
-    if (err.status === 409) return 'Taki użytkownik już istnieje.';
-
-    return 'Coś poszło nie tak. Spróbuj ponownie.';
+    if (err.status === 401) return 'auth.invalidCredentials';
+    if (err.status === 409) return 'auth.userAlreadyExists';
+    return 'unexpectedError';
   }
 }

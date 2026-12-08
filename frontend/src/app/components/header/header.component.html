@@ -1,3 +1,4 @@
+@if (auth.isLoggedIn()){
 <header>
     <button routerLink="/home" class="btn-reset logo-button">
         <img src="images/logo.svg" alt="LightSpeak Logo" class="logo" class="logo" />
@@ -18,3 +19,4 @@
         <app-servers-list ></app-servers-list>
     }
 </header>
+}

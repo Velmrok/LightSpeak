@@ -1,14 +1,77 @@
+@use 'variables' as *;
 :host {
   align-items: center;
   display: flex;
   flex: 1;
   justify-content: center;
+  padding: 16px;
 }
 
-form {
+.auth-form {
+  background-color: $surface;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 320px;
+  max-width: 360px;
+  padding: 32px 24px;
   width: 100%;
+}
+
+.auth-input {
+  background-color: $surface-sunken;  
+  border: 1px solid $border-sunken;  
+  border-radius: 8px;
+  color: $text;
+  font: inherit;
+  padding: 12px;
+
+  &::placeholder {
+    color: $text-muted;
+  }
+
+  &:focus-visible {
+    border-color: $primary; 
+    outline: 0;
+  }
+}
+
+.auth-error {
+  align-self: center;
+  color: $error;
+  margin: 0;
+}
+
+.auth-submit {
+  background-color: $primary;
+  border: 0;
+  border-radius: 8px;
+  color: $text-primary;
+  cursor: pointer;  
+  font: inherit;
+  font-weight: 600;
+  padding: 12px;
+  transition: background-color 0.15s,opacity 0.15s;
+
+  &:hover {
+    $background-color: $primary-hover;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.auth-switch {
+  background-color: transparent;
+  border: 0;
+  color: $text;
+  cursor: pointer;
+  font: inherit;
+  padding: 8px;
+
+  &:hover {
+    text-decoration: underline; 
+  }
 }

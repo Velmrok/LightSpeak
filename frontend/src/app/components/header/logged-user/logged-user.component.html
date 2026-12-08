@@ -1,0 +1,10 @@
+<div class="logged-user">
+    <div class="user-info">
+        <button class="avatar-button">
+            <img src="{{ avatarUrl() }}" alt="User Avatar" class="user-avatar" />
+        </button>
+        <span>{{ user().username }}</span>
+    </div>
+    <button (click)="logout()" class="logout-button">Wyloguj</button>
+
+</div>

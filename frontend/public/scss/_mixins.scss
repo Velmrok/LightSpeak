@@ -1,6 +1,6 @@
 @use 'variables' as *;
 
-@mixin server-tile($size: 70px, $radius: 25%, $bg: $surface-sunken, $border: $border-sunken) {
+@mixin server-tile($size: $header-children-height, $radius: 25%, $bg: $surface-sunken, $border: $border-sunken) {
   width: $size;
   height: $size;
   background-color: $bg;
@@ -10,6 +10,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: border-color 0.3s ease;
   &:hover {
     border-color: $primary-hover;
   }

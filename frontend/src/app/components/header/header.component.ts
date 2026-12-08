@@ -6,10 +6,11 @@ import { ServersListComponent } from '../servers/servers-list/servers-list.compo
 import { Router, RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs/internal/operators/switchMap';
 import { of } from 'rxjs';
+import { LoggedUserComponent } from './logged-user/logged-user.component';
 
 @Component({
   selector: 'app-header',
-  imports: [ServersListComponent,RouterLink],
+  imports: [ServersListComponent, RouterLink, LoggedUserComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })
@@ -21,12 +22,5 @@ export class HeaderComponent {
       switchMap((loggedIn) => (loggedIn ? this.homeService.getHome() : of(undefined))),
     ),
   );
-  private router = inject(Router);
-
-  protected logout(): void {
-    this.auth.logout().subscribe({
-      next: () => this.router.navigateByUrl('/login'),
-      error: () => this.router.navigateByUrl('/login'),
-    });
-  }
+  
 }

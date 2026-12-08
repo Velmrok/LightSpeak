@@ -279,7 +279,7 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
 
     public async Task<CallResult<GetChannelMessagesResponse>> GetChannelMessagesAsync(string channelId, int page, int limit, string userId, CancellationToken cancellationToken)
     {
-        
+
         var channel = await db.Channels.FirstOrDefaultAsync(c => c.Id == channelId, cancellationToken);
         var strategy = channel is null ? null : channelStrategyResolver.For(channel);
         if (strategy == null || !await strategy.IsMemberAsync(userId, channel!, cancellationToken))
@@ -298,7 +298,30 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
             .Skip((page - 1) * limit)
             .Take(limit)
             .ToListAsync(cancellationToken);
-        var mappedMessages = messages.Select(m => new ChannelMessage(m.Id,channelId, m.SenderId, m.Content, m.Timestamp)).ToList();
+        var mappedMessages = messages.Select(m => new ChannelMessage(m.Id, channelId, m.SenderId, m.Content, m.Timestamp)).ToList();
         return CallResult.Success(section, new GetChannelMessagesResponse(Messages: mappedMessages));
+    }
+
+    public async Task<CallResult<GetDmChannelsResponse>> GetDmChannelsAsync(string userId, CancellationToken cancellationToken)
+    {
+        var channels = await db.DmChannels
+            .AsNoTracking()
+            .Where(c => c.UserLowId == userId || c.UserHighId == userId)
+            .Select(c => new
+            {
+                ChannelId = c.Id,
+                OtherUserId = c.UserLowId == userId ? c.UserHighId : c.UserLowId,
+                LastMessageAt = c.Messages.Max(m => (DateTime?)m.Timestamp),
+            })
+            .Join(db.UserSnapshots,
+                c => c.OtherUserId,
+                u => u.Id,
+                (c, u) => new { c.ChannelId, c.LastMessageAt, UserId = u.Id, u.Name, u.AvatarUrl })
+            .OrderBy(x => x.LastMessageAt == null)
+            .ThenByDescending(x => x.LastMessageAt)
+            .Select(x => new DmChannelSummary(x.ChannelId,new UserSummary(x.UserId, x.Name, x.AvatarUrl)))
+            .ToListAsync(cancellationToken);
+
+        return CallResult.Success(section, new GetDmChannelsResponse(channels));
     }
 }

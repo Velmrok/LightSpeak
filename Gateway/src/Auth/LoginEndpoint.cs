@@ -61,13 +61,13 @@ public static class LoginEndpoint
 
     public static AuthenticationProperties BuildProperties(KeycloakTokens tokens)
     {
-        var expiresAt = DateTimeOffset.UtcNow.AddSeconds(tokens.ExpiresIn);
+        var accessExpiresAt = DateTimeOffset.UtcNow.AddSeconds(tokens.ExpiresIn);
 
         var props = new AuthenticationProperties
         {
             IsPersistent = true,
             IssuedUtc = DateTimeOffset.UtcNow,
-            ExpiresUtc = expiresAt,
+            ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7), 
         };
 
         props.StoreTokens(new[]
@@ -76,7 +76,7 @@ public static class LoginEndpoint
             new AuthenticationToken { Name = "id_token",      Value = tokens.IdToken },
             new AuthenticationToken { Name = "refresh_token", Value = tokens.RefreshToken },
             new AuthenticationToken { Name = "token_type",    Value = tokens.TokenType },
-            new AuthenticationToken { Name = "expires_at",    Value = expiresAt.ToString("o") },
+            new AuthenticationToken { Name = "expires_at",    Value = accessExpiresAt.ToString("o") },
         });
 
         return props;

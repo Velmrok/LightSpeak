@@ -1,0 +1,16 @@
+@use 'variables' as *;
+
+@mixin server-tile($size: 70px, $radius: 25%, $bg: $surface-sunken, $border: $border-sunken) {
+  width: $size;
+  height: $size;
+  background-color: $bg;
+  color: white;
+  border: 1px solid $border;
+  border-radius: $radius;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  &:hover {
+    border-color: $primary-hover;
+  }
+}

@@ -44,6 +44,24 @@ namespace ServersService.Migrations
                     b.ToTable("ChannelPermissionOverwrites");
                 });
 
+            modelBuilder.Entity("MemberRole", b =>
+                {
+                    b.Property<string>("RolesId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("MemberUserId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("MemberServerId")
+                        .HasColumnType("text");
+
+                    b.HasKey("RolesId", "MemberUserId", "MemberServerId");
+
+                    b.HasIndex("MemberUserId", "MemberServerId");
+
+                    b.ToTable("MemberRole");
+                });
+
             modelBuilder.Entity("ServersService.src.models.Channel", b =>
                 {
                     b.Property<string>("Id")
@@ -110,12 +128,6 @@ namespace ServersService.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("text");
 
-                    b.Property<string>("MemberServerId")
-                        .HasColumnType("text");
-
-                    b.Property<string>("MemberUserId")
-                        .HasColumnType("text");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -133,8 +145,6 @@ namespace ServersService.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ServerId");
-
-                    b.HasIndex("MemberUserId", "MemberServerId");
 
                     b.ToTable("Roles");
                 });
@@ -219,6 +229,21 @@ namespace ServersService.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("MemberRole", b =>
+                {
+                    b.HasOne("ServersService.src.models.Role", null)
+                        .WithMany()
+                        .HasForeignKey("RolesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ServersService.src.models.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberUserId", "MemberServerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ServersService.src.models.ChatMessage", b =>
                 {
                     b.HasOne("ServersService.src.models.Channel", "Channel")
@@ -256,10 +281,6 @@ namespace ServersService.Migrations
                         .HasForeignKey("ServerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("ServersService.src.models.Member", null)
-                        .WithMany("Roles")
-                        .HasForeignKey("MemberUserId", "MemberServerId");
                 });
 
             modelBuilder.Entity("ServersService.src.models.ServerChannel", b =>
@@ -276,11 +297,6 @@ namespace ServersService.Migrations
             modelBuilder.Entity("ServersService.src.models.Channel", b =>
                 {
                     b.Navigation("Messages");
-                });
-
-            modelBuilder.Entity("ServersService.src.models.Member", b =>
-                {
-                    b.Navigation("Roles");
                 });
 
             modelBuilder.Entity("ServersService.src.models.Server", b =>

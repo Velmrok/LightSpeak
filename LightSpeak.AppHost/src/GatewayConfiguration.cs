@@ -16,6 +16,7 @@ public static class GatewayConfiguration
             .WithReference(a.ServersService)
             .WithReference(a.NotificationsService)
             .WithEnvironment("AppBaseUrl", p.GatewayUrl)
+            .WithEnvironment("SeedDevData", s.IsDev ? "true" : "false")
             .WithEnvironment("OpenIDConnectSettings__Authority", p.ClientAuthority)
             .WithEnvironment("OpenIDConnectSettings__ClientSecret", p.KcGatewaySecret)
             .WithEnvironment("OpenIDConnectSettings__ClientId", "light-speak-gateway")

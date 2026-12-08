@@ -5,8 +5,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+    <ItemGroup>
+      <PackageReference Include="Bogus" Version="35.6.5" />
+      </ItemGroup>
 
   <ItemGroup>
+    
     <ProjectReference Include="..\Common\Common.csproj" />
   </ItemGroup>
 

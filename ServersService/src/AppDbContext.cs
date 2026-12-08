@@ -55,7 +55,8 @@ public class AppDbContext : DbContext
             .HasForeignKey(m => m.UserId)
             .OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<Member>()
-            .HasMany(m => m.Roles);
+            .HasMany(m => m.Roles)
+            .WithMany();
         
 
         modelBuilder.Entity<Member>()

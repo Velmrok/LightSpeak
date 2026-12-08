@@ -11,6 +11,7 @@ public static class ProfileServiceConfiguration
             .WithHttpEndpoint(name: "grpc")
             .WithReference(a.RabbitMQ)
             .WithReference(a.ProfileDatabase)
+            .WithEnvironment("SeedDevData", s.IsDev ? "true" : "false")
             .WithEnvironment("AuthSettings__Authority", p.ClientAuthority)
             .WithEnvironment("AuthSettings__Audience", p.ClientAudience)
             .WaitFor(a.PostgresServer)

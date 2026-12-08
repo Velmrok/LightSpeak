@@ -23,11 +23,15 @@ public static class WolverineConfiguration
                     ex.ExchangeType = ExchangeType.Topic;
                 });
             rabbit.ToQueue("servers-service.user.data-change", UserDataChangedEvent.RoutingKey);
+            rabbit.ToQueue("servers-service.dev.seed", DevSeedUsersCreatedEvent.RoutingKey);
 
             opts.ApplicationAssembly = typeof(UserDataChangeHandler).Assembly;
 
             opts.ListenToRabbitQueue("servers-service.user.data-change")
             .DefaultIncomingMessage<UserDataChangedEvent>();
+
+            opts.ListenToRabbitQueue("servers-service.dev.seed")
+            .DefaultIncomingMessage<DevSeedUsersCreatedEvent>();
 
             opts.OnException<Exception>()
                 .RetryWithCooldown(1.Seconds(), 5.Seconds(), 15.Seconds())

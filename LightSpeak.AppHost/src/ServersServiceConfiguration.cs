@@ -11,6 +11,7 @@ public static class ServersServiceConfiguration
             .WithReference(a.RabbitMQ)
             .WithReference(a.ServersDatabase)
             .WithReference(a.ProfileService)
+            .WithEnvironment("SeedDevData", s.IsDev ? "true" : "false")
             .WithEnvironment("AuthSettings__Authority", p.ClientAuthority)
             .WithEnvironment("AuthSettings__Audience", p.ClientAudience)
             .WithEnvironment("IsTesting", s.IsTesting.ToString())

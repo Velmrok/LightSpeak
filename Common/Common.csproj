@@ -10,6 +10,7 @@
     <Protobuf Include="Protos\servers.proto" GrpcServices="Both" />
     </ItemGroup>
   <ItemGroup>
+    
     <PackageReference Include="Google.Protobuf" Version="3.35.1" />
     <PackageReference Include="Grpc.AspNetCore" Version="2.80.0" />
     <PackageReference Include="Grpc.Net.Client" Version="2.80.0" />

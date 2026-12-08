@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Common.Dto;
+using Common.Services;
 using Duende.AccessTokenManagement;
 using Duende.AccessTokenManagement.OpenIdConnect;
 using Gateway.src;
@@ -44,6 +45,12 @@ builder.Services.AddReverseProxyWithConfig(builder.Configuration);
 
 builder.Services.AddServices(builder.Configuration);
 builder.Services.AddAuth(builder.Configuration);
+
+if (builder.Configuration.GetValue<bool>("SeedDevData"))
+{
+    builder.Services.AddSingleton<IEventPublisher, RabbitMqClient>();
+    builder.Services.AddHostedService<DevSeeder>();
+}
 
 var app = builder.Build();
 

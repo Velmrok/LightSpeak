@@ -6,7 +6,8 @@ namespace Gateway.src.Auth;
 
 public sealed class KeycloakAdminClient(HttpClient http, IConfiguration config)
 {
-    public async Task<(bool created, int status)> CreateUserAsync(
+    private string? adminToken;
+    public async Task<(bool created, int status, string? userId)> CreateUserAsync(
         string username, string email, string password, CancellationToken ct)
     {
         var token = await GetAdminTokenAsync(ct);
@@ -25,11 +26,13 @@ public sealed class KeycloakAdminClient(HttpClient http, IConfiguration config)
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
         var resp = await http.SendAsync(req, ct);
-        return (resp.IsSuccessStatusCode, (int)resp.StatusCode);
+        var userId = resp.Headers.Location?.Segments.Last();
+        return (resp.IsSuccessStatusCode, (int)resp.StatusCode, userId);
     }
 
     private async Task<string> GetAdminTokenAsync(CancellationToken ct)
     {
+        if (adminToken is not null) return adminToken;
         var secret = config["KeycloakAdmin:ClientSecret"]
             ?? throw new InvalidOperationException("KeycloakAdmin:ClientSecret not set");
 
@@ -50,6 +53,7 @@ public sealed class KeycloakAdminClient(HttpClient http, IConfiguration config)
         }
 
         var json = await resp.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
-        return json.GetProperty("access_token").GetString()!;
+        adminToken = json.GetProperty("access_token").GetString()!;
+        return adminToken;
     }
 }

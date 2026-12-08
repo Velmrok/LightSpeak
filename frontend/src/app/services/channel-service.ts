@@ -1,5 +1,5 @@
 import { inject, Service, signal } from '@angular/core';
-import { ChannelSummary } from '../models/server';
+import { ChannelMessage, ChannelSummary } from '../models/server';
 import { map, Observable, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ApiResponse } from '../models/api.response';
@@ -18,5 +18,14 @@ export class ChannelService {
                 });
             })
         );
+    }
+
+    public getMessages(channelId: string): Observable<ChannelMessage[]> {
+        return this.http
+            .get<ApiResponse<{ messages: ChannelMessage[] }>>(`/api/servers/channels/${channelId}/messages`)
+            .pipe(map((res) => res.data.messages));
+    }
+    public getChannelSummary(serverId: string, channelId: string): ChannelSummary | null {
+        return this.channelsSummary().get(serverId)?.find((c) => c.id === channelId) || null;
     }
 }

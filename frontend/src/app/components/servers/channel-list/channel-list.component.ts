@@ -1,8 +1,9 @@
 import { Component,  Input } from '@angular/core';
 import { ChannelSummary } from '../../../models/server';
+import { ChannelButtonComponent } from './channel-button/channel-button.component';
 
 @Component({
-  imports: [],
+  imports: [ChannelButtonComponent],
   selector: 'app-channel-list',
   styleUrl: './channel-list.component.scss',
   templateUrl: './channel-list.component.html',

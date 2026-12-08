@@ -4,6 +4,6 @@
     <app-channel-list [channelList]="d.channels"></app-channel-list>
     }
 
-    <div>czat</div>
-    <div>aktywni</div>
+    <app-chat [channelSummary]="selectedChannelSummary()"></app-chat>
+    <app-members></app-members>
 </div>

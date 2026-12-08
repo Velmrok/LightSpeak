@@ -3,14 +3,13 @@ import { AuthService } from '../../services/auth-service';
 import { HomeService } from '../../services/home-service';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ServersListComponent } from '../servers/servers-list/servers-list.component';
-import { Router, RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs/internal/operators/switchMap';
 import { of } from 'rxjs';
 import { LoggedUserComponent } from './logged-user/logged-user.component';
 
 @Component({
   selector: 'app-header',
-  imports: [ServersListComponent, RouterLink, LoggedUserComponent],
+  imports: [ServersListComponent, LoggedUserComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })

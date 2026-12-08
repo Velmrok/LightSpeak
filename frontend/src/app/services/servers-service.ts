@@ -16,6 +16,8 @@ export class ServersService {
     public serversSummary = signal<ServerSummary[]>([]);
     public serversDetails = signal<Map<string, ServerDetails>>(new Map());
 
+    private selectedChannels = signal<Map<string, string | null>>(new Map());
+
     public add(server: ServerSummary) : void{
         this.serversSummary.update((list) => [server,...list]);
     }
@@ -51,5 +53,13 @@ export class ServersService {
     }
     public getStatus(): 'ok' | 'error' {
         return this.status();
+    }
+    public getSelectedChannel(serverId: string): string | null {
+        return this.selectedChannels().get(serverId)
+            ?? this.serversDetails().get(serverId)?.channels[0]?.id
+            ?? null;
+    }
+    public selectChannel(serverId: string, channelId: string): void {
+        this.selectedChannels.update((m) => new Map(m).set(serverId, channelId));
     }
 }

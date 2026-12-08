@@ -1,12 +1,10 @@
-<div class="body">
+<div class="panel">
     <div class="header">
         CHANNELS
     </div>
     <div class="channel-list">
         @for (channel of channelList; track channel.id) {
-            <div class="channel-item">
-                {{ channel.name }}
-            </div>
+               <app-channel-button [name]="channel.name"></app-channel-button>
         }
     </div>
 </div>

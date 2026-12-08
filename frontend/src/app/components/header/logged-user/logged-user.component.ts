@@ -12,7 +12,7 @@ import { User } from '../../../models/user';
 export class LoggedUserComponent {
   protected auth = inject(AuthService);
   public user = input.required<User>(); 
-  protected avatarUrl = computed(() => this.user().avatarUrl || 'images/default-avatar.svg');
+  protected avatarUrl = computed(() => this.user().avatarUrl);
 
   private router = inject(Router);
 

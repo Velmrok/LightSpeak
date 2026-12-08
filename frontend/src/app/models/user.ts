@@ -5,3 +5,8 @@ export interface User{
     avatarUrl: string;
     language: 'en' | 'pl';
 }
+export interface Member{
+    id: string;
+    username: string;
+    avatarUrl: string;
+}

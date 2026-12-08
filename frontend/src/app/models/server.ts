@@ -1,3 +1,4 @@
+import { Member } from "./user";
 
 export interface ServerSummary {
   id: string;
@@ -6,6 +7,7 @@ export interface ServerSummary {
 }
 export interface ServerDetails extends ServerSummary {
   channels: ChannelSummary[];
+  members: Member[];
 }
 
 export interface ChannelSummary {

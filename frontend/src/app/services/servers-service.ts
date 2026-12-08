@@ -35,7 +35,7 @@ export class ServersService {
         return this.http
             .get<ApiResponse<ServerDetails>>(`/api/servers/${serverId}`)
             .pipe(
-                map((res) => res.data),
+                map((res) => ({...res.data, members: res.data.members.map((m) => ({...m, avatarUrl: m.avatarUrl || '/images/default-avatar.svg'}))})),
                 tap((details) =>
                     this.serversDetails.update((m) => new Map(m).set(serverId, details))
                 )

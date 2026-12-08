@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
+import { Member } from '../../../models/user';
 
 @Component({
   imports: [],
@@ -6,4 +7,6 @@ import { Component } from '@angular/core';
   styleUrl: './members.component.scss',
   templateUrl: './members.component.html',
 })
-export class MembersComponent {}
+export class MembersComponent {
+  public members = input.required<Member[]>();
+}

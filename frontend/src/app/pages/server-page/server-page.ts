@@ -14,10 +14,9 @@ import { ChannelService } from '../../services/channel-service';
 })
 export class ServerPage {
   protected serverId = input.required<string>();
-  private channelService = inject(ChannelService);
   private serversService = inject(ServersService);
   protected selectedChannelId = computed(() => this.serversService.getSelectedChannel(this.serverId()));
-  
+
   protected selectedChannelSummary = computed(() => {
     const id = this.selectedChannelId();
     return this.details.value()?.channels.find((c) => c.id === id) ?? null;

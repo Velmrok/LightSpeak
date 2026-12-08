@@ -23,11 +23,15 @@ export class AuthService {
         delay: (err: HttpErrorResponse) =>
           err.status === 404 ? timer(1000) : throwError(() => err),
       }),
-      tap((response) => {
-        this.user.set(response.data);
-        this.transloco.setActiveLang(response.data.language);
+      map((response) => ({
+        ...response.data,
+        avatarUrl: response.data.avatarUrl || '/images/default-avatar.svg',
+      })),
+      tap((data) => {
+        this.user.set(data);
+        this.transloco.setActiveLang(data.language);
       }),
-      map((response) => response.data),
+
       catchError(() => {
         this.user.set(null);
         return of(null);

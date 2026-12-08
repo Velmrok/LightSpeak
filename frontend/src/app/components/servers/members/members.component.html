@@ -1,1 +1,13 @@
-<p>members works!</p>
+<div class="panel">
+    <div class="header">
+        MEMBERS
+    </div>
+    <div class="member-list">
+    @for(member of members(); track member.id) {
+        <button class="btn-reset  member">
+            <img [src]="member.avatarUrl" alt="User Avatar" class="avatar" />
+            <span>{{ member.username }}</span>
+        </button>
+    }
+    </div>
+</div>

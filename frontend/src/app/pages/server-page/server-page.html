@@ -5,5 +5,5 @@
     }
 
     <app-chat [channelSummary]="selectedChannelSummary()"></app-chat>
-    <app-members></app-members>
+    <app-members [members]="details.value()?.members ?? []"></app-members>
 </div>

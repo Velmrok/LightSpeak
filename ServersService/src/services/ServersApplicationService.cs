@@ -268,7 +268,7 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
             return CallResult.Fail(section, error);
         }
         var details = new GetServerDetailsResponse(
-            ServerId: server.Id,
+            Id: server.Id,
             Name: server.Name,
             AvatarUrl: server.AvatarUrl,
             Channels: [.. server.Channels.Select(c => new ChannelSummary(c.Id, c.Name))],

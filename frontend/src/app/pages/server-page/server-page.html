@@ -1,7 +1,7 @@
 <div class="body">
 
     @if (details.value(); as d){
-    <app-channel-list [channelList]="d.channels"></app-channel-list>
+    <app-channel-list [channelList]="d.channels" [serverId]="serverId()"></app-channel-list>
     }
 
     <app-chat [channelSummary]="selectedChannelSummary()"></app-chat>

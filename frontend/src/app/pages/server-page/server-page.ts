@@ -15,7 +15,8 @@ import { ChannelService } from '../../services/channel-service';
 export class ServerPage {
   protected serverId = input.required<string>();
   private serversService = inject(ServersService);
-  protected selectedChannelId = computed(() => this.serversService.getSelectedChannel(this.serverId()));
+  private channelService = inject(ChannelService);
+  protected selectedChannelId = computed(() => this.channelService.getSelectedChannel(this.serverId()));
 
   protected selectedChannelSummary = computed(() => {
     const id = this.selectedChannelId();
@@ -24,7 +25,7 @@ export class ServerPage {
 
   public details = rxResource({
     params: () => this.serverId(),
-    stream: ({ params: id }) => this.serversService.getServerDetails(id),
+    stream: ({ params: id }) => this.serversService.loadServerDetails(id),
   });
 
 }

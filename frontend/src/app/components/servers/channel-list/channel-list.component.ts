@@ -1,6 +1,7 @@
-import { Component,  Input } from '@angular/core';
+import { Component,  computed,  inject,  input,  Input } from '@angular/core';
 import { ChannelSummary } from '../../../models/server';
 import { ChannelButtonComponent } from './channel-button/channel-button.component';
+import { ChannelService } from '../../../services/channel-service';
 
 @Component({
   imports: [ChannelButtonComponent],
@@ -9,5 +10,9 @@ import { ChannelButtonComponent } from './channel-button/channel-button.componen
   templateUrl: './channel-list.component.html',
 })
 export class ChannelListComponent {
-  @Input() public channelList: ChannelSummary[] = [];
+  private readonly channelService = inject(ChannelService);
+  public channelList = input.required<ChannelSummary[]>();
+  public serverId = input.required<string>();
+  protected selectedChannelId = computed(() => this.channelService.getSelectedChannel(this.serverId()));
+
 }

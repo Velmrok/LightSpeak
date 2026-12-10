@@ -5,19 +5,17 @@ import { tap } from 'rxjs/internal/operators/tap';
 import { HttpClient } from '@angular/common/http';
 import { ApiResponse } from '../models/api.response';
 import { map, Observable, of } from 'rxjs';
-import { ChannelService } from './channel-service';
 import { Section } from '../models/section';
 import { Member } from '../models/user';
 
 @Service()
 export class ServersService {
     private http = inject(HttpClient);
-    private channelService = inject(ChannelService);
     private status = signal<'ok' | 'error'>('ok');
     public serversSummary = signal<ServerSummary[]>([]);
-    public serversDetails = signal<Map<string, ServerDetails>>(new Map());
+    private serversDetails = signal<Map<string, ServerDetails>>(new Map());
 
-    private selectedChannels = signal<Map<string, string | null>>(new Map());
+    
     private readonly membersById = computed(() => {
         const byId = new Map<string, Member>();
         for (const details of this.serversDetails().values()) {
@@ -25,16 +23,30 @@ export class ServersService {
         }
         return byId;
     });
+    private readonly serverIdByChannelId = computed(() => {
+        const byId = new Map<string, string>();
+        for (const [serverId, details] of this.serversDetails()) {
+            for (const channel of details.channels) byId.set(channel.id, serverId);
+        }
+        return byId;
+    });
 
     public add(server: ServerSummary): void {
-        this.serversSummary.update((list) => [server,...list]);
+        this.serversSummary.update((list) => [server, ...list]);
     }
     public create(request: CreateServerRequest) : Observable<ApiResponse<CreateServerResponse>>{
         return this.http.post<ApiResponse<CreateServerResponse>>('/api/servers', request).pipe(
             tap((res) => this.add({ id: res.data.serverId, name: request.name, avatarUrl: '' }))
         );
     }
-    public getServerDetails(serverId: string): Observable<ServerDetails>{
+
+    public getServerDetails(serverId: string): ServerDetails | null {
+        return this.serversDetails().get(serverId) ?? null;
+    }
+    public getServerIdForChannel(channelId: string): string | null {
+        return this.serverIdByChannelId().get(channelId) ?? null;
+    }
+    public loadServerDetails(serverId: string): Observable<ServerDetails> {
         const cached = this.serversDetails().get(serverId);
         if (cached) {
             return of(cached);
@@ -62,14 +74,7 @@ export class ServersService {
     public getStatus(): 'ok' | 'error' {
         return this.status();
     }
-    public getSelectedChannel(serverId: string): string | null {
-        return this.selectedChannels().get(serverId)
-            ?? this.serversDetails().get(serverId)?.channels[0]?.id
-            ?? null;
-    }
-    public selectChannel(serverId: string, channelId: string): void {
-        this.selectedChannels.update((m) => new Map(m).set(serverId, channelId));
-    }
+    
     public getMember(userId: string): Member | null {
     return this.membersById().get(userId) ?? null;
 }

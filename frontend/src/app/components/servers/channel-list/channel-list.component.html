@@ -3,8 +3,9 @@
         CHANNELS
     </div>
     <div class="channel-list">
-        @for (channel of channelList; track channel.id) {
-               <app-channel-button [name]="channel.name"></app-channel-button>
+        @for (channel of channelList(); track channel.id) {
+            @let isSelected = selectedChannelId() === channel.id;
+               <app-channel-button [name]="channel.name" [id]="channel.id" [selected]="isSelected"></app-channel-button>
         }
     </div>
 </div>

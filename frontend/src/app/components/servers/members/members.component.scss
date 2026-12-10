@@ -20,6 +20,9 @@
    border-radius: 8px;
    margin:0;
    padding: 8px 4px;
+   &:hover{
+    background-color: $surface-hover;
+   }
 }
 .avatar{
    @include avatar;

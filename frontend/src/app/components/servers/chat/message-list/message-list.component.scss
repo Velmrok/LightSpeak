@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  position: relative;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+}
+
+.panel {
+  height: 100%;
+  overflow-y: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem 1rem;
+}
+
+
+.message { display: flex; gap: 0.5rem;
+  time { opacity: 0.6; flex-shrink: 0; }
+  p { margin: 0; overflow-wrap: anywhere; }
+}
+.status { text-align: center; opacity: 0.6; }
+.overlay { position: absolute; top: 0.5rem; left: 50%; transform: translateX(-50%); }

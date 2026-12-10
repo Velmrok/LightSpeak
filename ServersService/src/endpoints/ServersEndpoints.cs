@@ -40,10 +40,11 @@ public static class ServersEndpoints
 
     }
     private static async Task<IResult> GetChannelMessages(string channelId, IServersApplicationService service,
-     HttpContext ctx,IResponseBuilderService responseBuilder,int page=1, int limit=10)
+     HttpContext ctx,IResponseBuilderService responseBuilder, DateTime? before, string? beforeId, int limit = 30)
     {
+        limit = Math.Clamp(limit, 1, 200);
         var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
-        var result = await service.GetChannelMessagesAsync(channelId,page,limit, userId, ctx.RequestAborted);
+        var result = await service.GetChannelMessagesAsync(channelId,before,beforeId,limit, userId, ctx.RequestAborted);
 
         var data = result.Data;
         return responseBuilder.BuildResponse(HttpStatusCode.OK, result,() => data!);

@@ -2,6 +2,7 @@
 @use 'variables' as *;
 .panel{
     @include panel($left-radius: 0);
+    border-left: 0;
 }
 .header{
     @include panel-header;

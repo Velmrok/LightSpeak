@@ -1,0 +1,26 @@
+<div class="panel" #panel (scroll)="onScroll()">
+
+
+  @if (state().initialized && !state().hasMore && state().messages.length > 0) {
+    <p class="status">To początek kanału</p>
+  }
+
+  @for (message of state().messages; track message.id) {
+    <article class="message">
+      <time [title]="message.timestamp | date: 'medium'" [attr.datetime]="message.timestamp">{{ message.timestamp | date: 'HH:mm' }} </time>
+      <p>{{ message.content }}</p>
+    </article>
+  } @empty {
+    @if (state().initialized) {
+      <p class="status">Brak wiadomości</p>
+    }
+  }
+</div>
+
+
+@if (state().loading) {
+  <div class="overlay">Ładowanie…</div>
+}
+@if (state().error; as error) {
+  <button type="button" class="overlay" (click)="retry()">{{ error }} – spróbuj ponownie</button>
+}

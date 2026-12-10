@@ -277,7 +277,7 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
         return CallResult.Success(section, details);
     }
 
-    public async Task<CallResult<GetChannelMessagesResponse>> GetChannelMessagesAsync(string channelId, int page, int limit, string userId, CancellationToken cancellationToken)
+    public async Task<CallResult<GetChannelMessagesResponse>> GetChannelMessagesAsync(string channelId, DateTime? before, string? beforeId, int limit, string userId, CancellationToken cancellationToken)
     {
 
         var channel = await db.Channels.FirstOrDefaultAsync(c => c.Id == channelId, cancellationToken);
@@ -292,14 +292,28 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
             var error = new AppError(DomainErrorCode.Forbidden, "PermissionDenied", $"User '{userId}' does not have permission to read messages in channel '{channelId}'.");
             return CallResult.Fail(section, error);
         }
-        var messages = await db.ChatMessages
-            .Where(m => m.ChannelId == channelId)
+
+        var query = db.ChatMessages.AsNoTracking().Where(m => m.ChannelId == channelId);
+        if (before is not null)
+        {
+            var beforeUtc = before.Value.ToUniversalTime();
+            query = query.Where(m => m.Timestamp < beforeUtc ||
+                (m.Timestamp == beforeUtc && string.Compare(m.Id, beforeId) < 0));
+        }
+
+        var messages = await query
             .OrderByDescending(m => m.Timestamp)
-            .Skip((page - 1) * limit)
-            .Take(limit)
+            .ThenByDescending(m => m.Id)
+            .Take(limit + 1)
+            .Select(m => new ChannelMessage(m.Id, channelId, m.SenderId, m.Content, m.Timestamp))
             .ToListAsync(cancellationToken);
-        var mappedMessages = messages.Select(m => new ChannelMessage(m.Id, channelId, m.SenderId, m.Content, m.Timestamp)).ToList();
-        return CallResult.Success(section, new GetChannelMessagesResponse(Messages: mappedMessages));
+
+        var hasMore = messages.Count > limit;
+        if (hasMore) messages.RemoveAt(messages.Count - 1);
+
+        messages.Reverse();
+
+        return CallResult.Success(section, new GetChannelMessagesResponse(Messages: messages , HasMore: hasMore ));
     }
 
     public async Task<CallResult<GetDmChannelsResponse>> GetDmChannelsAsync(string userId, CancellationToken cancellationToken)

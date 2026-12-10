@@ -1,0 +1,116 @@
+import { DatePipe } from '@angular/common';
+import {
+  Component, DestroyRef, ElementRef, Injector, afterNextRender,
+  computed, effect, inject, input, untracked, viewChild,
+} from '@angular/core';
+import { MessagesStoreService } from '../../../../services/messages-store.service';
+
+const LOAD_THRESHOLD_PX = 200;   // ile px od góry zaczynamy ładować starsze
+const STICK_THRESHOLD_PX = 50;   // do ilu px od dołu „jesteś na dole”
+
+@Component({
+  selector: 'app-message-list',
+  imports: [DatePipe],
+  templateUrl: './message-list.component.html',
+  styleUrl: './message-list.component.scss',
+})
+export class MessageListComponent {
+  private readonly store = inject(MessagesStoreService);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly channelId = input.required<string>();
+  protected readonly state = this.store.select(this.channelId);
+  private readonly newestMessageId = computed(() => this.state().messages.at(-1)?.id);
+
+  private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
+
+  private readyToScroll = false;
+  private stickToBottom = true;
+
+  constructor() {
+
+    effect(() => {
+      const id = this.channelId();
+      untracked(() => void this.enterChannel(id));
+    });
+
+    effect(() => {
+      this.newestMessageId();
+      untracked(() => {
+        if (this.readyToScroll && this.stickToBottom) {
+          this.afterRender(() => this.scrollToBottom());
+        }
+      });
+    });
+  }
+
+  protected onScroll(): void {
+    if (!this.readyToScroll) return;
+    const el = this.panel().nativeElement;
+    const distance = distanceFromBottom(el);
+
+    this.store.rememberScroll(this.channelId(), distance);
+    this.stickToBottom = distance < STICK_THRESHOLD_PX;
+
+    this.loadMessagesIfNearTop();
+  }
+
+  protected retry(): void {
+    void this.loadOlderKeepingPosition();
+  }
+
+  private async enterChannel(id: string): Promise<void> {
+    this.readyToScroll = false;
+    if (!this.store.snapshot(id).initialized) {
+      await this.store.loadOlder(id);
+      if (this.destroyRef.destroyed) return;
+      if (id !== this.channelId()) return;
+    }
+    this.afterRender(() => {
+      this.restoreScroll(id);
+      this.readyToScroll = true;
+      this.loadMessagesIfNearTop();
+    });
+  }
+
+  private async loadOlderKeepingPosition(): Promise<void> {
+    const id = this.channelId();
+    const el = this.panel().nativeElement;
+    const heightBefore = el.scrollHeight;
+
+    const added = await this.store.loadOlder(id);
+    if (!added || id !== this.channelId() || this.destroyRef.destroyed) return;
+
+    this.afterRender(() => {
+      el.scrollTop += el.scrollHeight - heightBefore;
+      this.loadMessagesIfNearTop();
+    });
+  }
+  private loadMessagesIfNearTop(): void {
+    const el = this.panel().nativeElement;
+    const { hasMore, error } = this.store.snapshot(this.channelId());
+    if (hasMore && !error && el.scrollTop < LOAD_THRESHOLD_PX) {
+      void this.loadOlderKeepingPosition();
+    }
+  }
+
+  private restoreScroll(id: string): void {
+    const el = this.panel().nativeElement;
+    const saved = this.store.savedScroll(id);
+    el.scrollTop = el.scrollHeight - el.clientHeight - saved;
+    this.stickToBottom = saved < STICK_THRESHOLD_PX;
+  }
+
+  private scrollToBottom(): void {
+    const el = this.panel().nativeElement;
+    el.scrollTop = el.scrollHeight;
+  }
+
+  private afterRender(callback: () => void): void {
+    afterNextRender(callback, { injector: this.injector });
+  }
+}
+
+function distanceFromBottom(el: HTMLElement): number {
+  return el.scrollHeight - el.clientHeight - el.scrollTop;
+}

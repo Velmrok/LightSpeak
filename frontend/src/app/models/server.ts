@@ -19,9 +19,26 @@ export interface ChannelMessage{
   channelId: string;
   senderId: string;
   content: string;
-  timestamp: Date;
+  timestamp: string;
 }
 export interface ChannelDetails extends ChannelSummary {
   messages: Array<ChannelMessage>;
 }
+
+export interface MessagesPage {
+  messages: ChannelMessage[];
+  hasMore: boolean;
+}
+
+export interface ChannelState {
+  messages: ChannelMessage[]; 
+  initialized: boolean;
+  hasMore: boolean;
+  loading: boolean;
+  error: string | null;
+}
+
+export const INITIAL_CHANNEL_STATE: ChannelState = {
+  messages: [], initialized: false, hasMore: true, loading: false, error: null,
+};
 

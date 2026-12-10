@@ -4,6 +4,7 @@ import {
   computed, effect, inject, input, untracked, viewChild,
 } from '@angular/core';
 import { MessagesStoreService } from '../../../../services/messages-store.service';
+import { ServersService } from '../../../../services/servers-service';
 
 const LOAD_THRESHOLD_PX = 200;   // ile px od góry zaczynamy ładować starsze
 const STICK_THRESHOLD_PX = 50;   // do ilu px od dołu „jesteś na dole”
@@ -16,6 +17,7 @@ const STICK_THRESHOLD_PX = 50;   // do ilu px od dołu „jesteś na dole”
 })
 export class MessageListComponent {
   private readonly store = inject(MessagesStoreService);
+  protected readonly serversService = inject(ServersService);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   readonly channelId = input.required<string>();

@@ -6,10 +6,21 @@
   }
 
   @for (message of state().messages; track message.id) {
+    @let sender = serversService.getMember(message.senderId);
+  
     <article class="message">
-      <time [title]="message.timestamp | date: 'medium'" [attr.datetime]="message.timestamp">{{ message.timestamp | date: 'HH:mm' }} </time>
-      <p>{{ message.content }}</p>
+      <button class="avatar-button">
+            <img [src]="sender?.avatarUrl" alt="User Avatar" class="user-avatar" />
+        </button>
+      <div class="message-content">
+        <div class="header">
+          <p class="author">{{ sender?.username ?? 'Nieznany użytkownik' }}</p>
+          <time [title]="message.timestamp | date: 'medium'" [attr.datetime]="message.timestamp">{{ message.timestamp | date: 'HH:mm' }} </time>
+        </div>
+        <p class="content">{{ message.content }}</p>
+      </div>
     </article>
+  
   } @empty {
     @if (state().initialized) {
       <p class="status">Brak wiadomości</p>

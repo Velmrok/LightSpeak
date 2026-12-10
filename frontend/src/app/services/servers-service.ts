@@ -1,4 +1,4 @@
-import { inject, Service, signal } from '@angular/core';
+import { computed, inject, Service, signal } from '@angular/core';
 import { ServerDetails, ServerSummary } from '../models/server';
 import { CreateServerRequest, CreateServerResponse } from '../models/api/create.server';
 import { tap } from 'rxjs/internal/operators/tap';
@@ -7,6 +7,7 @@ import { ApiResponse } from '../models/api.response';
 import { map, Observable, of } from 'rxjs';
 import { ChannelService } from './channel-service';
 import { Section } from '../models/section';
+import { Member } from '../models/user';
 
 @Service()
 export class ServersService {
@@ -17,8 +18,15 @@ export class ServersService {
     public serversDetails = signal<Map<string, ServerDetails>>(new Map());
 
     private selectedChannels = signal<Map<string, string | null>>(new Map());
+    private readonly membersById = computed(() => {
+        const byId = new Map<string, Member>();
+        for (const details of this.serversDetails().values()) {
+            for (const member of details.members) byId.set(member.id, member);
+        }
+        return byId;
+    });
 
-    public add(server: ServerSummary) : void{
+    public add(server: ServerSummary): void {
         this.serversSummary.update((list) => [server,...list]);
     }
     public create(request: CreateServerRequest) : Observable<ApiResponse<CreateServerResponse>>{
@@ -62,4 +70,7 @@ export class ServersService {
     public selectChannel(serverId: string, channelId: string): void {
         this.selectedChannels.update((m) => new Map(m).set(serverId, channelId));
     }
+    public getMember(userId: string): Member | null {
+    return this.membersById().get(userId) ?? null;
+}
 }

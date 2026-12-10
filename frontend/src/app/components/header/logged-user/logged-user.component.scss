@@ -1,4 +1,5 @@
 @use 'variables' as *;
+@use 'mixins' as *;
 :host{
     width: 300px;
     height: $header-children-height;
@@ -47,21 +48,5 @@
     }
 }
 .avatar-button{
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    width: calc($header-children-height - 10px);
-    height: calc($header-children-height - 10px);
-    transition: opacity 0.3s ease;
-    &:hover{
-        opacity: 0.8;
+    @include avatar-button($size: $header-children-height - 10px);
     }
-}
-.user-avatar{
-    width: 100%;
-    height: 100%;
-    border: 2px solid $primary;
-    padding: 3px;
-    border-radius: 50%;
-}

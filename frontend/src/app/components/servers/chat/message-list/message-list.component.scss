@@ -1,3 +1,4 @@
+@use 'mixins' as *;
 :host {
   display: block;
   position: relative;
@@ -13,14 +14,29 @@
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 1rem;
   padding: 0.5rem 1rem;
 }
-
-
-.message { display: flex; gap: 0.5rem;
-  time { opacity: 0.6; flex-shrink: 0; }
+.avatar-button {
+  @include avatar-button($size: 40px);
+ 
+}
+.header {
+  display: flex;
+  gap: 0.5rem;
+  font-weight: 600;
+  
+}
+.message { 
+  display: flex;
+  gap: 0.5rem;
+  time { opacity: 0.6; flex-shrink: 0; font-size: 0.7rem; }
   p { margin: 0; overflow-wrap: anywhere; }
+}
+.message-content{
+   display: flex;
+    flex-direction: column;
+  gap: 0.5rem;
 }
 .status { text-align: center; opacity: 0.6; }
 .overlay { position: absolute; top: 0.5rem; left: 50%; transform: translateX(-50%); }

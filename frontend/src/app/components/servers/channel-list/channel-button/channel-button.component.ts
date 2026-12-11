@@ -17,7 +17,7 @@ export class ChannelButtonComponent {
 
   public selected = input.required<boolean>();
 
-  onClick(): void {
+  protected onClick(): void {
 
     this.channelService.selectChannel(this.id());
   }

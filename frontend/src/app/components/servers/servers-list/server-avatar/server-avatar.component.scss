@@ -2,13 +2,15 @@
 @use 'mixins' as *;
 
 .server-link{
-    width: 70px;
-    height: 70px;
-      text-decoration: none;
       color: inherit;
       display: flex;
+    height: 70px;
+      text-decoration: none;
+    width: 70px;
 }
+
 .default-avatar {
   @include server-tile;
+
   padding: 8px;
 }

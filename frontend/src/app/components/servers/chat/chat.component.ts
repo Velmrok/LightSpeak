@@ -1,8 +1,6 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { ChannelService } from '../../../services/channel-service';
-import { ServersService } from '../../../services/servers-service';
-import { ChannelDetails, ChannelSummary } from '../../../models/server';
-import { rxResource } from '@angular/core/rxjs-interop';
+import {ChannelSummary } from '../../../models/server';
 import { MessageListComponent } from './message-list/message-list.component';
 
 @Component({

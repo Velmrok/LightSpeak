@@ -18,8 +18,8 @@ export class LoggedUserComponent {
 
   protected logout(): void {
     this.auth.logout().subscribe({
-      next: () => this.router.navigateByUrl('/login'),
-      error: () => this.router.navigateByUrl('/login'),
+      next: () => {this.router.navigateByUrl('/login');},
+      error: () => {this.router.navigateByUrl('/login');},
     });
   }
 }

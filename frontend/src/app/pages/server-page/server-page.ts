@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import {  ChannelListComponent } from '../../components/servers/channel-list/channel-list.component';
 import { ServersService } from '../../services/servers-service';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -26,6 +26,7 @@ export class ServerPage {
 
   protected selectedChannelSummary = computed(() => {
     const id = this.selectedChannelId();
+
     return this.details.value()?.channels.find((c) => c.id === id) ?? null;
   });
 

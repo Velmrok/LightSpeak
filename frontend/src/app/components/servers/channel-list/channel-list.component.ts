@@ -1,4 +1,4 @@
-import { Component,  computed,  inject,  input,  Input } from '@angular/core';
+import { Component,  computed,  inject,  input } from '@angular/core';
 import { ChannelSummary } from '../../../models/server';
 import { ChannelButtonComponent } from './channel-button/channel-button.component';
 import { ChannelService } from '../../../services/channel-service';

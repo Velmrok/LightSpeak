@@ -1,29 +1,37 @@
 @use 'mixins' as *;
 @use 'variables' as *;
+
 .panel{
     @include panel($left-radius: 0);
+
     border-left: 0;
 }
+
 .header{
     @include panel-header;
 }
+
 .member-list{
     @include panel-content($padding:0);
+
     padding-top: 10px;
 }
+
 .member{
- display: flex;
     align-items: center;
-   width: 100%;
-   gap: 8px;
    border: 1px solid $border-surface    ;
    border-radius: 8px;
+ display: flex;
+   gap: 8px;
    margin:0;
    padding: 8px 4px;
+   width: 100%;
+
    &:hover{
     background-color: $surface-hover;
    }
 }
+
 .avatar{
    @include avatar;
 }

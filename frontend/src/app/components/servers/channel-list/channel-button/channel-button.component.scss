@@ -1,25 +1,24 @@
 @use 'variables' as *;
 
 :host {
+  border-radius: 8px;
   display: block;
   width: 100%;
-
-  border-radius: 8px;
 }
 
 :host(:hover) {
-  font-weight: 900;
   background-color: $surface-hover;
+  font-weight: 900;
 }
 
 :host(.selected),
 :host(.selected:hover) {
-  font-weight: 900;
   background-color: $surface-selected;
+  font-weight: 900;
 }
 
 .channel-button {
   padding: 8px;
-  width: 100%;
   text-align: left;
+  width: 100%;
 }

@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { computed, inject, Injectable, Service, signal } from '@angular/core';
+import { computed, inject, Service, signal } from '@angular/core';
 import { catchError, map, Observable, of, retry, switchMap, tap, throwError, timer } from 'rxjs';
 import { User } from '../models/user';
 import { LoginCredentials, RegisterCredentials } from '../models/auth';
@@ -17,6 +17,7 @@ export class AuthService {
   public readonly isLoggedIn = computed(() => this.user() !== null);
 
   public loadUser(): Observable<User | null> {
+
     return this.http.get<ApiResponse<User>>('/api/profile/me').pipe(
       retry({
         count: 2,
@@ -34,22 +35,26 @@ export class AuthService {
 
       catchError(() => {
         this.user.set(null);
+
         return of(null);
       }),
     );
   }
 
   public getUser(): User | null {
+
     return this.user();
   }
 
   public login(creds: LoginCredentials): Observable<User | null> {
+
     return this.http.post<void>('/api/login', creds, { withCredentials: true }).pipe(
       switchMap(() => this.loadUser()),
     );
   }
   public logout(): Observable<void> {
     console.log('Logging out...');
+
     return this.http.post<void>('/api/logout', {}, { withCredentials: true }).pipe(
       tap(() => {
         this.clear();

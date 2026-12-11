@@ -22,7 +22,7 @@ export interface ChannelMessage{
   timestamp: string;
 }
 export interface ChannelDetails extends ChannelSummary {
-  messages: Array<ChannelMessage>;
+  messages: ChannelMessage[];
 }
 
 export interface MessagesPage {

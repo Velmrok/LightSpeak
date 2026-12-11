@@ -20,7 +20,7 @@ export class MessageListComponent {
   protected readonly serversService = inject(ServersService);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  readonly channelId = input.required<string>();
+  public readonly channelId = input.required<string>();
   protected readonly state = this.store.select(this.channelId);
   private readonly newestMessageId = computed(() => this.state().messages.at(-1)?.id);
 
@@ -29,7 +29,7 @@ export class MessageListComponent {
   private readyToScroll = false;
   private stickToBottom = true;
 
-  constructor() {
+  public constructor() {
 
     effect(() => {
       const id = this.channelId();

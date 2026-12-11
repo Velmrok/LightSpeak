@@ -46,7 +46,7 @@ export class AuthPageComponent implements OnInit {
       : this.auth.login({ username, password });
 
     request.subscribe({
-      next: () => this.router.navigateByUrl('/home'),
+      next: () => {this.router.navigateByUrl('/home');},
       error: (err: HttpErrorResponse) => {
         this.submitting.set(false);
         this.errorMsg.set(this.messageFor(err));
@@ -55,8 +55,11 @@ export class AuthPageComponent implements OnInit {
   }
 
   private messageFor(err: HttpErrorResponse): string {
+
     if (err.status === 401) return 'auth.invalidCredentials';
+
     if (err.status === 409) return 'auth.userAlreadyExists';
+
     return 'unexpectedError';
   }
 }

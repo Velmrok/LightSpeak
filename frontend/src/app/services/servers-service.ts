@@ -21,6 +21,7 @@ export class ServersService {
         for (const details of this.serversDetails().values()) {
             for (const member of details.members) byId.set(member.id, member);
         }
+        
         return byId;
     });
     private readonly serverIdByChannelId = computed(() => {
@@ -28,6 +29,7 @@ export class ServersService {
         for (const [serverId, details] of this.serversDetails()) {
             for (const channel of details.channels) byId.set(channel.id, serverId);
         }
+
         return byId;
     });
 

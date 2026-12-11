@@ -1,7 +1,7 @@
-import { computed, inject, Service, signal } from '@angular/core';
-import { ChannelMessage, ChannelSummary } from '../models/server';
+import {  inject, Service, signal } from '@angular/core';
+import {  ChannelSummary } from '../models/server';
 import { map, Observable, tap } from 'rxjs';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { ApiResponse } from '../models/api.response';
 import { ServersService } from './servers-service';
 

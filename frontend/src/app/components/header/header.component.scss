@@ -3,23 +3,25 @@
 :host{
     display: block;
 }
+
 h1{
   margin: 0;
   margin-bottom: 0.7rem;
 }
-header {
 
- padding-bottom: 0.5rem;
+header {
+  align-items: end;
+  background: $surface;
+  border-bottom: 1px solid $border-surface;
   display: flex;
+  gap: 1rem;
+  height: 10vh;
+ padding-bottom: 0.5rem;
   position: sticky;
   top: 0;
   z-index: 100;
-  height: 10vh;
-  background: $surface;
-  align-items: end;
-  border-bottom: 1px solid $border-surface;
-  gap: 1rem;
 }
+
 .logo{
   width: 70px;
 }

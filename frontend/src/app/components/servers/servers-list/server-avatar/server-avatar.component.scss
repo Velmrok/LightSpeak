@@ -1,14 +1,16 @@
 @use 'variables' as *;
 @use 'mixins' as *;
 
-.server-link{
-      color: inherit;
-      display: flex;
-    height: 70px;
-      text-decoration: none;
-    width: 70px;
+.server-link {
+  color: inherit;
+  display: flex;
+  height: 70px;
+  text-decoration: none;
+  width: 70px;
+  &.active .default-avatar {
+    border: 1px solid $primary;
+  }
 }
-
 .default-avatar {
   @include server-tile;
 

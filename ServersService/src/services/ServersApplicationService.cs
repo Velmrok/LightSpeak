@@ -157,7 +157,7 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
         return CallResult.Success(section, user);
     }
 
-    public async Task<CallResult<PostMessageResponse>> PostMessageAsync(string channelId, PostMessageRequest request, string userId, CancellationToken cancellationToken)
+    public async Task<CallResult<ChannelMessage>> PostMessageAsync(string channelId, PostMessageRequest request, string userId, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.Content))
         {
@@ -193,11 +193,13 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
         db.ChatMessages.Add(message);
        
 
-        var response = new PostMessageResponse
+        var response = new ChannelMessage
         (
+            Id: message.Id,
+            ChannelId: message.ChannelId,
+            SenderId: message.SenderId,
             Content: message.Content,
-            MessageId: message.Id,
-            channelId: message.ChannelId
+            Timestamp: message.Timestamp
         );
         var senderSnapshotResult = await GetUserSnapshot(userId, cancellationToken);
         if (!senderSnapshotResult.IsSuccess) return senderSnapshotResult.AsFailure();

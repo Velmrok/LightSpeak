@@ -16,6 +16,7 @@ export class MessagesStoreService {
   private readonly states = signal<ReadonlyMap<string, ChannelState>>(new Map());
 
   private readonly scrollPositions = new Map<string, number>();
+  private readonly drafts = signal<ReadonlyMap<string, string>>(new Map());
 
   public select(channelId: Signal<string>): Signal<ChannelState> {
 
@@ -55,21 +56,37 @@ export class MessagesStoreService {
   }
 
   public addIncoming(message: ChannelMessage): void {
-  this.patch(message.channelId, (state) => {
-    const oldest = state.messages.at(0);
+    this.patch(message.channelId, (state) => {
+      const oldest = state.messages.at(0);
 
-    if (oldest && state.hasMore && compareMessages(message, oldest) < 0) return {};
+      if (oldest && state.hasMore && compareMessages(message, oldest) < 0) return {};
 
-    return { messages: insertChronologically(state.messages, message) };
-  });
-}
+      return { messages: insertChronologically(state.messages, message) };
+    });
+  }
+  public draft(channelId: string): string {
+    return this.drafts().get(channelId) ?? '';
+  }
+
+  public setDraft(channelId: string, text: string): void {
+    this.drafts.update((all) => new Map(all).set(channelId, text));
+  }
+
+  public async send(channelId: string, content: string): Promise<void> {
+    const res = await firstValueFrom(
+      this.http.post<ApiResponse<ChannelMessage>>(
+        `/api/servers/channels/${channelId}/messages`, { content })
+    );
+    this.addIncoming(res.data);
+  }
+
 
   public rememberScroll(channelId: string, distanceFromBottom: number): void {
     this.scrollPositions.set(channelId, distanceFromBottom);
   }
 
   public savedScroll(channelId: string): number {
-    return this.scrollPositions.get(channelId) ?? 0;   // 0 = na samym dole
+    return this.scrollPositions.get(channelId) ?? 0;
   }
 
   private fetchPage(channelId: string, before: ChannelMessage | undefined) : Observable<MessagesPage> {

@@ -1,0 +1,24 @@
+@use 'variables' as *;
+
+:host {
+    display: block;
+    width: 100%;
+}
+
+.chat-input {
+    field-sizing: content;
+    box-sizing: border-box;
+    display: flex;
+    background-color: $surface;
+    border: none;
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid $border-surface;
+    padding: 20px 16px 20px 16px;
+    &:focus {
+        outline: none;
+    }
+    max-height: 40vh; 
+    resize: none;
+
+}

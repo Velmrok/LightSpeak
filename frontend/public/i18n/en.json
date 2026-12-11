@@ -16,5 +16,8 @@
         "message": "The page you are looking for does not exist.",
         "homeButton": "Go to Home"
     },
+    "servers":{
+        "chatInputPlaceholder": "Write on "
+    },
     "unexpectedError": "Something went wrong. Please try again."
 }

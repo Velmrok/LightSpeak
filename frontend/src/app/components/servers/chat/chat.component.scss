@@ -1,5 +1,5 @@
 @use 'mixins' as *;
-
+@use 'variables' as *;
 .main-panel {
   @include panel($right-radius: 0, $left-radius: 0);
 
@@ -12,5 +12,13 @@
 }
 
 .messages-panel {
-  @include panel-content;
+  @include panel-content($padding: 10 0 10px 10px);
+  width: 100%;
+}
+.input-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0 8px 8px 8px;
 }

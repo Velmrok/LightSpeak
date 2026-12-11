@@ -1,10 +1,13 @@
-<div class="main-panel">
+<div *transloco="let t" class="main-panel">
     @if(channelSummary();as channelSummary){
     <div class="header">
         {{ channelSummary.name }}
     </div>
     <div class="messages-panel">
         <app-message-list [channelId]="channelSummary.id" />
+    </div>
+    <div class="input-panel">
+        <app-chat-input [channelId]="channelSummary.id" [placeholder]="t('servers.chatInputPlaceholder')+'#'+channelSummary.name"></app-chat-input>
     </div>
     }
 </div>

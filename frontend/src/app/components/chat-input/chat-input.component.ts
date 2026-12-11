@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { afterRenderEffect, Component, computed, ElementRef, inject, input, viewChild } from '@angular/core';
 import { MessagesStoreService } from '../../services/messages-store.service';
 
 @Component({
@@ -11,13 +11,21 @@ export class ChatInputComponent {
   private store = inject(MessagesStoreService);
   public channelId = input.required<string>();
   public placeholder = input.required<string>();
+  private textArea = viewChild.required<ElementRef<HTMLTextAreaElement>>('textArea');
 
   protected text = computed(() => this.store.draft(this.channelId()));
 
+  public constructor() {
+    afterRenderEffect(() => {
+      this.text();
+      const el = this.textArea().nativeElement;
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 'px';
+    });
+  }
+
   protected onInput(el: HTMLTextAreaElement): void {
     this.store.setDraft(this.channelId(), el.value);
-    el.style.height = 'auto';
-    el.style.height = el.scrollHeight + 'px';
   }
 
   protected async submit(): Promise<void> {
@@ -39,4 +47,5 @@ export class ChatInputComponent {
       this.submit();
     }
   }
+
 }

@@ -44,6 +44,15 @@ export class MessageListComponent {
         }
       });
     });
+
+   
+    afterNextRender(() => {
+      const observer = new ResizeObserver(() => {
+        if (this.readyToScroll && this.stickToBottom) this.scrollToBottom();
+      });
+      observer.observe(this.panel().nativeElement);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
   }
 
   protected onScroll(): void {

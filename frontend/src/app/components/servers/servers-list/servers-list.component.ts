@@ -1,4 +1,4 @@
-import { Component,  inject } from '@angular/core';
+import { Component,  computed,  inject, input } from '@angular/core';
 import { ServerSummary } from '../../../models/server';
 import {  ServerAvatarComponent } from './server-avatar/server-avatar.component';
 import { ServersAddBtnComponent} from './servers-add-btn/servers-add-btn.component';
@@ -12,13 +12,15 @@ import { ServersService } from '../../../services/servers-service';
 })
 export class ServersListComponent {
   private serversService = inject(ServersService);
+  
 
-  public serversList(): ServerSummary[] {
-    return this.serversService.serversSummary();
+  protected serversList(): ServerSummary[] {
+    return this.serversService.getServersSummaryList();
   }
-  public getStatus(): 'ok' | 'error' {
+  protected getStatus(): 'ok' | 'error' {
     return this.serversService.getStatus();
   }
+
 
 
 

@@ -12,8 +12,8 @@ import { Member } from '../models/user';
 export class ServersService {
     private http = inject(HttpClient);
     private status = signal<'ok' | 'error'>('ok');
-    public serversSummary = signal<ServerSummary[]>([]);
-    private serversDetails = signal<Map<string, ServerDetails>>(new Map());
+    private serversSummary = signal<ServerSummary[]>([]);
+    private serversDetails = signal<ReadonlyMap<string, ServerDetails>>(new Map());
 
     
     private readonly membersById = computed(() => {
@@ -41,7 +41,12 @@ export class ServersService {
             tap((res) => this.add({ id: res.data.serverId, name: request.name, avatarUrl: '' }))
         );
     }
-
+    public getServerSummary(serverId: string): ServerSummary | null {
+        return this.serversSummary().find((s) => s.id === serverId) ?? null;
+    }
+    public getServersSummaryList(): ServerSummary[] {
+        return this.serversSummary();
+    }
     public getServerDetails(serverId: string): ServerDetails | null {
         return this.serversDetails().get(serverId) ?? null;
     }

@@ -1,3 +1,6 @@
+@if (isNotFound()) {
+  <app-not-found-page />
+} @else {
 <div class="body">
 
     @if (details.value(); as d){
@@ -7,3 +10,4 @@
     <app-chat [channelSummary]="selectedChannelSummary()"></app-chat>
     <app-members [members]="details.value()?.members ?? []"></app-members>
 </div>
+}

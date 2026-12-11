@@ -11,5 +11,10 @@
         "InvalidCredentials": "Nieprawidłowy username lub hasło.",
         "UserAlreadyExists": "Użytkownik o takim username już istnieje."
     },
+    "notFoundPage": {
+        "title": "404 - Strona nie znaleziona",
+        "message": "Strona, której szukasz, nie istnieje.",
+        "homeButton": "Przejdź do strony głównej"
+    },
     "UnexpectedError": "Coś poszło nie tak. Spróbuj ponownie."
 }

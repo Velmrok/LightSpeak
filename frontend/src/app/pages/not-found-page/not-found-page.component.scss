@@ -1,0 +1,21 @@
+@use "variables" as *;
+:host{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    width: 100%;
+}
+.homeButton{
+    padding: 10px 20px;
+    background-color: $primary;
+    color: $text;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background-color 0.3s ease;
+
+    &:hover{
+        background-color: $primary-hover;
+    }
+}

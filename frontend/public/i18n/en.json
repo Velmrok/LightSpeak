@@ -11,5 +11,10 @@
         "invalidCredentials": "Invalid username or password.",
         "userAlreadyExists": "A user with this username already exists."
     },
+    "notFoundPage": {
+        "title": "404 - Page Not Found",
+        "message": "The page you are looking for does not exist.",
+        "homeButton": "Go to Home"
+    },
     "unexpectedError": "Something went wrong. Please try again."
 }

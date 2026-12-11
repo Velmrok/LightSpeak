@@ -3,7 +3,7 @@
 :host {
   display: block;
   width: 100%;
-  padding: 8px;
+
   border-radius: 8px;
 }
 
@@ -19,6 +19,7 @@
 }
 
 .channel-button {
+  padding: 8px;
   width: 100%;
   text-align: left;
 }

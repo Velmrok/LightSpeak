@@ -5,13 +5,14 @@ import {
 } from '@angular/core';
 import { MessagesStoreService } from '../../../../services/messages-store.service';
 import { ServersService } from '../../../../services/servers-service';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 const LOAD_THRESHOLD_PX = 200;   // ile px od góry zaczynamy ładować starsze
 const STICK_THRESHOLD_PX = 50;   // do ilu px od dołu „jesteś na dole”
 
 @Component({
   selector: 'app-message-list',
-  imports: [DatePipe],
+  imports: [DatePipe, TranslocoDirective],
   templateUrl: './message-list.component.html',
   styleUrl: './message-list.component.scss',
 })

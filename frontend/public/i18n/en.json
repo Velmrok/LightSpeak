@@ -19,5 +19,8 @@
     "servers":{
         "chatInputPlaceholder": "Write on "
     },
+    "chat": {
+        "deletedUser": "Deleted user"
+    },
     "unexpectedError": "Something went wrong. Please try again."
 }

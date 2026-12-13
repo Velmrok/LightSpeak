@@ -9,4 +9,5 @@ export interface Member{
     id: string;
     username: string;
     avatarUrl: string;
+    isDeleted: boolean;
 }

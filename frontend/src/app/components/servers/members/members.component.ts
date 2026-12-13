@@ -9,4 +9,8 @@ import { Member } from '../../../models/user';
 })
 export class MembersComponent {
   public members = input.required<Member[]>();
+
+  protected onMemberClick(member: Member): void {
+    console.log('Member clicked:', member.id);
+  }
 }

@@ -59,7 +59,9 @@ export class ServersService {
         if (cached) {
             return of(cached);
         }
-
+        return this.refreshServerDetails(serverId);
+    }
+    public refreshServerDetails(serverId: string): Observable<ServerDetails> {
         return this.http
             .get<ApiResponse<ServerDetails>>(`/api/servers/${serverId}`)
             .pipe(
@@ -95,6 +97,14 @@ export class ServersService {
             const details = m.get(serverId);
             if (!details) return m;
             return new Map(m).set(serverId, { ...details, channels: [...details.channels, channel] });
+        });
+    }
+    public setMemberRoles(serverId: string, userId: string, change: (ids: string[]) => string[]): void {
+        this.serversDetails.update((m) => {
+            const details = m.get(serverId);
+            if (!details) return m;
+            const members = details.members.map((mb) => (mb.id === userId ? { ...mb, roleIds: change(mb.roleIds ?? []) } : mb));
+            return new Map(m).set(serverId, { ...details, members });
         });
     }
 }

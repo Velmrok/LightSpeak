@@ -38,10 +38,15 @@ export interface ChannelState {
   loading: boolean;
   error: string | null;
 }
-
+export interface Role {
+  id: string;
+  name: string;
+  priority: number;
+  permissions: Permission[];
+}
 
 export const INITIAL_CHANNEL_STATE: ChannelState = {
   messages: [], initialized: false, hasMore: true, loading: false, error: null,
 };
 export type Permission = 'WriteOnChannel' | 'ReadOnChannel' | 'ManageChannels' | 'ManageRoles';
-
+export const ALL_PERMISSIONS: Permission[] = ['ReadOnChannel', 'WriteOnChannel', 'ManageChannels', 'ManageRoles'];

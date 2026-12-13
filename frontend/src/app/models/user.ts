@@ -1,3 +1,4 @@
+import { Permission } from "./server";
 
 export interface User{
     id: string;
@@ -10,4 +11,5 @@ export interface Member{
     username: string;
     avatarUrl: string;
     isDeleted: boolean;
+    roleIds: string[];
 }

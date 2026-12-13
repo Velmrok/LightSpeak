@@ -158,4 +158,29 @@ public class CreateRoleTests : TestBase
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
 
     }
+    [Fact]
+    public async Task CreateRole_MovesEveryoneBelowNewRole_WhenPriorityIsBelowEveryone()
+    {
+        var ct = CancellationToken.None;
+        var client = CreateClient();
+        await LoginOnFreshTestUserAsync(client, ct);
+        var serverId = (await CreateServerAsync(client, "Test Server", ct)).ServerId;
+
+        var request = new CreateRoleRequest
+        (
+            Name: "New Role",
+            Priority: 4,
+            Permissions: [Permission.ManageChannels]
+        );
+        var response = await client.PostAsJsonAsync($"api/servers/{serverId}/roles", request, ct);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var roleResponse = await response.Content.ReadFromJsonAsync<ApiResponse<CreateRoleResponse>>(ct);
+        Assert.Equal(4, roleResponse!.Data!.Priority);
+
+        var dbContext = await CreateDbContext(ct);
+        var roles = await dbContext.Roles.AsNoTracking().Where(r => r.ServerId == serverId).ToListAsync(ct);
+        Assert.Equal(0, roles.Single(r => r.Name == "Owner").Priority);
+        Assert.Equal(5, roles.Single(r => r.Name == "Everyone").Priority);
+        Assert.Equal(roles.Max(r => r.Priority), roles.Single(r => r.Name == "Everyone").Priority);
+    }
 }

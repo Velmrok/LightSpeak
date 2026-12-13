@@ -21,6 +21,8 @@ public static class GatewayConfiguration
             .WithEnvironment("OpenIDConnectSettings__ClientSecret", p.KcGatewaySecret)
             .WithEnvironment("OpenIDConnectSettings__ClientId", "light-speak-gateway")
             .WithEnvironment("Services__keycloak__http", a.Keycloak.GetEndpoint("keycloak"))
+            .WithEnvironment("KeycloakAdmin__Authority", p.ClientAuthority)
+            .WithEnvironment("KeycloakAdmin__ClientId", "backend-admin")
             .WithEnvironment("KeycloakAdmin__ClientSecret", p.KcAdminSecret)
             .WithEnvironment("Production", "false")
             .WaitFor(a.Keycloak)

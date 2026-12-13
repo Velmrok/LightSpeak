@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text.Json;
+using Common.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
@@ -12,17 +13,17 @@ public static class LoginEndpoint
 
     public static async Task<IResult> HandleAsync(
         LoginRequest req,
-        KeycloakTokenClient keycloak,
+        IAuthTokenClient tokenClient,
         HttpContext ctx,
         CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(req.Username) || string.IsNullOrWhiteSpace(req.Password))
             return Results.BadRequest();
 
-        var tokens = await keycloak.PasswordGrantAsync(req.Username, req.Password, ct);
+        var tokens = await tokenClient.PasswordGrantAsync(req.Username, req.Password, ct);
         if (tokens is null) return Results.Unauthorized();
 
-        var userInfo = await keycloak.UserInfoAsync(tokens.AccessToken, ct);
+        var userInfo = await tokenClient.UserInfoAsync(tokens.AccessToken, ct);
         if (userInfo is null) return Results.Unauthorized();
 
         var principal = BuildPrincipal(userInfo);
@@ -59,7 +60,7 @@ public static class LoginEndpoint
         return new ClaimsPrincipal(identity);
     }
 
-    public static AuthenticationProperties BuildProperties(KeycloakTokens tokens)
+    public static AuthenticationProperties BuildProperties(AuthTokens tokens)
     {
         var accessExpiresAt = DateTimeOffset.UtcNow.AddSeconds(tokens.ExpiresIn);
 

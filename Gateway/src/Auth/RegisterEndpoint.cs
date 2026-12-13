@@ -1,3 +1,5 @@
+using Common.Errors;
+using Common.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
@@ -9,8 +11,8 @@ public static class RegisterEndpoint
 
     public static async Task<IResult> HandleAsync(
         RegisterRequest req,
-        KeycloakAdminClient admin,
-        KeycloakTokenClient token,
+        IIdentityAdminClient identityAdmin,
+        IAuthTokenClient tokenClient,
         HttpContext ctx,
         CancellationToken ct)
     {
@@ -19,15 +21,20 @@ public static class RegisterEndpoint
             string.IsNullOrWhiteSpace(req.Password))
             return Results.BadRequest();
 
-        var (created, status,_) = await admin.CreateUserAsync(req.Username, req.Email, req.Password, ct);
+        var created = await identityAdmin.CreateUserAsync(new CreateIdentityUser(req.Username, req.Email, req.Password), ct);
 
-        if (!created)
-            return status == 409 ? Results.Conflict() : Results.Problem(statusCode: 502);
+        if (!created.IsSuccess)
+            return created.Error!.StatusCode switch
+            {
+                DomainErrorCode.Conflict => Results.Conflict(),
+                DomainErrorCode.Validation => Results.BadRequest(),
+                _ => Results.Problem(statusCode: 502)
+            };
 
-        var tokens = await token.PasswordGrantAsync(req.Username, req.Password, ct);
+        var tokens = await tokenClient.PasswordGrantAsync(req.Username, req.Password, ct);
         if (tokens is null) return Results.Created("/api/login", null);
 
-        var userInfo = await token.UserInfoAsync(tokens.AccessToken, ct);
+        var userInfo = await tokenClient.UserInfoAsync(tokens.AccessToken, ct);
         if (userInfo is null) return Results.Created("/api/login", null);
 
         var principal = LoginEndpoint.BuildPrincipal(userInfo);

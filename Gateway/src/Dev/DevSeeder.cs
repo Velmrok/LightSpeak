@@ -1,7 +1,8 @@
 using Bogus;
 using Common.Dto.Events;
+using Common.Errors;
+using Common.Identity;
 using Common.Services;
-using Gateway.src.Auth;
 public sealed class DevSeeder(IServiceProvider sp,IHostApplicationLifetime lifetime) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken ct)
@@ -9,16 +10,20 @@ public sealed class DevSeeder(IServiceProvider sp,IHostApplicationLifetime lifet
          await WaitForAppStartedAsync(ct);
          
         using var scope = sp.CreateScope();
-        var admin = scope.ServiceProvider.GetRequiredService<KeycloakAdminClient>();
+        var admin = scope.ServiceProvider.GetRequiredService<IIdentityAdminClient>();
         var events = scope.ServiceProvider.GetRequiredService<IEventPublisher>();
 
         var mainPassword = "dev";
-        var (created, status, mainId) = await admin.CreateUserAsync("dev", "d@d.d", mainPassword, ct);
-        if (status == 409)
+        var main = await admin.CreateUserAsync(new CreateIdentityUser("dev", "d@d.d", mainPassword), ct);
+        if (main.Error?.StatusCode == DomainErrorCode.Conflict)
         {
             return;
         }
-        if (!created || mainId is null) throw new InvalidOperationException($"Main user creation failed: {status}");
+        if (!main.IsSuccess) throw new InvalidOperationException($"Main user creation failed: {main.Error!.Details}");
+        var mainId = main.Data;
+
+        var adminRole = await admin.AddGlobalRolesAsync(mainId, [GlobalRoles.Admin], ct);
+        if (!adminRole.IsSuccess) throw new InvalidOperationException($"Assigning admin role to main user failed: {adminRole.Error!.Details}");
 
 
         Randomizer.Seed = new Random(1234);
@@ -27,13 +32,11 @@ public sealed class DevSeeder(IServiceProvider sp,IHostApplicationLifetime lifet
         for (var i = 1; i <= 200; i++)
         {
             var username = $"{faker.Internet.UserName()}{i}".ToLowerInvariant();
-            var (ok, _, id) = await admin.CreateUserAsync(username, $"{username}@seed.local", "seed123", ct);
-            if (ok && id is not null) others.Add(new SeededUser(id, username));
+            var created = await admin.CreateUserAsync(new CreateIdentityUser(username, $"{username}@seed.local", "seed123"), ct);
+            if (created.IsSuccess) others.Add(new SeededUser(created.Data, username));
         }
-        var main = new SeededUser(mainId, "dev");
-        await admin.AssignRealmRoleAsync(mainId, "admin", ct);
 
-        await events.PublishEventAsync(new DevSeedUsersCreatedEvent(main, others), ct);
+        await events.PublishEventAsync(new DevSeedUsersCreatedEvent(new SeededUser(mainId, "dev"), others), ct);
     }
     private Task WaitForAppStartedAsync(CancellationToken ct)
     {

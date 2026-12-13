@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Common.Dto;
+using Common.Identity;
 using Common.Services;
 using Duende.AccessTokenManagement;
 using Duende.AccessTokenManagement.OpenIdConnect;
@@ -58,12 +59,12 @@ app.MapGet("/api", () => "Hello World!");
 
 
 
-app.MapPost("/api/logout", async (HttpContext ctx, KeycloakTokenClient keycloak, CancellationToken ct) =>
+app.MapPost("/api/logout", async (HttpContext ctx, IAuthTokenClient tokenClient, CancellationToken ct) =>
 {
     var refreshToken = await ctx.GetTokenAsync("refresh_token");
     if (refreshToken is not null)
     {
-        await keycloak.LogoutAsync(refreshToken, ct);
+        await tokenClient.LogoutAsync(refreshToken, ct);
     }
 
     await ctx.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);

@@ -330,6 +330,7 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
                 .ThenInclude(m => m.User)
             .Include(s => s.Members)
                 .ThenInclude(m => m.Roles)
+            .Include(s => s.Roles)
             .FirstOrDefault(s => s.Id == serverId);
 
         if (server == null || !server.Members.Any(m => m.UserId == userId)) 
@@ -345,7 +346,8 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
             AvatarUrl: server.AvatarUrl,
             Channels: [.. server.Channels.Select(c => new ChannelSummary(c.Id, c.Name))],
             Members: [.. server.Members.Select(m => new UserSummary(m.User.Id, m.User.Name, m.User.AvatarUrl, m.User.IsDeleted, [.. m.Roles.Select(r => r.Id)]))],
-            MyPermissions: myPermissions
+            MyPermissions: myPermissions,
+            Roles: [.. server.Roles.OrderBy(r => r.Priority).Select(r => new RoleDto(r.Id, r.Name, r.Priority, r.Color, r.Permissions.ToList()))]
         );
         return CallResult.Success(section, details);
     }

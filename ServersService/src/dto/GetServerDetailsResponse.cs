@@ -9,4 +9,5 @@ public record GetServerDetailsResponse(
       string AvatarUrl,
        List<ChannelSummary> Channels,
         List<UserSummary> Members,
-        List<Permission> MyPermissions);
+        List<Permission> MyPermissions,
+        List<RoleDto> Roles);

@@ -13,13 +13,15 @@ public static class DefaultRoles
         Name = EveryoneRoleName,
         Permissions = EveryonePermissions,
         ServerId = serverId,
-        Priority = 1
+        Priority = 1,
+        Color = "#a0a0a0"
     };
     public static Role CreateOwner(string serverId) => new()
     {
         Name = OwnerRoleName,
         Permissions = Permission.All,
         ServerId = serverId,
-        Priority = 0
+        Priority = 0,
+        Color = "#cc0700"
     };
 }

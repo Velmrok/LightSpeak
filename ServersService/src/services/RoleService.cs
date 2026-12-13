@@ -77,11 +77,12 @@ public class RoleService(AppDbContext db) : IRoleService
             Name = request.Name,
             Priority = request.Priority,
             Permissions = newRolePerms,
-            ServerId = serverId
+            ServerId = serverId,
+            Color = request.Color
         };
         db.Roles.Add(newRole);
         await db.SaveChangesAsync(ct);
-        var response = new CreateRoleResponse(newRole.Id, newRole.Name, newRole.Priority, newRole.Permissions.ToList());
+        var response = new CreateRoleResponse(newRole.Id, newRole.Name, newRole.Priority, newRole.Color, newRole.Permissions.ToList());
         return CallResult.Success(section, response);
     }
 
@@ -94,7 +95,7 @@ public class RoleService(AppDbContext db) : IRoleService
             .Where(r => r.ServerId == serverId)
             .OrderBy(r => r.Priority)
             .ToListAsync(ct);
-        var response = new GetRolesResponse([.. roles.Select(r => new RoleDto(r.Id, r.Name, r.Priority, r.Permissions.ToList()))]);
+        var response = new GetRolesResponse([.. roles.Select(r => new RoleDto(r.Id, r.Name, r.Priority,r.Color, r.Permissions.ToList()))]);
         return CallResult.Success(section, response);
     }
 
@@ -127,9 +128,10 @@ public class RoleService(AppDbContext db) : IRoleService
         var remove = request.RemovedPermissions?.ToMask() ?? Permission.None;
         roleToEdit.Permissions |= add;
         roleToEdit.Permissions &= ~remove;
+        roleToEdit.Color = request.NewColor ?? roleToEdit.Color;
 
         await db.SaveChangesAsync(ct);
-        var response = new PatchRoleResponse(roleToEdit.Id, roleToEdit.Name, roleToEdit.Permissions.ToList());
+        var response = new PatchRoleResponse(roleToEdit.Id, roleToEdit.Name, roleToEdit.Color, roleToEdit.Permissions.ToList());
         return CallResult.Success(section, response);
     }
 

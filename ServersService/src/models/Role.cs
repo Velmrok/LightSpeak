@@ -9,4 +9,5 @@ public class Role
     public required Permission Permissions { get; set; }
     public required string ServerId { get; set; } 
     public required int Priority { get; set; }
+    public required string Color { get; set; }
 }

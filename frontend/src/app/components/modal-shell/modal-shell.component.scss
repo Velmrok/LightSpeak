@@ -1,0 +1,44 @@
+@use 'variables' as *;
+
+.modal {
+  background-color: $surface;
+  border: 1px solid $border-surface;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px;
+  max-height: 85vh;
+}
+
+.close-btn {
+  align-self: flex-end;
+  background: rgb(228, 50, 50);
+  border-radius: 4px;
+  color: white;
+  padding: 6px 12px;
+  transition: background 0.3s ease;
+  &:hover {
+    background: rgb(228, 50, 50, 0.8);
+  }
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 16px;
+  color: $text;
+}
+
+.modal-body {
+  width: 100%;
+  overflow-y: auto;
+  min-height: 50px;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 16px;
+}

@@ -4,10 +4,11 @@ import { ServersService } from '../../../services/servers-service';
 import { finalize } from 'rxjs/internal/operators/finalize';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DialogRef } from '@angular/cdk/dialog';
+import { ModalShellComponent } from '../../modal-shell/modal-shell.component';
 
 @Component({
   selector: 'app-servers-create-form',
-  imports: [ReactiveFormsModule,  TranslocoDirective],
+  imports: [ReactiveFormsModule, TranslocoDirective, ModalShellComponent],
   templateUrl: './servers-create-form.component.html',
   styleUrl: './servers-create-form.component.scss',
 })

@@ -1,14 +1,13 @@
-<div *transloco="let t" class="modal">
-  <button class="close-btn" (click)="closeModal()">X</button>
-  <h2 class="title">{{ t('servers.create.title') }}</h2>
-
-  <form [formGroup]="form" (ngSubmit)="submit()">
+<app-modal-shell *transloco="let t" [title]="t('servers.create.title')">
+  <form id="server-form" [formGroup]="form" (ngSubmit)="submit()">
     <input class="input" formControlName="name" [placeholder]="t('servers.create.namePlaceholder')" />
-
-    <div class="actions">
-      <button class="btn-reset cancel-btn" type="button" (click)="closeModal()">{{ t('common.cancel') }}</button>
-      <button class="btn-reset submit-btn" type="submit" [disabled]="form.invalid || loading()">{{ t('servers.create.submitButton') }}</button>
-    </div>
     @if (error()) { <p>{{ t(error()!) }}</p> }
   </form>
-</div>
+
+  <ng-container modal-actions>
+    <button class="btn-reset cancel-btn" type="button" (click)="closeModal()">{{ t('common.cancel') }}</button>
+    <button class="btn-reset submit-btn" type="submit" form="server-form" [disabled]="form.invalid || loading()">
+      {{ t('servers.create.submitButton') }}
+    </button>
+  </ng-container>
+</app-modal-shell>

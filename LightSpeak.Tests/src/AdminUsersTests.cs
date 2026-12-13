@@ -218,7 +218,8 @@ public class AdminUsersTests : TestBase
 
             await using var serversDb = await ServersDb(ct);
             var snapshot = await serversDb.UserSnapshots.AsNoTracking().FirstAsync(u => u.Id == user.Id, ct);
-            Assert.Equal("Deleted user", snapshot.Name);
+            Assert.True(snapshot.IsDeleted);
+            Assert.Empty(snapshot.Name);
             Assert.False(await serversDb.Members.AnyAsync(m => m.UserId == user.Id, ct));
         }, PropagationTimeout, ct);
     }

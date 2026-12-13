@@ -16,7 +16,6 @@ namespace ServersService.src.services;
 public class ServersApplicationService(AppDbContext db, IProfileClient profileClient, IEventPublisher eventPublisher,IChannelStrategyResolver channelStrategyResolver) : IServersApplicationService
 { 
     private const string section = ResourcesSectionNames.Servers;
-    private const string DeletedUserName = "Deleted user";
 
     public async Task<CallResult<CreateChannelResponse>> CreateChannelAsync(string serverId, CreateChannelRequest request, string userId, CancellationToken cancellationToken)
     {
@@ -155,6 +154,11 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
             db.UserSnapshots.Add(newUser);
             return CallResult.Success(section, newUser);
         }
+        if (user.IsDeleted)
+        {
+            var error = new AppError(DomainErrorCode.NotFound, "UserDeleted", $"User with ID '{userId}' has been deleted.");
+            return CallResult.Fail(section, error);
+        }
         return CallResult.Success(section, user);
     }
 
@@ -218,6 +222,8 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
     public async Task<CallResult> UpdateUserDataAsync(string userId, string username, string avatarUrl, CancellationToken cancellationToken)
     {
         var userSnapshot = await db.UserSnapshots.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        if (userSnapshot?.IsDeleted == true)
+            return CallResult.Success(section);
         if (userSnapshot == null)
         {
             userSnapshot = new UserSnapshot
@@ -256,7 +262,8 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
         }
 
         db.Members.RemoveRange(memberships);
-        user.Name = DeletedUserName;
+        user.IsDeleted = true;
+        user.Name = string.Empty;
         user.AvatarUrl = string.Empty;
 
         await db.SaveChangesAsync(cancellationToken);
@@ -386,10 +393,10 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
             .Join(db.UserSnapshots,
                 c => c.OtherUserId,
                 u => u.Id,
-                (c, u) => new { c.ChannelId, c.LastMessageAt, UserId = u.Id, u.Name, u.AvatarUrl })
+                (c, u) => new { c.ChannelId, c.LastMessageAt, UserId = u.Id, u.Name, u.AvatarUrl, u.IsDeleted })
             .OrderBy(x => x.LastMessageAt == null)
             .ThenByDescending(x => x.LastMessageAt)
-            .Select(x => new DmChannelSummary(x.ChannelId,new UserSummary(x.UserId, x.Name, x.AvatarUrl)))
+            .Select(x => new DmChannelSummary(x.ChannelId,new UserSummary(x.UserId, x.Name, x.AvatarUrl, x.IsDeleted)))
             .ToListAsync(cancellationToken);
 
         return CallResult.Success(section, new GetDmChannelsResponse(channels));

@@ -13,6 +13,7 @@ public record CallResult(string Section, AppError? Error)
     public static CallResult Success(string section) => new(section, null);
     public static CallResult<T> Success<T>(string section, T data) => new(section, data, null);
     public bool IsSuccess => Error is null;
+    public CallFailure AsFailure() => new(Section, Error!);
 
     public static implicit operator CallResult(CallFailure f) => new(f.Section, f.Error);
 }

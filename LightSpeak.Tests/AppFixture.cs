@@ -89,11 +89,19 @@ public partial class AppFixture : IAsyncLifetime
         }, TimeSpan.FromSeconds(30), ct);
     }
 
-    public async Task<string> CreateTestUserAsync(string name, string email, string password,  CancellationToken ct = default)
+    private KeycloakAdminClient CreateKeycloakAdminClient()
     {
         var kcAdminSecret = Configuration["Parameters:kc-admin-secret"]!;
         var keycloakHttpClient = App.CreateHttpClient(ResourcesNames.Keycloak, "http");
-        var keycloakClient = new KeycloakAdminClient(keycloakHttpClient, "lightspeak", kcAdminSecret);
+        return new KeycloakAdminClient(keycloakHttpClient, "lightspeak", kcAdminSecret);
+    }
+
+    public Task AssignRealmRoleAsync(string userId, string roleName, CancellationToken ct = default)
+        => CreateKeycloakAdminClient().AssignRealmRoleAsync(userId, roleName, ct);
+
+    public async Task<string> CreateTestUserAsync(string name, string email, string password,  CancellationToken ct = default)
+    {
+        var keycloakClient = CreateKeycloakAdminClient();
 
         var id = await keycloakClient.CreateUserAsync(name, email, password, ct);
         await AssertTestUserHasBeenCreatedAsync(id, name, ct);

@@ -24,6 +24,7 @@ public static class WolverineConfiguration
                 });
             rabbit.ToQueue("servers-service.user.data-change", UserDataChangedEvent.RoutingKey);
             rabbit.ToQueue("servers-service.dev.seed", DevSeedUsersCreatedEvent.RoutingKey);
+            rabbit.ToQueue("servers-service.user.deleted", UserDeletedEvent.RoutingKey);
 
             opts.ApplicationAssembly = typeof(UserDataChangeHandler).Assembly;
 
@@ -32,6 +33,9 @@ public static class WolverineConfiguration
 
             opts.ListenToRabbitQueue("servers-service.dev.seed")
             .DefaultIncomingMessage<DevSeedUsersCreatedEvent>();
+
+            opts.ListenToRabbitQueue("servers-service.user.deleted")
+            .DefaultIncomingMessage<UserDeletedEvent>();
 
             opts.OnException<Exception>()
                 .RetryWithCooldown(1.Seconds(), 5.Seconds(), 15.Seconds())

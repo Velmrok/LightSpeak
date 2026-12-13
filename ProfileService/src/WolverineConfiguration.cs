@@ -1,6 +1,7 @@
 using Common.Constants;
 using Common.Dto;
 using Common.Dto.Events;
+using Common.Identity;
 using JasperFx.Core;
 using ProfileService.src.database;
 using Wolverine;
@@ -16,6 +17,7 @@ public static class WolverineConfiguration
         builder.UseWolverine(opts =>
         {
             opts.CodeGeneration.AlwaysUseServiceLocationFor<AppDbContext>();
+            opts.CodeGeneration.AlwaysUseServiceLocationFor<IIdentityAdminClient>();
             var rabbit = opts.UseRabbitMq(builder.Configuration.GetConnectionString("rabbitmq")!)
                 .AutoProvision()
                 .BindExchange("amq.topic", ex =>
@@ -25,6 +27,8 @@ public static class WolverineConfiguration
             rabbit.ToQueue("profile-service.keycloak.register", RoutingKeys.UserRegistered);
             rabbit.ToQueue("profile-service.keycloak.admin.create", RoutingKeys.UserCreatedByAdmin);
             rabbit.ToQueue("profile-service.servers.joined", UserJoinedServerEvent.RoutingKey);
+            rabbit.ToQueue("profile-service.keycloak.admin.update", RoutingKeys.UserUpdatedByAdmin);
+            rabbit.ToQueue("profile-service.keycloak.admin.delete", RoutingKeys.UserDeletedByAdmin);
 
 
             opts.ApplicationAssembly = typeof(RegisterEventHandler).Assembly;
@@ -37,6 +41,12 @@ public static class WolverineConfiguration
 
             opts.ListenToRabbitQueue("profile-service.keycloak.admin.create")
             .DefaultIncomingMessage<KeycloakAdminCreateEvent>();
+
+            opts.ListenToRabbitQueue("profile-service.keycloak.admin.update")
+            .DefaultIncomingMessage<KeycloakAdminUpdateUserEvent>();
+
+            opts.ListenToRabbitQueue("profile-service.keycloak.admin.delete")
+            .DefaultIncomingMessage<KeycloakAdminDeleteUserEvent>();
 
             opts.OnException<Exception>()
                 .RetryWithCooldown(1.Seconds(), 5.Seconds(), 15.Seconds())

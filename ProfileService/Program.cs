@@ -3,12 +3,14 @@ using System.Security.Claims;
 using Common;
 using Common.Constants;
 using Common.Dto;
+using Common.Identity.Keycloak;
 using Common.Services;
 using ImTools;
 using JasperFx.Core;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.EntityFrameworkCore;
 using ProfileService.src;
+using ProfileService.src.admin;
 using ProfileService.src.database;
 using ProfileService.src.grpc;
 using ProfileService.src.services;
@@ -32,6 +34,9 @@ builder.AddAndConfigureWolverine();
 builder.Services.AddScoped<IResponseBuilderService, ResponseBuilderService>();
 builder.Services.AddScoped<IProfileApplicationService, ProfileApplicationService>();
 builder.Services.AddScoped<IServersProfileService, ServersProfileService>();
+builder.Services.AddScoped<IAdminUsersService, AdminUsersService>();
+builder.Services.AddKeycloakAdminClient(builder.Configuration);
+builder.Services.AddSingleton<IEventPublisher, RabbitMqClient>();
 
 builder.Services.AddGrpc();
 builder.Services.AddAuth(builder.Configuration);
@@ -53,6 +58,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGrpcService<ProfileGrpcService>();
+app.MapAdminUsersEndpoints();
 
 
 

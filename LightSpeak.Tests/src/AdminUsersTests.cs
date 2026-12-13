@@ -1,0 +1,324 @@
+using System.Net.Http.Json;
+using LightSpeak.AppHost.src.Constants;
+using Microsoft.EntityFrameworkCore;
+using ProfileService.src.admin;
+using ServersService.src.models;
+using ProfileDbContext = ProfileService.src.database.AppDbContext;
+using ServersDbContext = ServersService.src.AppDbContext;
+
+namespace LightSpeak.Tests.src;
+
+public class AdminUsersTests : TestBase
+{
+    private static readonly TimeSpan PropagationTimeout = TimeSpan.FromSeconds(30);
+
+    private Task<ProfileDbContext> ProfileDb(CancellationToken ct)
+        => Fixture.CreateDbContextAsync<ProfileDbContext>(ResourcesNames.ProfileDatabase, ct);
+
+    private Task<ServersDbContext> ServersDb(CancellationToken ct)
+        => Fixture.CreateDbContextAsync<ServersDbContext>(ResourcesNames.ServersDatabase, ct);
+
+    private static CreateUserRequest NewUserRequest(List<string>? roles = null)
+    {
+        var username = $"created_{Guid.NewGuid():N}";
+        return new CreateUserRequest(username, $"{username}@example.com", "Password123!", roles);
+    }
+
+    [Fact]
+    public async Task NonAdmin_CannotManageUsers()
+    {
+        var ct = CancellationToken.None;
+        var client = CreateClient();
+        var user = await LoginOnFreshTestUserAsync(client, ct);
+        var other = await CreateUniqueTestUserAsync(ct);
+
+        var create = await client.PostAsJsonAsync("/api/admin/users", NewUserRequest(), ct);
+        var update = await client.PatchAsJsonAsync($"/api/admin/users/{other.Id}", new UpdateUserRequest("hacked", null, null, null, null), ct);
+        var delete = await client.DeleteAsync($"/api/admin/users/{other.Id}", ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, create.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, update.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, delete.StatusCode);
+    }
+
+    [Fact]
+    public async Task Admin_CreatesUser_AndProfileIsCreated()
+    {
+        var ct = CancellationToken.None;
+        var client = CreateClient();
+        await LoginOnFreshAdminAsync(client, ct);
+        var request = NewUserRequest();
+
+        var json = await client.PostAsJsonAsync("/api/admin/users", request, ct);
+
+        Assert.Equal(HttpStatusCode.Created, json.StatusCode);
+        var created = (await ReadFromJson<CreateUserResponse>(json, ct)).Data;
+        Assert.NotNull(created);
+        await Eventually.Assert(async () =>
+        {
+            await using var db = await ProfileDb(ct);
+            var profile = await db.Profiles.AsNoTracking().FirstOrDefaultAsync(p => p.Id == created.Id, ct);
+            Assert.NotNull(profile);
+            Assert.Equal(request.Username, profile.Username);
+            Assert.Equal(request.Email, profile.Email);
+        }, PropagationTimeout, ct);
+    }
+
+    [Fact]
+    public async Task Admin_CreatesUserWithAdminRole_AndThatUserCanUseAdminEndpoints()
+    {
+        var ct = CancellationToken.None;
+        var adminClient = CreateClient();
+        await LoginOnFreshAdminAsync(adminClient, ct);
+        var request = NewUserRequest(["admin"]);
+
+        var json = await adminClient.PostAsJsonAsync("/api/admin/users", request, ct);
+        Assert.Equal(HttpStatusCode.Created, json.StatusCode);
+
+        var newAdminClient = Fixture.CreateGatewayClient(new CookieContainer());
+        await _authClient.LoginAsync(newAdminClient, request.Username, request.Password, ct);
+        var create = await newAdminClient.PostAsJsonAsync("/api/admin/users", NewUserRequest(), ct);
+
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+    }
+
+    [Fact]
+    public async Task Admin_CreateUser_ReturnsBadRequest_ForUnknownRole()
+    {
+        var ct = CancellationToken.None;
+        var client = CreateClient();
+        await LoginOnFreshAdminAsync(client, ct);
+
+        var json = await client.PostAsJsonAsync("/api/admin/users", NewUserRequest(["superuser"]), ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, json.StatusCode);
+    }
+
+    [Fact]
+    public async Task Admin_CreateUser_ReturnsConflict_WhenUsernameIsTaken()
+    {
+        var ct = CancellationToken.None;
+        var client = CreateClient();
+        await LoginOnFreshAdminAsync(client, ct);
+        var existing = await CreateUniqueTestUserAsync(ct);
+
+        var json = await client.PostAsJsonAsync("/api/admin/users",
+            new CreateUserRequest(existing.Username, $"other_{Guid.NewGuid():N}@example.com", "Password123!", null), ct);
+
+        Assert.Equal(HttpStatusCode.Conflict, json.StatusCode);
+    }
+
+    [Fact]
+    public async Task Admin_UpdatesUsername_AndProfileAndServerSnapshotFollow()
+    {
+        var ct = CancellationToken.None;
+        var userClient = Fixture.CreateGatewayClient(new CookieContainer());
+        var user = await LoginOnFreshTestUserAsync(userClient, ct);
+        await CreateServerAsync(userClient, "Server", ct);
+
+        var adminClient = CreateClient();
+        await LoginOnFreshAdminAsync(adminClient, ct);
+        var newUsername = $"renamed_{Guid.NewGuid():N}";
+
+        var json = await adminClient.PatchAsJsonAsync($"/api/admin/users/{user.Id}",
+            new UpdateUserRequest(newUsername, null, null, null, null), ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, json.StatusCode);
+        await Eventually.Assert(async () =>
+        {
+            await using var profileDb = await ProfileDb(ct);
+            var profile = await profileDb.Profiles.AsNoTracking().FirstAsync(p => p.Id == user.Id, ct);
+            Assert.Equal(newUsername, profile.Username);
+
+            await using var serversDb = await ServersDb(ct);
+            var snapshot = await serversDb.UserSnapshots.AsNoTracking().FirstAsync(u => u.Id == user.Id, ct);
+            Assert.Equal(newUsername, snapshot.Name);
+        }, PropagationTimeout, ct);
+    }
+
+    [Fact]
+    public async Task Admin_UpdatesPassword_AndUserCanLoginWithIt()
+    {
+        var ct = CancellationToken.None;
+        var user = await CreateUniqueTestUserAsync(ct);
+        var adminClient = CreateClient();
+        await LoginOnFreshAdminAsync(adminClient, ct);
+
+        var json = await adminClient.PatchAsJsonAsync($"/api/admin/users/{user.Id}",
+            new UpdateUserRequest(null, null, "NewPassword123!", null, null), ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, json.StatusCode);
+        var userClient = Fixture.CreateGatewayClient(new CookieContainer());
+        await _authClient.LoginAsync(userClient, user.Username, "NewPassword123!", ct);
+    }
+
+    [Fact]
+    public async Task Admin_DisablesUser_AndUserCannotLogin()
+    {
+        var ct = CancellationToken.None;
+        var user = await CreateUniqueTestUserAsync(ct);
+        var adminClient = CreateClient();
+        await LoginOnFreshAdminAsync(adminClient, ct);
+
+        var json = await adminClient.PatchAsJsonAsync($"/api/admin/users/{user.Id}",
+            new UpdateUserRequest(null, null, null, false, null), ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, json.StatusCode);
+        var userClient = Fixture.CreateGatewayClient(new CookieContainer());
+        var login = await userClient.PostAsJsonAsync("/api/login", new { username = user.Username, password = user.Password }, ct);
+        Assert.Equal(HttpStatusCode.Unauthorized, login.StatusCode);
+    }
+
+    [Fact]
+    public async Task Admin_UpdateUser_ReturnsNotFound_ForMissingUser()
+    {
+        var ct = CancellationToken.None;
+        var client = CreateClient();
+        await LoginOnFreshAdminAsync(client, ct);
+
+        var json = await client.PatchAsJsonAsync($"/api/admin/users/{Guid.NewGuid()}",
+            new UpdateUserRequest("whatever", null, null, null, null), ct);
+
+        Assert.Equal(HttpStatusCode.NotFound, json.StatusCode);
+    }
+
+    [Fact]
+    public async Task Admin_CannotRemoveOwnAdminRole_OrDeleteSelf()
+    {
+        var ct = CancellationToken.None;
+        var client = CreateClient();
+        var admin = await LoginOnFreshAdminAsync(client, ct);
+
+        var demote = await client.PatchAsJsonAsync($"/api/admin/users/{admin.Id}",
+            new UpdateUserRequest(null, null, null, null, []), ct);
+        var delete = await client.DeleteAsync($"/api/admin/users/{admin.Id}", ct);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, demote.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, delete.StatusCode);
+    }
+
+    [Fact]
+    public async Task Admin_DeletesUser_AndProfileIsRemovedAndSnapshotAnonymized()
+    {
+        var ct = CancellationToken.None;
+        var userClient = Fixture.CreateGatewayClient(new CookieContainer());
+        var user = await LoginOnFreshTestUserAsync(userClient, ct);
+        await CreateServerAsync(userClient, "Server", ct);
+
+        var adminClient = CreateClient();
+        await LoginOnFreshAdminAsync(adminClient, ct);
+
+        var json = await adminClient.DeleteAsync($"/api/admin/users/{user.Id}", ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, json.StatusCode);
+        await Eventually.Assert(async () =>
+        {
+            await using var profileDb = await ProfileDb(ct);
+            Assert.False(await profileDb.Profiles.AnyAsync(p => p.Id == user.Id, ct));
+
+            await using var serversDb = await ServersDb(ct);
+            var snapshot = await serversDb.UserSnapshots.AsNoTracking().FirstAsync(u => u.Id == user.Id, ct);
+            Assert.Equal("Deleted user", snapshot.Name);
+            Assert.False(await serversDb.Members.AnyAsync(m => m.UserId == user.Id, ct));
+        }, PropagationTimeout, ct);
+    }
+
+    [Fact]
+    public async Task DeletingOwner_TransfersOwnership_ToHighestRankedMember()
+    {
+        var ct = CancellationToken.None;
+        var (owner, serverId) = await CreateOwnerWithServerAsync(ct);
+        var suffix = Guid.NewGuid().ToString("N");
+        string moderatorId, memberId;
+
+        await using (var db = await ServersDb(ct))
+        {
+            var everyone = await db.Roles.FirstAsync(r => r.ServerId == serverId && r.Name == "Everyone", ct);
+            everyone.Priority = 2;
+            var moderator = new Role { Name = "Moderator", Permissions = everyone.Permissions, ServerId = serverId, Priority = 1 };
+            db.Roles.Add(moderator);
+
+            moderatorId = AddMember(db, serverId, $"zzz_{suffix}", everyone, moderator);
+            memberId = AddMember(db, serverId, $"aaa_{suffix}", everyone);
+            await db.SaveChangesAsync(ct);
+        }
+
+        await DeleteAsAdminAsync(owner.Id, ct);
+
+        await AssertEventuallyOwnerAsync(serverId, moderatorId, ct);
+        await using var check = await ServersDb(ct);
+        Assert.False(await IsOwnerAsync(check, serverId, memberId, ct));
+    }
+
+    [Fact]
+    public async Task DeletingOwner_TransfersOwnership_Alphabetically_WhenRanksAreEqual()
+    {
+        var ct = CancellationToken.None;
+        var (owner, serverId) = await CreateOwnerWithServerAsync(ct);
+        var suffix = Guid.NewGuid().ToString("N");
+        string firstId;
+
+        await using (var db = await ServersDb(ct))
+        {
+            var everyone = await db.Roles.FirstAsync(r => r.ServerId == serverId && r.Name == "Everyone", ct);
+            AddMember(db, serverId, $"Bob_{suffix}", everyone);
+            firstId = AddMember(db, serverId, $"alice_{suffix}", everyone);
+            await db.SaveChangesAsync(ct);
+        }
+
+        await DeleteAsAdminAsync(owner.Id, ct);
+
+        await AssertEventuallyOwnerAsync(serverId, firstId, ct);
+    }
+
+    [Fact]
+    public async Task DeletingOwner_DeletesServer_WhenNoMembersRemain()
+    {
+        var ct = CancellationToken.None;
+        var (owner, serverId) = await CreateOwnerWithServerAsync(ct);
+
+        await DeleteAsAdminAsync(owner.Id, ct);
+
+        await Eventually.Assert(async () =>
+        {
+            await using var db = await ServersDb(ct);
+            Assert.False(await db.Servers.AnyAsync(s => s.Id == serverId, ct));
+        }, PropagationTimeout, ct);
+    }
+
+    private async Task<(TestUser Owner, string ServerId)> CreateOwnerWithServerAsync(CancellationToken ct)
+    {
+        var ownerClient = Fixture.CreateGatewayClient(new CookieContainer());
+        var owner = await LoginOnFreshTestUserAsync(ownerClient, ct);
+        var server = await CreateServerAsync(ownerClient, "Owned server", ct);
+        return (owner, server.ServerId);
+    }
+
+    private async Task DeleteAsAdminAsync(string userId, CancellationToken ct)
+    {
+        var adminClient = CreateClient();
+        await LoginOnFreshAdminAsync(adminClient, ct);
+        var json = await adminClient.DeleteAsync($"/api/admin/users/{userId}", ct);
+        Assert.Equal(HttpStatusCode.NoContent, json.StatusCode);
+    }
+
+    private static string AddMember(ServersDbContext db, string serverId, string name, params Role[] roles)
+    {
+        var userId = Guid.NewGuid().ToString();
+        db.UserSnapshots.Add(new UserSnapshot { Id = userId, Name = name, AvatarUrl = "" });
+        db.Members.Add(new Member { UserId = userId, ServerId = serverId, Roles = [.. roles] });
+        return userId;
+    }
+
+    private async Task AssertEventuallyOwnerAsync(string serverId, string userId, CancellationToken ct)
+    {
+        await Eventually.Assert(async () =>
+        {
+            await using var db = await ServersDb(ct);
+            Assert.True(await IsOwnerAsync(db, serverId, userId, ct));
+        }, PropagationTimeout, ct);
+    }
+
+    private static Task<bool> IsOwnerAsync(ServersDbContext db, string serverId, string userId, CancellationToken ct)
+        => db.Members.AnyAsync(m => m.ServerId == serverId && m.UserId == userId && m.Roles.Any(r => r.Name == "Owner"), ct);
+}

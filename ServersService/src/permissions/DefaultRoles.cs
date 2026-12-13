@@ -5,17 +5,19 @@ namespace ServersService.src;
 
 public static class DefaultRoles
 {
+    public const string EveryoneRoleName = "Everyone";
+    public const string OwnerRoleName = "Owner";
     public const Permission EveryonePermissions = Permission.ReadOnChannel | Permission.WriteOnChannel;
     public static Role CreateEveryone(string serverId) => new()
     {
-        Name = "Everyone",
+        Name = EveryoneRoleName,
         Permissions = EveryonePermissions,
         ServerId = serverId,
         Priority = 1
     };
     public static Role CreateOwner(string serverId) => new()
     {
-        Name = "Owner",
+        Name = OwnerRoleName,
         Permissions = Permission.All,
         ServerId = serverId,
         Priority = 0

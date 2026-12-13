@@ -16,6 +16,7 @@ namespace ServersService.src.services;
 public class ServersApplicationService(AppDbContext db, IProfileClient profileClient, IEventPublisher eventPublisher,IChannelStrategyResolver channelStrategyResolver) : IServersApplicationService
 { 
     private const string section = ResourcesSectionNames.Servers;
+    private const string DeletedUserName = "Deleted user";
 
     public async Task<CallResult<CreateChannelResponse>> CreateChannelAsync(string serverId, CreateChannelRequest request, string userId, CancellationToken cancellationToken)
     {
@@ -234,6 +235,59 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
         }
         await db.SaveChangesAsync(cancellationToken);
         return CallResult.Success(section);
+    }
+
+    public async Task<CallResult> DeleteUserDataAsync(string userId, CancellationToken cancellationToken)
+    {
+        var user = await db.UserSnapshots.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        if (user == null)
+            return CallResult.Success(section);
+
+        var memberships = await db.Members
+            .Include(m => m.Roles)
+            .Where(m => m.UserId == userId)
+            .ToListAsync(cancellationToken);
+
+        foreach (var membership in memberships)
+        {
+            var ownerRole = membership.Roles.FirstOrDefault(r => r.Name == DefaultRoles.OwnerRoleName);
+            if (ownerRole != null)
+                await TransferOwnershipAsync(membership.ServerId, ownerRole, userId, cancellationToken);
+        }
+
+        db.Members.RemoveRange(memberships);
+        user.Name = DeletedUserName;
+        user.AvatarUrl = string.Empty;
+
+        await db.SaveChangesAsync(cancellationToken);
+        return CallResult.Success(section);
+    }
+
+    private async Task TransferOwnershipAsync(string serverId, Role ownerRole, string leavingUserId, CancellationToken cancellationToken)
+    {
+        var remaining = await db.Members
+            .Include(m => m.Roles)
+            .Include(m => m.User)
+            .Where(m => m.ServerId == serverId && m.UserId != leavingUserId)
+            .ToListAsync(cancellationToken);
+
+        if (remaining.Count == 0)
+        {
+            var server = await db.Servers.FindAsync([serverId], cancellationToken);
+            if (server != null) db.Servers.Remove(server);
+            return;
+        }
+
+        if (remaining.Any(m => m.Roles.Any(r => r.Id == ownerRole.Id)))
+            return;
+
+        var heir = remaining
+            .OrderBy(m => m.Roles.Count == 0 ? int.MaxValue : m.Roles.Min(r => r.Priority))
+            .ThenBy(m => m.User.Name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(m => m.UserId, StringComparer.Ordinal)
+            .First();
+
+        heir.Roles.Add(ownerRole);
     }
 
     public async Task<CallResult<GetServersResponse>> GetServersAsync(string userId, CancellationToken cancellationToken)

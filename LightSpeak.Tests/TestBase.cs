@@ -28,6 +28,13 @@ public class TestBase : IAsyncLifetime
         await _authClient.LoginAsync(browser, testUser.Username, testUser.Password, ct);
         return testUser;
     }
+    protected async Task<TestUser> LoginOnFreshAdminAsync(HttpClient browser, CancellationToken ct = default)
+    {
+        var admin = await CreateUniqueTestUserAsync(ct);
+        await Fixture.AssignRealmRoleAsync(admin.Id, "admin", ct);
+        await _authClient.LoginAsync(browser, admin.Username, admin.Password, ct);
+        return admin;
+    }
     protected async Task<TestUser> CreateUniqueTestUserAsync(CancellationToken ct = default)
     {
         var username = $"testuser_{Guid.NewGuid():N}";

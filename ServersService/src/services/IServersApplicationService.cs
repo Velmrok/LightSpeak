@@ -14,6 +14,7 @@ public interface IServersApplicationService
 
     Task<CallResult<ChannelMessage>> PostMessageAsync(string channelId, PostMessageRequest request, string userId, CancellationToken cancellationToken);
     Task<CallResult> UpdateUserDataAsync(string userId, string username, string avatarUrl, CancellationToken cancellationToken);
+    Task<CallResult> DeleteUserDataAsync(string userId, CancellationToken cancellationToken);
 
     Task<CallResult<GetServersResponse>> GetServersAsync(string userId, CancellationToken cancellationToken);
     Task<CallResult<GetDmChannelsResponse>> GetDmChannelsAsync(string userId, CancellationToken cancellationToken);

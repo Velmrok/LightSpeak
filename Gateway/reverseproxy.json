@@ -22,6 +22,18 @@
         ]
       
       },
+      "admin-route": {
+        "ClusterId": "profile-service",
+        "AuthorizationPolicy": "anonymous",
+        "Match": {
+          "Path": "/api/admin/{**catch-all}"
+        },
+        "Transforms": [
+          {
+            "PathRemovePrefix": "/api"
+          }
+        ]
+      },
       "compose-route": {
         "ClusterId": "compose-service",
         "AuthorizationPolicy": "anonymous",

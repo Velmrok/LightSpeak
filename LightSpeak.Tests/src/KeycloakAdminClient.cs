@@ -62,4 +62,16 @@ public class KeycloakAdminClient
         var userId = location.Split('/').Last();
         return userId;
     }
+
+    public async Task AssignRealmRoleAsync(string userId, string roleName, CancellationToken ct)
+    {
+        var token = await GetAdminTokenAsync(ct);
+        _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var role = await _http.GetFromJsonAsync<JsonElement>($"api/auth/admin/realms/{_realm}/roles/{roleName}", ct);
+        var mapping = new[] { new { id = role.GetProperty("id").GetString(), name = roleName } };
+
+        var resp = await _http.PostAsJsonAsync($"api/auth/admin/realms/{_realm}/users/{userId}/role-mappings/realm", mapping, ct);
+        resp.EnsureSuccessStatusCode();
+    }
 }

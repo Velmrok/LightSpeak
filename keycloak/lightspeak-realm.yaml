@@ -2,6 +2,7 @@ realm: lightspeak
 enabled: true
 registrationAllowed: true
 loginWithEmailAllowed: true
+editUsernameAllowed: true
 sslRequired: external
 eventsListeners:
   - keycloak-to-rabbitmq

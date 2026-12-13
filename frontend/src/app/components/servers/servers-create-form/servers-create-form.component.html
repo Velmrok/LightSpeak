@@ -1,18 +1,14 @@
-<div class="overlay">
-  <div class="modal">
-    <button class="close-btn" (click)="closeModal()">X</button>
-    <h2 mat-dialog-title>Nowy serwer</h2>
+<div *transloco="let t" class="modal">
+  <button class="close-btn" (click)="closeModal()">X</button>
+  <h2 class="title">{{ t('servers.create.title') }}</h2>
 
-    <form [formGroup]="form" (ngSubmit)="submit()">
-      <mat-dialog-content>
-        <input formControlName="name" placeholder="Nazwa" />
-      </mat-dialog-content>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <input class="input" formControlName="name" [placeholder]="t('servers.create.namePlaceholder')" />
 
-      <mat-dialog-actions>
-        <button type="button" (click)="closeModal()">Anuluj</button>
-        <button type="submit" [disabled]="form.invalid || loading()">Utwórz</button>
-        @if (error()) { <p>{{ error() }}</p> }
-      </mat-dialog-actions>
-    </form>
-  </div>
+    <div class="actions">
+      <button class="btn-reset cancel-btn" type="button" (click)="closeModal()">{{ t('common.cancel') }}</button>
+      <button class="btn-reset submit-btn" type="submit" [disabled]="form.invalid || loading()">{{ t('servers.create.submitButton') }}</button>
+    </div>
+    @if (error()) { <p>{{ t(error()!) }}</p> }
+  </form>
 </div>

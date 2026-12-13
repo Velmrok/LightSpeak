@@ -1,16 +1,18 @@
 import { Component,  inject, signal } from '@angular/core';
-import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ServersService } from '../../../services/servers-service';
+import { finalize } from 'rxjs/internal/operators/finalize';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { DialogRef } from '@angular/cdk/dialog';
 
 @Component({
   selector: 'app-servers-create-form',
-  imports: [FormsModule, ReactiveFormsModule, MatDialogModule],
+  imports: [ReactiveFormsModule,  TranslocoDirective],
   templateUrl: './servers-create-form.component.html',
   styleUrl: './servers-create-form.component.scss',
 })
 export class ServersCreateFormComponent {
-  private dialogRef = inject(MatDialogRef<ServersCreateFormComponent>);
+  private dialogRef = inject(DialogRef<boolean>);
   private formBuilder = inject(FormBuilder);
   private serversService = inject(ServersService);
 
@@ -27,15 +29,15 @@ export class ServersCreateFormComponent {
     this.loading.set(true);
     this.error.set(null);
     const name = this.form.getRawValue().name ?? '';
-    this.serversService.create({ name }).subscribe({
+    this.serversService.create({ name })
+    .pipe(finalize(() => this.loading.set(false)))
+    .subscribe({
       next: () => {
         this.dialogRef.close(true);
         this.error.set(null);
-        this.loading.set(false);
       },
       error: () => {
-        this.error.set('Nie udało się utworzyć serwera');
-        this.loading.set(false);
+        this.error.set('servers.create.error');
       },
     });
   }

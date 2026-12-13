@@ -17,7 +17,20 @@
         "homeButton": "Przejdź do strony głównej"
     },
     "servers":{
-        "chatInputPlaceholder": "Napisz na "
+        "chatInputPlaceholder": "Napisz na ",
+        "create": {
+            "submitButton": "Utwórz",
+            "error": "Nie udało się utworzyć serwera.",
+            "title": "Stwórz Nowy Serwer",
+            "namePlaceholder": "Nazwa serwera",
+            "nameRequired": "Nazwa serwera jest wymagana."
+        }
+    },
+    "chat": {
+        "deletedUser": "Użytkownik usunięty"
+    },
+    "common": {
+        "cancel": "Anuluj"
     },
     "UnexpectedError": "Coś poszło nie tak. Spróbuj ponownie."
 }

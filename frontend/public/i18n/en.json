@@ -16,11 +16,21 @@
         "message": "The page you are looking for does not exist.",
         "homeButton": "Go to Home"
     },
-    "servers":{
-        "chatInputPlaceholder": "Write on "
+    "servers": {
+        "chatInputPlaceholder": "Write on ",
+        "create": {
+            "submitButton": "Create",
+            "error": "Failed to create server.",
+            "title": "Create New Server",
+            "namePlaceholder": "Server Name",
+            "nameRequired": "Server name is required."
+        }
     },
     "chat": {
         "deletedUser": "Deleted user"
+    },
+    "common": {
+        "cancel": "Cancel"
     },
     "unexpectedError": "Something went wrong. Please try again."
 }

@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { Dialog } from '@angular/cdk/dialog';
 import { ServersCreateFormComponent } from '../../servers-create-form/servers-create-form.component';
-
 
 @Component({
   imports: [],
@@ -10,9 +9,9 @@ import { ServersCreateFormComponent } from '../../servers-create-form/servers-cr
   templateUrl: './servers-add-btn.component.html',
 })
 export class ServersAddBtnComponent {
-  private dialog = inject(MatDialog);
+  private dialog = inject(Dialog);
 
-  public openCreateForm() : void {
-    this.dialog.open(ServersCreateFormComponent);
+  public openCreateForm(): void {
+    this.dialog.open(ServersCreateFormComponent, { backdropClass: 'app-backdrop' });
   }
 }

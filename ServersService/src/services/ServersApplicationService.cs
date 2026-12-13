@@ -328,6 +328,8 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
             .Include(s => s.Channels.OrderBy(c => c.Position).ThenBy(c => c.Id))
             .Include(s => s.Members)
                 .ThenInclude(m => m.User)
+            .Include(s => s.Members)
+                .ThenInclude(m => m.Roles)
             .FirstOrDefault(s => s.Id == serverId);
 
         if (server == null || !server.Members.Any(m => m.UserId == userId)) 
@@ -335,12 +337,15 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
             var error = new AppError(DomainErrorCode.NotFound, "ServerNotFound", $"Server with ID '{serverId}' not found.");
             return CallResult.Fail(section, error);
         }
+        var me = server.Members.First(m => m.UserId == userId);
+        var myPermissions = PermissionCalculator.CalculatePermissions(me).ToList();
         var details = new GetServerDetailsResponse(
             Id: server.Id,
             Name: server.Name,
             AvatarUrl: server.AvatarUrl,
             Channels: [.. server.Channels.Select(c => new ChannelSummary(c.Id, c.Name))],
-            Members: [.. server.Members.Select(m => new UserSummary(m.User.Id, m.User.Name, m.User.AvatarUrl))]
+            Members: [.. server.Members.Select(m => new UserSummary(m.User.Id, m.User.Name, m.User.AvatarUrl))],
+            MyPermissions: myPermissions
         );
         return CallResult.Success(section, details);
     }

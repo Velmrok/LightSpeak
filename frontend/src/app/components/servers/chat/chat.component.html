@@ -9,5 +9,10 @@
     <div class="input-panel">
         <app-chat-input [channelId]="channelSummary.id" [placeholder]="t('servers.chatInputPlaceholder')+'#'+channelSummary.name"></app-chat-input>
     </div>
+    }@else {
+        <div class="create-panel">
+            <span>{{ t('servers.noChannels') }}</span>
+            <button class="btn-reset create-btn" (click)="open()">{{ t('channels.create.addChannelButton') }}</button>
+        </div>
     }
 </div>

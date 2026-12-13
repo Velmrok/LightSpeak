@@ -26,7 +26,8 @@
             "title": "Create New Server",
             "namePlaceholder": "Server Name",
             "nameRequired": "Server name is required."
-        }
+        },
+        "noChannels": "Create first channel to start chatting"
     },
     "channels": {
         "create": {

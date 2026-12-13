@@ -7,7 +7,7 @@
     <app-channel-list [channelList]="d.channels" [serverId]="serverId()" [serverName]="d.name"></app-channel-list>
     }
 
-    <app-chat [channelSummary]="selectedChannelSummary()"></app-chat>
+    <app-chat [channelSummary]="selectedChannelSummary()" [serverId]="serverId()" > </app-chat>
     <app-members [members]="server()?.members ?? []"></app-members>
 </div>
 }

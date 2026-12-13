@@ -7,6 +7,7 @@
     </div>
     <div class="channels-content">
     <div class="channel-list">
+        <app-add-channel-button [serverId]="serverId()" />
         @for (channel of channelList(); track channel.id) {
             @let isSelected = selectedChannelId() === channel.id;
                <app-channel-button [name]="channel.name" [id]="channel.id" [selected]="isSelected"></app-channel-button>

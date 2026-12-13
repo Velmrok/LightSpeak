@@ -26,6 +26,16 @@
             "nameRequired": "Nazwa serwera jest wymagana."
         }
     },
+      "channels": {
+        "create": {
+            "submitButton": "Utwórz",
+            "error": "Nie udało się utworzyć kanału.",
+            "title": "Stwórz Nowy Kanał",
+            "namePlaceholder": "Nazwa Kanału",
+            "nameRequired": "Nazwa kanału jest wymagana.",
+            "addChannelButton": "Dodaj Kanał"
+        }
+    },
     "chat": {
         "deletedUser": "Użytkownik usunięty"
     },

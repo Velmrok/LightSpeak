@@ -1,15 +1,45 @@
-.overlay {
-  align-items: center;
-  background: rgb(0 0 0 / 50%);
+@use 'variables' as *;
+
+form {
   display: flex;
-  inset: 0;
-  justify-content: center;
-  position: fixed;
-  z-index: 1000;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
 }
 
-.modal {
-  background: white;
+.input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid $border-sunken;
   border-radius: 8px;
-  padding: 24px;
+  background: $surface-sunken;
+  color: $text;
+  &:focus {
+    outline: none;
+    border-color: $primary;
+  }
+}
+
+.cancel-btn {
+  padding: 8px 16px;
+  border: 1px solid $border-sunken;
+  border-radius: 8px;
+  background: $surface-sunken;
+  &:hover {
+    background: $surface-hover;
+  }
+}
+
+.submit-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: $primary;
+  color: white;
+  &:hover {
+    background: $primary-hover;
+  }
+}
+
+.error {
+  color: $error;
 }

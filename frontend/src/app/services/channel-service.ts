@@ -14,7 +14,7 @@ export class ChannelService {
 
    
     public createChannel(name: string, serverId: string): Observable<ChannelSummary> {
-        return this.http.post<ApiResponse<ChannelSummary>>('/api/channels', { name }).pipe(
+       return this.http.post<ApiResponse<ChannelSummary>>(`/api/servers/${serverId}/channels`, { name }).pipe(
             map((res) => res.data),
             tap((channel) => {
                 this.channelsSummary.update((m) => {

@@ -1,0 +1,28 @@
+@use 'variables' as *;
+
+:host {
+  border-radius: 8px;
+  display: block;
+  width: 100%;
+}
+
+:host(:hover) {
+  background-color: $surface-hover;
+  font-weight: 900;
+}
+
+:host(.selected),
+:host(.selected:hover) {
+  background-color: $surface-selected;
+  font-weight: 900;
+}
+
+.add-btn {
+  padding: 8px;
+  text-align: center;
+  font-weight: 900;
+  width: 100%;
+  text-transform: uppercase;
+  border: 2px dashed $border-surface;
+  border-radius: 8px;
+}

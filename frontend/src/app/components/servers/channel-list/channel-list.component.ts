@@ -2,9 +2,10 @@ import { Component,  computed,  inject,  input } from '@angular/core';
 import { ChannelSummary } from '../../../models/server';
 import { ChannelButtonComponent } from './channel-button/channel-button.component';
 import { ChannelService } from '../../../services/channel-service';
+import { AddChannelButtonComponent } from './add-channel-button/add-channel-button.component';
 
 @Component({
-  imports: [ChannelButtonComponent],
+  imports: [ChannelButtonComponent, AddChannelButtonComponent],
   selector: 'app-channel-list',
   styleUrl: './channel-list.component.scss',
   templateUrl: './channel-list.component.html',

@@ -1,4 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
+using Common.Constants;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,8 +12,9 @@ public static class AuthConfig
     {
         var authSettings = configuration.GetSection("AuthSettings").Get<AuthSettings>();
         ArgumentNullException.ThrowIfNull(authSettings, nameof(authSettings));
-        services.AddAuthorization();
-        services.AddAuthentication(options =>
+        services.AddAuthorizationBuilder()
+    .AddPolicy(GlobalRolesPolicy.Admin, p => p.RequireAuthenticatedUser().RequireRole("admin"));
+        services.AddAuthentication  (options =>
         {
             options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
             options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -23,6 +25,8 @@ public static class AuthConfig
             options.Audience = authSettings.Audience;
             options.RequireHttpsMetadata = false;
             options.MapInboundClaims = false;
+            options.TokenValidationParameters.NameClaimType = "preferred_username";
+            options.TokenValidationParameters.RoleClaimType = "roles";
             options.Events = new JwtBearerEvents
             {
                 OnTokenValidated = context =>

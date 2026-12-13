@@ -31,6 +31,7 @@ public sealed class DevSeeder(IServiceProvider sp,IHostApplicationLifetime lifet
             if (ok && id is not null) others.Add(new SeededUser(id, username));
         }
         var main = new SeededUser(mainId, "dev");
+        await admin.AssignRealmRoleAsync(mainId, "admin", ct);
 
         await events.PublishEventAsync(new DevSeedUsersCreatedEvent(main, others), ct);
     }

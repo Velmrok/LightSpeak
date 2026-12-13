@@ -56,4 +56,24 @@ public sealed class KeycloakAdminClient(HttpClient http, IConfiguration config)
         adminToken = json.GetProperty("access_token").GetString()!;
         return adminToken;
     }
+    public async Task AssignRealmRoleAsync(string userId, string roleName, CancellationToken ct)
+    {
+        var token = await GetAdminTokenAsync(ct);
+
+        using var getRole = new HttpRequestMessage(HttpMethod.Get, $"admin/realms/lightspeak/roles/{roleName}");
+        getRole.Headers.Authorization = new("Bearer", token);
+        var roleResp = await http.SendAsync(getRole, ct);
+        roleResp.EnsureSuccessStatusCode();
+        var role = await roleResp.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+
+        using var map = new HttpRequestMessage(HttpMethod.Post, $"admin/realms/lightspeak/users/{userId}/role-mappings/realm")
+        {
+            Content = JsonContent.Create(new[]
+            {
+            new { id = role.GetProperty("id").GetString(), name = roleName }
+        })
+        };
+        map.Headers.Authorization = new("Bearer", token);
+        (await http.SendAsync(map, ct)).EnsureSuccessStatusCode();
+    }
 }

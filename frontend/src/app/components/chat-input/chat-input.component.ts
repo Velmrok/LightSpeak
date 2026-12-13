@@ -9,6 +9,7 @@ import { MessagesStoreService } from '../../services/messages-store.service';
 })
 export class ChatInputComponent {
   private store = inject(MessagesStoreService);
+  public disabled = input.required<boolean>();
   public channelId = input.required<string>();
   public placeholder = input.required<string>();
   private textArea = viewChild.required<ElementRef<HTMLTextAreaElement>>('textArea');

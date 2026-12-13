@@ -7,6 +7,7 @@ import { ApiResponse } from '../models/api.response';
 import { map, Observable, of } from 'rxjs';
 import { Section } from '../models/section';
 import { Member } from '../models/user';
+import { NO_PERMISSIONS, PermissionSet } from './permission-set';
 
 @Service()
 export class ServersService {
@@ -67,6 +68,10 @@ export class ServersService {
                     this.serversDetails.update((m) => new Map(m).set(serverId, details))
                 )
             );
+    }
+    public permissionsFor(serverId: string): PermissionSet {
+        const details = this.serversDetails().get(serverId);
+        return details ? new PermissionSet(details.myPermissions) : NO_PERMISSIONS;
     }
     public setSection(section: Section<ServerSummary[]>): void {
         if (section.status === 'ok') {

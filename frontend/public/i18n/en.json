@@ -18,7 +18,8 @@
         "homeButton": "Go to Home"
     },
     "servers": {
-        "chatInputPlaceholder": "Write on ",
+        "chatInputPlaceholder": "Write on #{{ channel }}",
+        "noWritePermission": "You don't have permission to write on this channel",
         "loadError": "Failed to load servers.",
         "create": {
             "submitButton": "Create",

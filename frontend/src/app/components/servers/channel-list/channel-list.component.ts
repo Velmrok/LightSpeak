@@ -3,6 +3,7 @@ import { ChannelSummary } from '../../../models/server';
 import { ChannelButtonComponent } from './channel-button/channel-button.component';
 import { ChannelService } from '../../../services/channel-service';
 import { AddChannelButtonComponent } from './add-channel-button/add-channel-button.component';
+import { ServersService } from '../../../services/servers-service';
 
 @Component({
   imports: [ChannelButtonComponent, AddChannelButtonComponent],
@@ -16,5 +17,7 @@ export class ChannelListComponent {
   public serverId = input.required<string>();
   public serverName = input.required<string>();
   protected selectedChannelId = computed(() => this.channelService.getSelectedChannel(this.serverId()));
+  private serversService = inject(ServersService);
+  protected perms = computed(() => this.serversService.permissionsFor(this.serverId()));
 
 }

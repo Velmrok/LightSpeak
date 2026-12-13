@@ -8,6 +8,7 @@ export interface ServerSummary {
 export interface ServerDetails extends ServerSummary {
   channels: ChannelSummary[];
   members: Member[];
+  myPermissions: Permission[];
 }
 
 export interface ChannelSummary {
@@ -42,4 +43,5 @@ export interface ChannelState {
 export const INITIAL_CHANNEL_STATE: ChannelState = {
   messages: [], initialized: false, hasMore: true, loading: false, error: null,
 };
+export type Permission = 'WriteOnChannel' | 'ReadOnChannel' | 'ManageChannels' | 'ManageRoles';
 

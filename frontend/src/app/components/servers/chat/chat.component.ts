@@ -1,11 +1,11 @@
-import { Component, inject, input } from '@angular/core';
-import { ChannelService } from '../../../services/channel-service';
+import { Component, computed, inject, input } from '@angular/core';
 import {ChannelSummary } from '../../../models/server';
 import { MessageListComponent } from './message-list/message-list.component';
 import { ChatInputComponent } from '../../chat-input/chat-input.component';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Dialog } from '@angular/cdk/dialog';
 import { ChannelCreateFormComponent, ChannelCreateFormData } from '../channel-create-form/channel-create-form.component';
+import { ServersService } from '../../../services/servers-service';
 
 @Component({
   imports: [MessageListComponent, ChatInputComponent, TranslocoDirective],
@@ -14,7 +14,6 @@ import { ChannelCreateFormComponent, ChannelCreateFormData } from '../channel-cr
   templateUrl: './chat.component.html',
 })
 export class ChatComponent {
-  private channelService = inject(ChannelService);
   public channelSummary = input.required<ChannelSummary | null>();
 
   private dialog = inject(Dialog);
@@ -25,5 +24,16 @@ export class ChatComponent {
       backdropClass: 'app-backdrop',
     });
   }
+  private serversService = inject(ServersService);
+  private t = inject(TranslocoService);
+    protected perms = computed(() => this.serversService.permissionsFor(this.serverId()));
+  protected canWrite = computed(() => this.perms().has('WriteOnChannel'));
+
+
+  protected placeholder = computed(() =>
+  this.canWrite()
+    ? { key: 'servers.chatInputPlaceholder', params: { channel: this.channelSummary()!.name } }
+    : { key: 'servers.noWritePermission', params: {} },
+);
 
 }

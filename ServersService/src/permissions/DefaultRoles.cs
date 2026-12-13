@@ -14,7 +14,7 @@ public static class DefaultRoles
         Permissions = EveryonePermissions,
         ServerId = serverId,
         Priority = 1,
-        Color = "#a0a0a0"
+        Color = "#e2e2e2"
     };
     public static Role CreateOwner(string serverId) => new()
     {
@@ -22,6 +22,6 @@ public static class DefaultRoles
         Permissions = Permission.All,
         ServerId = serverId,
         Priority = 0,
-        Color = "#cc0700"
+        Color = "#fc0800"
     };
 }

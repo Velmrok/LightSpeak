@@ -3,11 +3,20 @@
         {{ t('members.title') }}
     </div>
     <div class="member-list">
-    @for(member of members(); track member.id) {
-        <button class="btn-reset  member" (click)="onMemberClick(member)">
-            <img [src]="member.avatarUrl" [alt]="t('common.userAvatar')" class="avatar" />
-            <span>{{ member.username }}</span>
-        </button>
-    }
+        @for(entry of rolesToMembers(); track entry[0].id) {
+        @let role = entry[0];
+        @let members = entry[1];
+        <div class="role-group">
+            <div class="role-header" [style.color]="role.color">
+                {{ role.name }}
+            </div>
+        </div>
+            @for(member of members; track member.id) {
+            <button class="btn-reset  member" (click)="onMemberClick(member)">
+                <img [src]="member.avatarUrl" [alt]="t('common.userAvatar')" class="avatar" />
+                <span [style.color]="role.color">{{ member.username }}</span>
+            </button>
+            }
+        }
     </div>
 </div>

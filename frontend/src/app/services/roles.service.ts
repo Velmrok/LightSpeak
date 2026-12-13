@@ -59,4 +59,21 @@ export class RolesService {
             .filter((r) => ids.includes(r.id))
             .sort((a, b) => a.priority - b.priority);
     }
+    public getRolesToMembers(serverId: string): Map<Role, Member[]> {
+        const roles = this.getRoles(serverId);
+        const members = this.serversService.getServerDetails(serverId)?.members ?? [];
+        const map = new Map<Role, Member[]>();
+        for (const role of roles) {
+            map.set(role, []);
+        }
+        for (const member of members) {
+            for (const roleId of member.roleIds ?? []) {
+                const role = roles.find((r) => r.id === roleId);
+                if (role) {
+                    map.get(role)?.push(member);
+                }
+            }
+        }
+        return map;
+    }
 }

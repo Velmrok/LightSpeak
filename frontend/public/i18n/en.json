@@ -4,6 +4,7 @@
         "logout": "Logout",
         "register": "Register",
         "username": "Username",
+        "email": "E-mail",
         "password": "Password",
         "confirmPassword": "Confirm Password",
         "switchToRegister": "Don't have an account? Register",
@@ -18,6 +19,7 @@
     },
     "servers": {
         "chatInputPlaceholder": "Write on ",
+        "loadError": "Failed to load servers.",
         "create": {
             "submitButton": "Create",
             "error": "Failed to create server.",
@@ -37,10 +39,20 @@
         }
     },
     "chat": {
-        "deletedUser": "Deleted user"
+        "deletedUser": "Deleted user",
+        "channelStart": "This is the beginning of the channel",
+        "noMessages": "No messages",
+        "loading": "Loading…",
+        "loadError": "Failed to load messages",
+        "retry": "try again"
+    },
+    "members": {
+        "title": "Members"
     },
     "common": {
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "close": "Close",
+        "userAvatar": "User avatar"
     },
     "unexpectedError": "Something went wrong. Please try again."
 }

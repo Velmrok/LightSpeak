@@ -49,7 +49,7 @@ export class MessagesStoreService {
 
       return true;
     } catch {
-      this.patch(channelId, () => ({ loading: false, error: 'Nie udało się pobrać wiadomości' }));
+      this.patch(channelId, () => ({ loading: false, error: 'chat.loadError' }));
 
       return false;
     }

@@ -1,10 +1,10 @@
-<div class="logged-user">
+<div *transloco="let t" class="logged-user">
     <div class="user-info">
         <button class="avatar-button">
-            <img src="{{ avatarUrl() }}" alt="User Avatar" class="user-avatar" />
+            <img src="{{ avatarUrl() }}" [alt]="t('common.userAvatar')" class="user-avatar" />
         </button>
         <span>{{ user().username }}</span>
     </div>
-    <button (click)="logout()" class="logout-button">Wyloguj</button>
+    <button (click)="logout()" class="logout-button">{{ t('auth.logout') }}</button>
 
 </div>

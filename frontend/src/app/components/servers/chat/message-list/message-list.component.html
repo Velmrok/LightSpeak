@@ -2,7 +2,7 @@
 
 
   @if (state().initialized && !state().hasMore && state().messages.length > 0) {
-    <p class="status">To początek kanału</p>
+    <p class="status">{{ t('chat.channelStart') }}</p>
   }
 
   @for (message of state().messages; track message.id) {
@@ -10,7 +10,7 @@
   
     <article class="message">
       <button class="avatar-button">
-            <img [src]="sender?.avatarUrl ?? '/images/default-avatar.svg'"  alt="User Avatar" class="user-avatar" />
+            <img [src]="sender?.avatarUrl ?? '/images/default-avatar.svg'"  [alt]="t('common.userAvatar')" class="user-avatar" />
         </button>
       <div class="message-content">
         <div class="header">
@@ -23,15 +23,17 @@
   
   } @empty {
     @if (state().initialized) {
-      <p class="status">Brak wiadomości</p>
+      <p class="status">{{ t('chat.noMessages') }}</p>
     }
   }
 </div>
 
 
+<ng-container *transloco="let t">
 @if (state().loading) {
-  <div class="overlay">Ładowanie…</div>
+  <div class="overlay">{{ t('chat.loading') }}</div>
 }
 @if (state().error; as error) {
-  <button type="button" class="overlay" (click)="retry()">{{ error }} – spróbuj ponownie</button>
+  <button type="button" class="overlay" (click)="retry()">{{ t(error) }} – {{ t('chat.retry') }}</button>
 }
+</ng-container>

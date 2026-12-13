@@ -1,5 +1,5 @@
-<div class="modal">
-  <button class="btn-reset close-btn" (click)="close()">X</button>
+<div *transloco="let t" class="modal">
+  <button class="btn-reset close-btn" (click)="close()" [attr.aria-label]="t('common.close')">X</button>
   <h2 class="title">{{ title() }}</h2>
 
   <div class="modal-body">

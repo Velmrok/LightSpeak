@@ -1,8 +1,10 @@
 import { DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, input } from '@angular/core';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-modal-shell',
+  imports: [TranslocoDirective],
   templateUrl: './modal-shell.component.html',
   styleUrl: './modal-shell.component.scss',
   host: { '[style.width]': 'width()' },

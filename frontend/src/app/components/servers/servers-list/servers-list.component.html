@@ -1,5 +1,5 @@
 @if (getStatus() === 'error') {
-<div>error</div>
+<div *transloco="let t">{{ t('servers.loadError') }}</div>
 }
 @else{
 <div class="server-list">

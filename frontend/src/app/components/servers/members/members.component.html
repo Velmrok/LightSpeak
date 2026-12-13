@@ -1,11 +1,11 @@
-<div class="panel">
+<div *transloco="let t" class="panel">
     <div class="header">
-        MEMBERS
+        {{ t('members.title') }}
     </div>
     <div class="member-list">
     @for(member of members(); track member.id) {
         <button class="btn-reset  member" (click)="onMemberClick(member)">
-            <img [src]="member.avatarUrl" alt="User Avatar" class="avatar" />
+            <img [src]="member.avatarUrl" [alt]="t('common.userAvatar')" class="avatar" />
             <span>{{ member.username }}</span>
         </button>
     }

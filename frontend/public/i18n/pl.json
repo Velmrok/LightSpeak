@@ -3,21 +3,23 @@
         "login": "Zaloguj się",
         "logout": "Wyloguj",
         "register": "Zarejestruj się",
-        "username": "Username",
+        "username": "Login",
+        "email": "E-mail",
         "password": "Hasło",
         "confirmPassword": "Potwierdź Hasło",
         "switchToRegister": "Nie masz konta? Zarejestruj się",
         "switchToLogin": "Masz już konto? Zaloguj się",
-        "InvalidCredentials": "Nieprawidłowy username lub hasło.",
-        "UserAlreadyExists": "Użytkownik o takim username już istnieje."
+        "invalidCredentials": "Nieprawidłowy username lub hasło.",
+        "userAlreadyExists": "Użytkownik o takim username już istnieje."
     },
     "notFoundPage": {
         "title": "404 - Strona nie znaleziona",
         "message": "Strona, której szukasz, nie istnieje.",
         "homeButton": "Przejdź do strony głównej"
     },
-    "servers":{
+    "servers": {
         "chatInputPlaceholder": "Napisz na ",
+        "loadError": "Nie udało się pobrać serwerów.",
         "create": {
             "submitButton": "Utwórz",
             "error": "Nie udało się utworzyć serwera.",
@@ -26,7 +28,7 @@
             "nameRequired": "Nazwa serwera jest wymagana."
         }
     },
-      "channels": {
+    "channels": {
         "create": {
             "submitButton": "Utwórz",
             "error": "Nie udało się utworzyć kanału.",
@@ -37,10 +39,20 @@
         }
     },
     "chat": {
-        "deletedUser": "Użytkownik usunięty"
+        "deletedUser": "Użytkownik usunięty",
+        "channelStart": "To początek kanału",
+        "noMessages": "Brak wiadomości",
+        "loading": "Ładowanie…",
+        "loadError": "Nie udało się pobrać wiadomości",
+        "retry": "spróbuj ponownie"
+    },
+    "members": {
+        "title": "Członkowie"
     },
     "common": {
-        "cancel": "Anuluj"
+        "cancel": "Anuluj",
+        "close": "Zamknij",
+        "userAvatar": "Awatar użytkownika"
     },
-    "UnexpectedError": "Coś poszło nie tak. Spróbuj ponownie."
+    "unexpectedError": "Coś poszło nie tak. Spróbuj ponownie."
 }

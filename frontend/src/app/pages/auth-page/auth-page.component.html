@@ -1,11 +1,11 @@
 <form *transloco="let t" class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
-  <input class="auth-input" formControlName="username" placeholder="Login" />
+  <input class="auth-input" formControlName="username" [placeholder]="t('auth.username')" />
 
   @if (isRegister()) {
-    <input class="auth-input" formControlName="email" type="email" placeholder="E-mail" />
+    <input class="auth-input" formControlName="email" type="email" [placeholder]="t('auth.email')" />
   }
 
-  <input class="auth-input" formControlName="password" type="password" placeholder="Hasło" />
+  <input class="auth-input" formControlName="password" type="password" [placeholder]="t('auth.password')" />
 
   @if (errorMsg(); as msg) {
     <p class="auth-error">{{ t(msg) }}</p>

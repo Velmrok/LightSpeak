@@ -1,8 +1,9 @@
 import { Component, input } from '@angular/core';
 import { Member } from '../../../models/user';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
-  imports: [],
+  imports: [TranslocoDirective],
   selector: 'app-members',
   styleUrl: './members.component.scss',
   templateUrl: './members.component.html',

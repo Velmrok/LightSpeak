@@ -214,6 +214,9 @@ namespace ServersService.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ServerId")
                         .IsRequired()
                         .HasColumnType("text");

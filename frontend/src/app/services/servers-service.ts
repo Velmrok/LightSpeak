@@ -107,4 +107,9 @@ export class ServersService {
             return new Map(m).set(serverId, { ...details, members });
         });
     }
+    public getServerMember(serverId: string, userId: string): Member | null {
+        return this.serversDetails().get(serverId)?.members.find((m) => m.id === userId) ?? null;
+    }
+
+   
 }

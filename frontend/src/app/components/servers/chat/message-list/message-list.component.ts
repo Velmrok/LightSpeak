@@ -6,9 +6,10 @@ import {
 import { MessagesStoreService } from '../../../../services/messages-store.service';
 import { ServersService } from '../../../../services/servers-service';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { RolesService } from '../../../../services/roles.service';
 
-const LOAD_THRESHOLD_PX = 200;   // ile px od góry zaczynamy ładować starsze
-const STICK_THRESHOLD_PX = 50;   // do ilu px od dołu „jesteś na dole”
+const LOAD_THRESHOLD_PX = 200; 
+const STICK_THRESHOLD_PX = 50; 
 
 @Component({
   selector: 'app-message-list',
@@ -22,8 +23,11 @@ export class MessageListComponent {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   public readonly channelId = input.required<string>();
+  protected readonly serverId = computed(() => this.serversService.getServerIdForChannel(this.channelId()) ?? '');
   protected readonly state = this.store.select(this.channelId);
   private readonly newestMessageId = computed(() => this.state().messages.at(-1)?.id);
+
+  protected readonly roleService = inject(RolesService);
 
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
 

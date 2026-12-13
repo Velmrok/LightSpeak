@@ -9,6 +9,7 @@ export interface ServerDetails extends ServerSummary {
   channels: ChannelSummary[];
   members: Member[];
   myPermissions: Permission[];
+  roles: Role[];
 }
 
 export interface ChannelSummary {
@@ -43,6 +44,13 @@ export interface Role {
   name: string;
   priority: number;
   permissions: Permission[];
+  color: string;
+}
+export interface PatchRoleRequest {
+  newName?: string;
+  newColor?: string;
+  addedPermissions?: Permission[];
+  removedPermissions?: Permission[];
 }
 
 export const INITIAL_CHANNEL_STATE: ChannelState = {

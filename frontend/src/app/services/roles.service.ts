@@ -1,45 +1,62 @@
 import { HttpClient } from "@angular/common/http";
 import { inject, Service, signal } from "@angular/core";
 import { ServersService } from "./servers-service";
-import { Permission, Role } from "../models/server";
+import { PatchRoleRequest, Permission, Role} from "../models/server";
 import { Observable } from "rxjs/internal/Observable";
-import { ApiResponse } from "../models/api.response";
 import { map } from "rxjs/internal/operators/map";
 import { tap } from "rxjs/internal/operators/tap";
-import { switchMap } from "rxjs";
+import { of, switchMap } from "rxjs";
+import { Member } from "../models/user";
 
 @Service()
 export class RolesService {
-  private http = inject(HttpClient);
-  private serversService = inject(ServersService);
-  private rolesByServer = signal<ReadonlyMap<string, Role[]>>(new Map());
+    private http = inject(HttpClient);
+    private serversService = inject(ServersService);
 
-  public getRoles(serverId: string): Role[] {
-    return this.rolesByServer().get(serverId) ?? [];
-  }
+    public getRoles(serverId: string): Role[] {
+        return this.serversService.getServerDetails(serverId)?.roles ?? [];
+    }
 
-  public loadRoles(serverId: string): Observable<Role[]> {
-    return this.http.get<ApiResponse<{ roles: Role[] }>>(`/api/servers/${serverId}/roles`).pipe(
-      map((res) => res.data.roles),
-      tap((roles) => this.rolesByServer.update((m) => new Map(m).set(serverId, roles))),
-    );
-  }
+    public createRole(serverId: string, name: string, priority: number, color: string, permissions: Permission[]): Observable<void> {
+        return this.http.post<void>(`/api/servers/${serverId}/roles`, { name, priority, color, permissions }).pipe(
+            switchMap(() => this.serversService.refreshServerDetails(serverId)),
+            map(() => undefined),
+        );
+    }
 
-  public createRole(serverId: string, name: string, priority: number, permissions: Permission[]): Observable<unknown> {
-    return this.http.post(`/api/servers/${serverId}/roles`, { name, priority, permissions }).pipe(
-      switchMap(() => this.loadRoles(serverId)),
-    );
-  }
+    public patchRole(serverId: string, roleId: string, changes: PatchRoleRequest): Observable<void> {
+        return this.http.patch<void>(`/api/servers/${serverId}/roles`, { roleId, ...changes }).pipe(
+            switchMap(() => this.serversService.refreshServerDetails(serverId)),
+            map(() => undefined),
+        );
+    }
 
-  public assignRole(serverId: string, userId: string, roleId: string): Observable<unknown> {
-    return this.http.put(`/api/servers/${serverId}/members/${userId}/roles/${roleId}`, {}).pipe(
-      tap(() => this.serversService.setMemberRoles(serverId, userId, (ids) => [...ids, roleId])),
-    );
-  }
+    public deleteRole(serverId: string, roleId: string): Observable<void> {
+        return this.http.delete<void>(`/api/servers/${serverId}/roles/${roleId}`).pipe(
+            switchMap(() => this.serversService.refreshServerDetails(serverId)),
+            map(() => undefined),
+        );
+    }
 
-  public removeRole(serverId: string, userId: string, roleId: string): Observable<unknown> {
-    return this.http.delete(`/api/servers/${serverId}/members/${userId}/roles/${roleId}`).pipe(
-      tap(() => this.serversService.setMemberRoles(serverId, userId, (ids) => ids.filter((id) => id !== roleId))),
-    );
-  }
+    public assignRole(serverId: string, userId: string, roleId: string): Observable<void> {
+        return this.http.put<void>(`/api/servers/${serverId}/members/${userId}/roles/${roleId}`, {}).pipe(
+            tap(() => this.serversService.setMemberRoles(serverId, userId, (ids) => [...ids, roleId])),
+        );
+    }
+
+    public removeRole(serverId: string, userId: string, roleId: string): Observable<void> {
+        return this.http.delete<void>(`/api/servers/${serverId}/members/${userId}/roles/${roleId}`).pipe(
+            tap(() => this.serversService.setMemberRoles(serverId, userId, (ids) => ids.filter((id) => id !== roleId))),
+        );
+    }
+
+    public getMemberColor(serverId: string, member: Member): string | null {
+        return this.getMemberRoles(serverId, member)[0]?.color ?? null;
+    }
+    public getMemberRoles(serverId: string, member: Member): Role[] {
+        const ids = member.roleIds ?? [];
+        return this.getRoles(serverId)
+            .filter((r) => ids.includes(r.id))
+            .sort((a, b) => a.priority - b.priority);
+    }
 }

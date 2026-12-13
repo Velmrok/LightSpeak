@@ -35,11 +35,16 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
             var error = new AppError(DomainErrorCode.NotFound, "ServerNotFound", $"Server with ID '{serverId}' not found.");
             return CallResult.Fail(section, error);
         }
+        var nextPosition = await db.ServerChannels
+            .Where(c => c.ServerId == serverId)
+            .Select(c => (int?)c.Position)
+            .MaxAsync(cancellationToken) ?? -1;
 
         var channel = new ServerChannel
         {
             Name = request.Name,
-            ServerId = server.Id
+            ServerId = server.Id,
+            Position = nextPosition + 1
         };
 
         db.ServerChannels.Add(channel);
@@ -320,7 +325,7 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
     public async Task<CallResult<GetServerDetailsResponse>> GetServerDetailsAsync(string serverId, string userId, CancellationToken cancellationToken)
     {
         var server = db.Servers
-            .Include(s => s.Channels)
+            .Include(s => s.Channels.OrderBy(c => c.Position).ThenBy(c => c.Id))
             .Include(s => s.Members)
                 .ThenInclude(m => m.User)
             .FirstOrDefault(s => s.Id == serverId);

@@ -69,7 +69,7 @@ public class TestBase : IAsyncLifetime
         Assert.Empty(response.Errors);
         return data;
     }
-    protected async Task<PostMessageResponse> PostMessageAsync(HttpClient client, string channelId, string content, CancellationToken ct)
+    protected async Task<ChannelMessage> PostMessageAsync(HttpClient client, string channelId, string content, CancellationToken ct)
     {
         var request = new PostMessageRequest
         (
@@ -78,7 +78,7 @@ public class TestBase : IAsyncLifetime
 
         var json = await client.PostAsJsonAsync($"/api/servers/channels/{channelId}/messages", request, ct);
         Assert.Equal(HttpStatusCode.Created, json.StatusCode);
-        var response = await ReadFromJson<PostMessageResponse>(json, ct);
+        var response = await ReadFromJson<ChannelMessage>(json, ct);
         var data = response.Data;
         Assert.NotNull(data);
         Assert.NotNull(response.Errors);

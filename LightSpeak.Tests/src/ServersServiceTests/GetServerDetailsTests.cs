@@ -26,7 +26,7 @@ public class GetServerDetailsTests : TestBase
         var resp = await ReadFromJson<GetServerDetailsResponse>(response, ct);
         var data = resp.Data;
         Assert.NotNull(data);
-        Assert.Equal(server.ServerId, data.ServerId);
+        Assert.Equal(server.ServerId, data.Id);
         Assert.Equal(server.Name, data.Name);
     }
     [Fact]
@@ -45,7 +45,7 @@ public class GetServerDetailsTests : TestBase
         var resp = await ReadFromJson<GetServerDetailsResponse>(response, ct);
         var data = resp.Data;
         Assert.NotNull(data);
-        Assert.Equal(server.ServerId, data.ServerId);
+        Assert.Equal(server.ServerId, data.Id);
         Assert.Equal(server.Name, data.Name);
         Assert.Equal(2, data.Channels.Count);
         Assert.Contains(data.Channels, c => c.Name == "Test Channel");
@@ -66,7 +66,7 @@ public class GetServerDetailsTests : TestBase
         var resp = await ReadFromJson<GetServerDetailsResponse>(response, ct);
         var data = resp.Data;
         Assert.NotNull(data);
-        Assert.Equal(server.ServerId, data.ServerId);
+        Assert.Equal(server.ServerId, data.Id);
         Assert.Equal(server.Name, data.Name);
         Assert.Single(data.Members);
         var member = data.Members.First();

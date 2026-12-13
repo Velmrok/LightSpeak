@@ -5,6 +5,7 @@ using ServersService.src;
 using Microsoft.EntityFrameworkCore;
 using Common.Dto.Events;
 using System.Text.Json;
+using ServersService.src.dto;
 
 namespace LightSpeak.Tests.src.ServersServiceTests;
 
@@ -15,7 +16,7 @@ public class PostDmMessageTests : TestBase
         return await Fixture.CreateDbContextAsync<AppDbContext>(ResourcesNames.ServersDatabase, ct);
     }
     
-    private async Task<PostMessageResponse> PostDmMessageAsync(HttpClient client, string targetUserId, string content, CancellationToken ct)
+    private async Task<ChannelMessage> PostDmMessageAsync(HttpClient client, string targetUserId, string content, CancellationToken ct)
     {
         var request = new PostMessageRequest
         (
@@ -24,7 +25,7 @@ public class PostDmMessageTests : TestBase
 
         var json = await client.PostAsJsonAsync($"/api/servers/channels/dm/{targetUserId}/messages", request, ct);
         Assert.Equal(HttpStatusCode.Created, json.StatusCode);
-        var response = await ReadFromJson<PostMessageResponse>(json, ct);
+        var response = await ReadFromJson<ChannelMessage>(json, ct);
         var data = response.Data;
         Assert.NotNull(data);
         Assert.NotNull(response.Errors);
@@ -49,13 +50,13 @@ public class PostDmMessageTests : TestBase
         var json = await client.PostAsJsonAsync($"/api/servers/channels/dm/{user2.Id}/messages", request, ct);
         Assert.Equal(HttpStatusCode.Created, json.StatusCode);
 
-        var response = await ReadFromJson<PostMessageResponse>(json, ct);
+        var response = await ReadFromJson<ChannelMessage>(json, ct);
         var data = response.Data;
         Assert.NotNull(data);
         Assert.Equal(messageContent, data.Content);
     
         var dbContext = await CreateDbContext(ct);
-        var messageInDb = await dbContext.ChatMessages.FirstOrDefaultAsync(m => m.Id == data.MessageId, ct);
+        var messageInDb = await dbContext.ChatMessages.FirstOrDefaultAsync(m => m.Id == data.Id, ct);
         Assert.NotNull(messageInDb);
         Assert.Equal(messageContent, messageInDb.Content);
     }
@@ -82,7 +83,7 @@ public class PostDmMessageTests : TestBase
                 var evt = JsonSerializer.Deserialize<MessageCreatedEvent>(result.Body.Span);
                 Assert.NotNull(evt);
                 Assert.Equal(messageContent, evt.Content);
-                Assert.Equal(response.channelId, evt.ChannelId);
+                Assert.Equal(response.ChannelId, evt.ChannelId);
                 Assert.Contains(user2.Id,evt.RecipientUserIds);
                 Assert.Contains(user1.Id,evt.RecipientUserIds);
                 Assert.Equal(2,evt.RecipientUserIds.Count);

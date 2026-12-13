@@ -54,7 +54,7 @@ public class AuthTest : TestBase
          await LoginOnFreshTestUserAsync(client,ct);
            
         var resp = await client.PostAsync($"api/logout", null, ct).WaitAsync(DefaultTimeout, ct);
-        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, resp.StatusCode);
         var resp2 = await client.GetAsync($"api/profile/me", ct).WaitAsync(DefaultTimeout, ct);
         Assert.Equal(HttpStatusCode.Unauthorized, resp2.StatusCode);
 

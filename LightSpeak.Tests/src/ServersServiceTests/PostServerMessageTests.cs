@@ -5,6 +5,7 @@ using ServersService.src;
 using Microsoft.EntityFrameworkCore;
 using Common.Dto.Events;
 using System.Text.Json;
+using ServersService.src.dto;
 
 namespace LightSpeak.Tests.src.ServersServiceTests;
 
@@ -41,13 +42,13 @@ public class PostServerMessageTests : TestBase
         var json = await client.PostAsJsonAsync($"/api/servers/channels/{channelId}/messages", request, ct);
         Assert.Equal(HttpStatusCode.Created, json.StatusCode);
 
-        var response = await ReadFromJson<PostMessageResponse>(json, ct);
+        var response = await ReadFromJson<ChannelMessage>(json, ct);
         var data = response.Data;
         Assert.NotNull(data);
         Assert.Equal(messageContent, data.Content);
     
         var dbContext = await CreateDbContext(ct);
-        var messageInDb = await dbContext.ChatMessages.FirstOrDefaultAsync(m => m.Id == data.MessageId, ct);
+        var messageInDb = await dbContext.ChatMessages.FirstOrDefaultAsync(m => m.Id == data.Id, ct);
         Assert.NotNull(messageInDb);
         Assert.Equal(messageContent, messageInDb.Content);
     }

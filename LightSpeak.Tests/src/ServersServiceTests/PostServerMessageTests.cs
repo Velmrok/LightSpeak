@@ -32,7 +32,7 @@ public class PostServerMessageTests : TestBase
         var serverId = serverData.ServerId;
 
         var channelData = await CreateChannelAsync(client, serverId, channelName, ct);
-        var channelId = channelData.ChannelId;
+        var channelId = channelData.Id;
 
         var request = new PostMessageRequest
         (
@@ -66,7 +66,7 @@ public class PostServerMessageTests : TestBase
         var serverId = serverData.ServerId;
 
         var channelData = await CreateChannelAsync(client, serverId, channelName, ct);
-        var channelId = channelData.ChannelId;
+        var channelId = channelData.Id;
 
         await using var channel = await Fixture.RabbitMqConnection.CreateChannelAsync(cancellationToken: ct);
         var queue = await channel.QueueDeclareAsync(queue: "", durable: false, exclusive: true, autoDelete: true);

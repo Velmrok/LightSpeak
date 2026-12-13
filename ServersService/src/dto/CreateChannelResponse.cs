@@ -1,3 +1,3 @@
 namespace ServersService.src.dto;
 
-public record CreateChannelResponse(string Name, string ChannelId);
+public record CreateChannelResponse(string Name, string Id);

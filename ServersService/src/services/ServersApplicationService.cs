@@ -53,7 +53,7 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
         var response = new CreateChannelResponse
         (
             Name : channel.Name,
-            ChannelId : channel.Id
+            Id : channel.Id
         );
         return CallResult.Success(section, response); 
     }

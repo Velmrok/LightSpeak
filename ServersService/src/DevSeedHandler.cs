@@ -76,7 +76,7 @@ public class DevSeedHandler(AppDbContext db, IServersApplicationService servers,
                 var channelResult = await servers.CreateChannelAsync(serverId, new CreateChannelRequest(channelName), evt.Main.Id, ct);
                 if (!channelResult.IsSuccess)
                     throw new InvalidOperationException($"Seed: nie udało się utworzyć kanału '{channelName}'");
-                var channelId = channelResult.Data!.ChannelId;
+                var channelId = channelResult.Data!.Id;
 
                 var time = DateTime.UtcNow.AddDays(-rnd.Next(2, 7));
                 var count = rnd.Next(10, 40);

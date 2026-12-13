@@ -19,15 +19,14 @@ export class ServerPage {
   private serversService = inject(ServersService);
   private channelService = inject(ChannelService);
   protected selectedChannelId = computed(() => this.channelService.getSelectedChannel(this.serverId()));
-
+  protected server = computed(() => this.serversService.getServerDetails(this.serverId()));
   protected isNotFound = computed(() =>
     (this.details.error() as HttpErrorResponse | undefined)?.status === 404
   );
 
   protected selectedChannelSummary = computed(() => {
     const id = this.selectedChannelId();
-
-    return this.details.value()?.channels.find((c) => c.id === id) ?? null;
+    return this.server()?.channels.find((c) => c.id === id) ?? null;
   });
 
   public details = rxResource({

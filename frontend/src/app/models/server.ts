@@ -38,6 +38,7 @@ export interface ChannelState {
   error: string | null;
 }
 
+
 export const INITIAL_CHANNEL_STATE: ChannelState = {
   messages: [], initialized: false, hasMore: true, loading: false, error: null,
 };

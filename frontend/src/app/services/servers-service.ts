@@ -1,5 +1,5 @@
 import { computed, inject, Service, signal } from '@angular/core';
-import { ServerDetails, ServerSummary } from '../models/server';
+import { ChannelSummary, ServerDetails, ServerSummary } from '../models/server';
 import { CreateServerRequest, CreateServerResponse } from '../models/api/create.server';
 import { tap } from 'rxjs/internal/operators/tap';
 import { HttpClient } from '@angular/common/http';
@@ -15,13 +15,13 @@ export class ServersService {
     private serversSummary = signal<ServerSummary[]>([]);
     private serversDetails = signal<ReadonlyMap<string, ServerDetails>>(new Map());
 
-    
+
     private readonly membersById = computed(() => {
         const byId = new Map<string, Member>();
         for (const details of this.serversDetails().values()) {
             for (const member of details.members) byId.set(member.id, member);
         }
-        
+
         return byId;
     });
     private readonly serverIdByChannelId = computed(() => {
@@ -36,7 +36,7 @@ export class ServersService {
     public add(server: ServerSummary): void {
         this.serversSummary.update((list) => [server, ...list]);
     }
-    public create(request: CreateServerRequest) : Observable<ApiResponse<CreateServerResponse>>{
+    public create(request: CreateServerRequest): Observable<ApiResponse<CreateServerResponse>> {
         return this.http.post<ApiResponse<CreateServerResponse>>('/api/servers', request).pipe(
             tap((res) => this.add({ id: res.data.serverId, name: request.name, avatarUrl: '' }))
         );
@@ -62,7 +62,7 @@ export class ServersService {
         return this.http
             .get<ApiResponse<ServerDetails>>(`/api/servers/${serverId}`)
             .pipe(
-                map((res) => ({...res.data, members: res.data.members.map((m) => ({...m, avatarUrl: m.avatarUrl || '/images/default-avatar.svg'}))})),
+                map((res) => ({ ...res.data, members: res.data.members.map((m) => ({ ...m, avatarUrl: m.avatarUrl || '/images/default-avatar.svg' })) })),
                 tap((details) =>
                     this.serversDetails.update((m) => new Map(m).set(serverId, details))
                 )
@@ -81,8 +81,15 @@ export class ServersService {
     public getStatus(): 'ok' | 'error' {
         return this.status();
     }
-    
+
     public getMember(userId: string): Member | null {
-    return this.membersById().get(userId) ?? null;
-}
+        return this.membersById().get(userId) ?? null;
+    }
+    public addChannel(serverId: string, channel: ChannelSummary): void {
+        this.serversDetails.update((m) => {
+            const details = m.get(serverId);
+            if (!details) return m;
+            return new Map(m).set(serverId, { ...details, channels: [...details.channels, channel] });
+        });
+    }
 }

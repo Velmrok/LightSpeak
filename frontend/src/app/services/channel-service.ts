@@ -9,24 +9,17 @@ import { ServersService } from './servers-service';
 export class ChannelService {
     private http = inject(HttpClient);
     private serversService = inject(ServersService);
-    private channelsSummary = signal<Map<string, ChannelSummary[]>>(new Map());
+
     private selectedChannels = signal<Map<string, string | null>>(new Map());
 
-   
+
     public createChannel(name: string, serverId: string): Observable<ChannelSummary> {
-       return this.http.post<ApiResponse<ChannelSummary>>(`/api/servers/${serverId}/channels`, { name }).pipe(
-            map((res) => res.data),
-            tap((channel) => {
-                this.channelsSummary.update((m) => {
-                    return new Map(m).set(serverId, [...(m.get(serverId) || []), channel]);
-                });
-            })
+        return this.http.post<ApiResponse<ChannelSummary>>(`/api/servers/${serverId}/channels`, { name }).pipe(
+            map((res) => ({ id: res.data.id, name: res.data.name })),
+            tap((channel) => this.serversService.addChannel(serverId, channel))
         );
     }
 
-    public getChannelSummary(serverId: string, channelId: string): ChannelSummary | null {
-        return this.channelsSummary().get(serverId)?.find((c) => c.id === channelId) || null;
-    }
     public getSelectedChannel(serverId: string): string | null {
         return this.selectedChannels().get(serverId)
             ?? this.serversService.getServerDetails(serverId)?.channels[0]?.id

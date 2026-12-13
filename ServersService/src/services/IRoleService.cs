@@ -8,4 +8,6 @@ public interface IRoleService
    Task<CallResult<CreateRoleResponse>> CreateRoleAsync(string serverId,string userId, CreateRoleRequest request, CancellationToken ct);
     Task<CallResult<PatchRoleResponse>> PatchRoleAsync(string serverId,string userId, PatchRoleRequest request, CancellationToken ct);
     Task<CallResult> DeleteRoleAsync(string serverId, string userId, string roleId, CancellationToken ct);
+    Task<CallResult> AssignRoleAsync(string serverId, string userId, string targetUserId, string roleId, CancellationToken ct);
+Task<CallResult> RemoveRoleAsync(string serverId, string userId, string targetUserId, string roleId, CancellationToken ct);
 }

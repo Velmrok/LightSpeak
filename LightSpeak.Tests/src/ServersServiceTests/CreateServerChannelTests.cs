@@ -33,7 +33,7 @@ public class CreateServerChannelTests : TestBase
       
         var dbContext = await CreateDbContext(ct);
 
-        var channelInDb = await dbContext.ServerChannels.FirstOrDefaultAsync(c => c.Id == channelData.ChannelId, ct);
+        var channelInDb = await dbContext.ServerChannels.FirstOrDefaultAsync(c => c.Id == channelData.Id, ct);
         Assert.NotNull(channelInDb);
         Assert.Equal(channelName, channelInDb.Name);
     }

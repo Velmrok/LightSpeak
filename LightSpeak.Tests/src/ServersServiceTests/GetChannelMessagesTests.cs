@@ -22,9 +22,9 @@ public class GetChannelMessagesTests : TestBase
         var user = await LoginOnFreshTestUserAsync(client,ct);
         var server = await CreateServerAsync(client, "Test Server", ct);
         var channel = await CreateChannelAsync(client, server.ServerId, "Test Channel", ct);
-        await PostMessageAsync(client, channel.ChannelId, "Hello, world!", ct);
+        await PostMessageAsync(client, channel.Id, "Hello, world!", ct);
 
-        var response = await client.GetAsync($"api/servers/channels/{channel.ChannelId}/messages?page=1&limit=10", ct);
+        var response = await client.GetAsync($"api/servers/channels/{channel.Id}/messages?page=1&limit=10", ct);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var resp = await ReadFromJson<GetChannelMessagesResponse>(response, ct);
         var data = resp.Data;

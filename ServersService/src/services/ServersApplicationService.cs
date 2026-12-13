@@ -344,7 +344,7 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
             Name: server.Name,
             AvatarUrl: server.AvatarUrl,
             Channels: [.. server.Channels.Select(c => new ChannelSummary(c.Id, c.Name))],
-            Members: [.. server.Members.Select(m => new UserSummary(m.User.Id, m.User.Name, m.User.AvatarUrl))],
+            Members: [.. server.Members.Select(m => new UserSummary(m.User.Id, m.User.Name, m.User.AvatarUrl, m.User.IsDeleted, [.. m.Roles.Select(r => r.Id)]))],
             MyPermissions: myPermissions
         );
         return CallResult.Success(section, details);

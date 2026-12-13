@@ -26,6 +26,9 @@ public static class ServersEndpoints
         app.MapGet("/{serverId}", GetServerDetails).RequireAuthorization();
         app.MapGet("/channels/{channelId}/messages", GetChannelMessages).RequireAuthorization();
 
+        app.MapPut("/{serverId}/members/{targetUserId}/roles/{roleId}", AssignRole).RequirePermission(Permission.ManageRoles);
+        app.MapDelete("/{serverId}/members/{targetUserId}/roles/{roleId}", RemoveRole).RequirePermission(Permission.ManageRoles);
+
         return app;
     }
 
@@ -139,16 +142,30 @@ public static class ServersEndpoints
 
     }
     private static async Task<IResult> GetDms(IServersApplicationService service,
-     HttpContext ctx,IResponseBuilderService responseBuilder)
+     HttpContext ctx, IResponseBuilderService responseBuilder)
     {
         var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
         var result = await service.GetDmChannelsAsync(userId, ctx.RequestAborted);
- 
+
         var data = result.Data;
-        return responseBuilder.BuildResponse(HttpStatusCode.OK, result,() => data!);
+        return responseBuilder.BuildResponse(HttpStatusCode.OK, result, () => data!);
 
     }
-    
-    
-    
+    private static async Task<IResult> AssignRole(string serverId, string targetUserId, string roleId, IRoleService service,
+    HttpContext ctx, IResponseBuilderService responseBuilder)
+    {
+        var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
+        var result = await service.AssignRoleAsync(serverId, userId, targetUserId, roleId, ctx.RequestAborted);
+        return responseBuilder.BuildResponse(result);
+    }
+
+    private static async Task<IResult> RemoveRole(string serverId, string targetUserId, string roleId, IRoleService service,
+        HttpContext ctx, IResponseBuilderService responseBuilder)
+    {
+        var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
+        var result = await service.RemoveRoleAsync(serverId, userId, targetUserId, roleId, ctx.RequestAborted);
+        return responseBuilder.BuildResponse(result);
+    }
+
+
 }

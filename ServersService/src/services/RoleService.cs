@@ -15,6 +15,7 @@ public class RoleService(AppDbContext db) : IRoleService
     {
         var member = await db.Members
             .Include(m => m.Server)
+            .Include(m => m.Roles)
             .FirstOrDefaultAsync(m => m.UserId == userId && m.ServerId == serverId, ct);
 
         if (member is null || member.Server is null)
@@ -27,9 +28,9 @@ public class RoleService(AppDbContext db) : IRoleService
         return CallResult.Success(section, (member.Server, member));
     }
 
-    public async Task<CallResult<CreateRoleResponse>> CreateRoleAsync(string serverId,string userId, CreateRoleRequest request, CancellationToken ct)
+    public async Task<CallResult<CreateRoleResponse>> CreateRoleAsync(string serverId, string userId, CreateRoleRequest request, CancellationToken ct)
     {
-       var serverAndMemberResult = await GetServerAndMemberAsync(serverId, userId, ct);
+        var serverAndMemberResult = await GetServerAndMemberAsync(serverId, userId, ct);
         if (!serverAndMemberResult.IsSuccess) return serverAndMemberResult.AsFailure();
         var (server, member) = serverAndMemberResult.Data;
 
@@ -46,26 +47,31 @@ public class RoleService(AppDbContext db) : IRoleService
             return CallResult.Fail(section, error);
         }
         var newRolePerms = request.Permissions.ToMask();
-        if ((newRolePerms & ~perms) != Permission.None) 
+        if ((newRolePerms & ~perms) != Permission.None)
         {
             var error = new AppError(DomainErrorCode.Forbidden, "Role.Create.Forbidden", $"User with ID '{userId}' does not have permission to assign the requested permissions.");
             return CallResult.Fail(section, error);
         }
         var serverRoles = await db.Roles.Where(r => r.ServerId == serverId).ToListAsync(ct);
-        if(serverRoles.Any(r => r.Name == request.Name))
+        if (serverRoles.Any(r => r.Name == request.Name))
         {
             var error = new AppError(DomainErrorCode.Conflict, "Role.Create.DuplicateName", $"A role with the name '{request.Name}' already exists in the server.");
             return CallResult.Fail(section, error);
         }
-        if(serverRoles.Any(r => r.Priority == request.Priority))
+
+        if (serverRoles.Any(r => r.Priority == request.Priority))
         {
-            serverRoles.ForEach(r => {
-                if(r.Priority >= request.Priority)
-                {
-                    r.Priority++;
-                }
-            });
+            serverRoles.ForEach(r => { if (r.Priority >= request.Priority) r.Priority++; });
         }
+
+        var everyone = serverRoles.First(r => r.Name == DefaultRoles.EveryoneRoleName);
+        var lowestOther = serverRoles
+            .Where(r => r != everyone)
+            .Select(r => r.Priority)
+            .Append(request.Priority)
+            .Max();
+        everyone.Priority = Math.Max(everyone.Priority, lowestOther + 1);
+
         var newRole = new Role
         {
             Name = request.Name,
@@ -82,10 +88,13 @@ public class RoleService(AppDbContext db) : IRoleService
     public async Task<CallResult<GetRolesResponse>> GetRolesAsync(string serverId, string userId, CancellationToken ct)
     {
         var serverAndMemberResult = await GetServerAndMemberAsync(serverId, userId, ct);
-        if (!serverAndMemberResult.IsSuccess) return  serverAndMemberResult.AsFailure();
+        if (!serverAndMemberResult.IsSuccess) return serverAndMemberResult.AsFailure();
 
-        var roles = await db.Roles.Where(r => r.ServerId == serverId).ToListAsync(ct) ?? [];
-        var response = new GetRolesResponse([.. roles.Select(r => new RoleDto(r.Id, r.Name, r.Permissions.ToList()))]);
+        var roles = await db.Roles
+            .Where(r => r.ServerId == serverId)
+            .OrderBy(r => r.Priority)
+            .ToListAsync(ct);
+        var response = new GetRolesResponse([.. roles.Select(r => new RoleDto(r.Id, r.Name, r.Priority, r.Permissions.ToList()))]);
         return CallResult.Success(section, response);
     }
 
@@ -146,6 +155,69 @@ public class RoleService(AppDbContext db) : IRoleService
 
         db.Roles.Remove(roleToDelete);
         await db.SaveChangesAsync(ct);
+        return CallResult.Success(section);
+    }
+    private async Task<CallResult<(Member Target, Role Role)>> PrepareRoleChangeAsync(
+    string serverId, string userId, string targetUserId, string roleId, CancellationToken ct)
+    {
+        var actor = await db.Members
+            .Include(m => m.Roles)
+            .FirstOrDefaultAsync(m => m.ServerId == serverId && m.UserId == userId, ct);
+        var target = await db.Members
+            .Include(m => m.Roles)
+            .FirstOrDefaultAsync(m => m.ServerId == serverId && m.UserId == targetUserId, ct);
+        var role = await db.Roles
+            .FirstOrDefaultAsync(r => r.Id == roleId && r.ServerId == serverId, ct);
+
+        if (actor is null || target is null || role is null)
+        {
+            var error = new AppError(DomainErrorCode.NotFound, "Role.Member.NotFound", "Server, member or role not found.");
+            return CallResult.Fail(section, error);
+        }
+
+        if (role.Name is DefaultRoles.EveryoneRoleName or DefaultRoles.OwnerRoleName)
+        {
+            var error = new AppError(DomainErrorCode.BusinessRule, "Role.Member.Protected", $"Role '{role.Name}' cannot be assigned or removed manually.");
+            return CallResult.Fail(section, error);
+        }
+
+        var actorTop = actor.Roles.Min(r => r.Priority);
+        var targetTop = target.Roles.Count > 0 ? target.Roles.Min(r => r.Priority) : int.MaxValue;
+        if (actorTop >= role.Priority || (userId != targetUserId && actorTop >= targetTop))
+        {
+            var error = new AppError(DomainErrorCode.Forbidden, "Role.Member.Forbidden", "You cannot manage this role or this member.");
+            return CallResult.Fail(section, error);
+        }
+
+        return CallResult.Success(section, (target, role));
+    }
+
+    public async Task<CallResult> AssignRoleAsync(string serverId, string userId, string targetUserId, string roleId, CancellationToken ct)
+    {
+        var prepared = await PrepareRoleChangeAsync(serverId, userId, targetUserId, roleId, ct);
+        if (!prepared.IsSuccess) return prepared.AsFailure();
+        var (target, role) = prepared.Data;
+
+        if (target.Roles.All(r => r.Id != role.Id))
+        {
+            target.Roles.Add(role);
+            await db.SaveChangesAsync(ct);
+        }
+        return CallResult.Success(section);
+    }
+
+    public async Task<CallResult> RemoveRoleAsync(string serverId, string userId, string targetUserId, string roleId, CancellationToken ct)
+    {
+        var prepared = await PrepareRoleChangeAsync(serverId, userId, targetUserId, roleId, ct);
+        if (!prepared.IsSuccess) return prepared.AsFailure();
+        var (target, role) = prepared.Data;
+
+        var existing = target.Roles.FirstOrDefault(r => r.Id == role.Id);
+        if (existing is not null)
+        {
+            target.Roles.Remove(existing);
+            await db.SaveChangesAsync(ct);
+        }
         return CallResult.Success(section);
     }
 }

@@ -6,6 +6,6 @@ public static class RolesExtensions
 {
     public static Role? GetMostPowerfulRole(this IEnumerable<Role> roles)
     {
-        return roles.OrderByDescending(r => r.Permissions).FirstOrDefault();
+        return roles.OrderBy(r => r.Priority).FirstOrDefault();
     }
 }

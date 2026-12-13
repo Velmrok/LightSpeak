@@ -21,7 +21,7 @@ public class NotificationsServiceTests : TestBase
         var serverId = server.ServerId;
         
         var channel = await CreateChannelAsync(client, server.ServerId, "Test Channel", ct);
-        var channelId = channel.ChannelId;
+        var channelId = channel.Id;
 
         var received = new TaskCompletionSource<MessageCreatedClientDto>(
             TaskCreationOptions.RunContinuationsAsynchronously);

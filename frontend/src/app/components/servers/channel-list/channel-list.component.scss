@@ -1,4 +1,5 @@
 @use 'mixins' as *;
+@use 'variables' as *;
 
 .panel {
   @include panel($right-radius: 0);
@@ -6,8 +7,29 @@
 
 .header {
   @include panel-header;
+
 }
 
+.server-info {
+  display: flex;
+  justify-content: space-between;
+  width: 90%;
+}
 .channel-list {
   @include panel-content;
+}
+.channels-content{
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;  
+
+}
+.server-name{
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+.invite-btn{
+
 }

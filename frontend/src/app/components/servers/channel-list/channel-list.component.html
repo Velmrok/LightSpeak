@@ -1,11 +1,16 @@
 <div class="panel">
     <div class="header">
-        CHANNELS
+        <div class="server-info">
+            <span class="server-name">{{ serverName() }}</span>
+            <span class="invite-btn">+</span>
+        </div>
     </div>
+    <div class="channels-content">
     <div class="channel-list">
         @for (channel of channelList(); track channel.id) {
             @let isSelected = selectedChannelId() === channel.id;
                <app-channel-button [name]="channel.name" [id]="channel.id" [selected]="isSelected"></app-channel-button>
         }
+    </div>
     </div>
 </div>

@@ -13,6 +13,7 @@ export class ChannelListComponent {
   private readonly channelService = inject(ChannelService);
   public channelList = input.required<ChannelSummary[]>();
   public serverId = input.required<string>();
+  public serverName = input.required<string>();
   protected selectedChannelId = computed(() => this.channelService.getSelectedChannel(this.serverId()));
 
 }

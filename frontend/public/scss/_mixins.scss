@@ -36,30 +36,23 @@
   width: 100%;
 }
 
-@mixin panel-header($height: 5%, $radius: 5px) {
+@mixin panel-header($height: $panel-header-height) {
   align-items: center;
-  border-radius: $radius $radius 0 0;
+  border-bottom: 1px solid $border-surface;
+  box-sizing: border-box;
   display: flex;
+  flex: 0 0 $height;
   font-weight: 600;
-  height: $height;
   justify-content: center;
   width: 100%;
 }
 
-@mixin panel-content(
-  $width: 90%,
-  $height: 95%,
-  $gap: 5px,
-  $padding: 10px,
-  $border: $border-surface,
-  $align: center
-) {
+@mixin panel-content($width: 90%, $gap: 5px, $padding: 10px, $align: center) {
   align-items: $align;
-  border-top: 1px solid $border;
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   gap: $gap;
-  height: $height;
   min-height: 0;
   overflow-y: auto;
   padding: $padding;

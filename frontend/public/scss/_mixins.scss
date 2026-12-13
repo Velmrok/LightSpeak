@@ -45,6 +45,8 @@
   font-weight: 600;
   justify-content: center;
   width: 100%;
+  font-size: 1rem;
+  font-weight: bold;
 }
 
 @mixin panel-content($width: 90%, $gap: 5px, $padding: 10px, $align: center) {

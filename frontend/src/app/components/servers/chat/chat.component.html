@@ -1,7 +1,7 @@
 <div *transloco="let t" class="main-panel">
     @if(channelSummary();as channelSummary){
     <div class="header">
-        {{ channelSummary.name }}
+        # {{ channelSummary.name }}
     </div>
     <div class="messages-panel">
         <app-message-list [channelId]="channelSummary.id" />

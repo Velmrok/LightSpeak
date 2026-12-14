@@ -4,5 +4,5 @@ public record MessageCreatedEvent(string MessageId, string ChannelId, SenderSnap
 {
     public static string RoutingKey => "message.created";
 }
-public record SenderSnapshot(string UserId, string Username, string? AvatarUrl);
+
 

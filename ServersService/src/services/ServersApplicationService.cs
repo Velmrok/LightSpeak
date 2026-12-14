@@ -203,21 +203,24 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
         db.ChatMessages.Add(message);
        
 
-        var response = new ChannelMessage
-        (
-            Id: message.Id,
-            ChannelId: message.ChannelId,
-            SenderId: message.SenderId,
-            Content: message.Content,
-            Timestamp: message.Timestamp
-        );
+      
         var senderSnapshotResult = await GetUserSnapshot(userId, cancellationToken);
         if (!senderSnapshotResult.IsSuccess) return senderSnapshotResult.AsFailure();
+        var sender = senderSnapshotResult.Data;
 
 
         var recipientUserIds= await strategy.GetRecipientsAsync(channel, cancellationToken);
 
-        var senderSnapshot = new SenderSnapshot(senderSnapshotResult.Data.Id, senderSnapshotResult.Data.Name, senderSnapshotResult.Data.AvatarUrl);
+        var senderSnapshot = new SenderSnapshot(sender.Id, sender.Name, sender.AvatarUrl, sender.IsDeleted);
+
+          var response = new ChannelMessage
+        (
+            Id: message.Id,
+            ChannelId: message.ChannelId,
+            Sender: senderSnapshot,
+            Content: message.Content,
+            Timestamp: message.Timestamp
+        );
         var messageCreatedEvent = new MessageCreatedEvent(message.Id, message.ChannelId, senderSnapshot, message.Content, recipientUserIds, message.Timestamp);
 
         
@@ -377,11 +380,26 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
                 (m.Timestamp == beforeUtc && string.Compare(m.Id, beforeId) < 0));
         }
 
-        var messages = await query
+        var page = query
             .OrderByDescending(m => m.Timestamp)
             .ThenByDescending(m => m.Id)
-            .Take(limit + 1)
-            .Select(m => new ChannelMessage(m.Id, channelId, m.SenderId, m.Content, m.Timestamp))
+            .Take(limit + 1);
+
+        var messages = await (
+                from m in page
+                join u in db.UserSnapshots on m.SenderId equals u.Id into users
+                from u in users.DefaultIfEmpty()
+                orderby m.Timestamp descending, m.Id descending
+                select new ChannelMessage(
+                    m.Id,
+                    m.ChannelId,
+                    new SenderSnapshot(
+                        m.SenderId,
+                        u != null ? u.Name : "",
+                        u != null ? u.AvatarUrl : "",
+                        u == null || u.IsDeleted),
+                    m.Content,
+                    m.Timestamp))
             .ToListAsync(cancellationToken);
 
         var hasMore = messages.Count > limit;

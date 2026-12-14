@@ -1,0 +1,13 @@
+<div *transloco="let t" class="main-panel">
+  @if (selectedDmChannel(); as dm) {
+    <app-chat-view
+      [channelId]="dm.id"
+      [canWrite]="canWrite()"
+      [placeholder]="'test'"
+      (sent)="onSent($event)">
+      <span header>&#64; {{ dm.user.isDeleted ? t('chat.deletedUser') : dm.user.username }}</span>
+    </app-chat-view>
+  } @else {
+    <div class="empty">essa</div>
+  }
+</div>

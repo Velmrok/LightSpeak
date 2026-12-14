@@ -1,15 +1,11 @@
 <div *transloco="let t" class="main-panel">
-    @if(channelSummary();as channelSummary){
-    <div class="header">
-        # {{ channelSummary.name }}
-    </div>
-    <div class="messages-panel">
-        <app-message-list [channelId]="channelSummary.id" />
-    </div>
-    <div class="input-panel">
-        <app-chat-input [channelId]="channelSummary.id" [disabled]="!canWrite()"
-            [placeholder]="t(placeholder().key, placeholder().params)"></app-chat-input>
-    </div>
+    @if(channelSummary();as channel){
+    <app-chat-view
+        [channelId]="channel.id"
+        [canWrite]="canWrite()"
+        [placeholder]="t(placeholder().key, placeholder().params)">
+        <span header># {{ channel.name }}</span>
+        </app-chat-view>
     }@else {
         @if(perms().has('ManageChannels')){
         <div class="create-panel">

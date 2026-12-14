@@ -72,12 +72,13 @@ export class MessagesStoreService {
     this.drafts.update((all) => new Map(all).set(channelId, text));
   }
 
-  public async send(channelId: string, content: string): Promise<void> {
+  public async send(channelId: string, content: string): Promise<ChannelMessage> {
     const res = await firstValueFrom(
       this.http.post<ApiResponse<ChannelMessage>>(
         `/api/servers/channels/${channelId}/messages`, { content })
     );
     this.addIncoming(res.data);
+    return res.data;
   }
 
 

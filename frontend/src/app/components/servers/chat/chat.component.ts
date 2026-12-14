@@ -1,14 +1,13 @@
 import { Component, computed, inject, input } from '@angular/core';
 import {ChannelSummary } from '../../../models/server';
-import { MessageListComponent } from './message-list/message-list.component';
-import { ChatInputComponent } from '../../chat-input/chat-input.component';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { Dialog } from '@angular/cdk/dialog';
 import { ChannelCreateFormComponent, ChannelCreateFormData } from '../channel-create-form/channel-create-form.component';
 import { ServersService } from '../../../services/servers-service';
+import { ChatViewComponent } from '../../chat-view/chat-view.component';
 
 @Component({
-  imports: [MessageListComponent, ChatInputComponent, TranslocoDirective],
+  imports: [TranslocoDirective, ChatViewComponent],
   selector: 'app-chat',
   styleUrl: './chat.component.scss',
   templateUrl: './chat.component.html',
@@ -25,7 +24,6 @@ export class ChatComponent {
     });
   }
   private serversService = inject(ServersService);
-  private t = inject(TranslocoService);
     protected perms = computed(() => this.serversService.permissionsFor(this.serverId()));
   protected canWrite = computed(() => this.perms().has('WriteOnChannel'));
 

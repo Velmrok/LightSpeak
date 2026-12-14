@@ -1,0 +1,13 @@
+<div class="header">
+  <ng-content select="[header]" />
+</div>
+<div class="messages-panel">
+  <app-message-list [channelId]="channelId()" />
+</div>
+<div class="input-panel">
+  <app-chat-input
+    [channelId]="channelId()"
+    [disabled]="!canWrite()"
+    [placeholder]="placeholder()"
+    (sent)="sent.emit($event)" />
+</div>

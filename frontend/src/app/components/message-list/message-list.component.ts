@@ -3,10 +3,11 @@ import {
   Component, DestroyRef, ElementRef, Injector, afterNextRender,
   computed, effect, inject, input, untracked, viewChild,
 } from '@angular/core';
-import { MessagesStoreService } from '../../../../services/messages-store.service';
-import { ServersService } from '../../../../services/servers-service';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { RolesService } from '../../../../services/roles.service';
+import { MessagesStoreService } from '../../services/messages-store.service';
+import { ServersService } from '../../services/servers-service';
+import { RolesService } from '../../services/roles.service';
+
 
 const LOAD_THRESHOLD_PX = 200; 
 const STICK_THRESHOLD_PX = 50; 

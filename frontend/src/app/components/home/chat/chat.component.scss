@@ -1,0 +1,15 @@
+.main-panel {
+  @include panel($right-radius: 0, $left-radius: 0);
+
+  border-left: none;
+
+}
+.empty{
+    display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}

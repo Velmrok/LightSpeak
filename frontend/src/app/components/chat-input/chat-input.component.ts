@@ -1,5 +1,6 @@
-import { afterRenderEffect, Component, computed, ElementRef, inject, input, viewChild } from '@angular/core';
+import { afterRenderEffect, Component, computed, ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { MessagesStoreService } from '../../services/messages-store.service';
+import { ChannelMessage } from '../../models/server';
 
 @Component({
   imports: [],
@@ -12,6 +13,7 @@ export class ChatInputComponent {
   public disabled = input.required<boolean>();
   public channelId = input.required<string>();
   public placeholder = input.required<string>();
+  public sent = output<ChannelMessage>();
   private textArea = viewChild.required<ElementRef<HTMLTextAreaElement>>('textArea');
 
   protected text = computed(() => this.store.draft(this.channelId()));
@@ -36,7 +38,8 @@ export class ChatInputComponent {
 
     this.store.setDraft(channelId, '');
     try {
-      await this.store.send(channelId, content);
+      const message = await this.store.send(channelId, content);
+      this.sent.emit(message);
     } catch {
       this.store.setDraft(channelId, content);
     }

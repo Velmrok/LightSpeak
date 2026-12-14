@@ -1,0 +1,24 @@
+@use 'mixins' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+}
+
+.header { @include panel-header; }
+
+.messages-panel {
+  @include panel-content($padding: 10 0 10px 10px);
+  width: 100%;
+}
+
+.input-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0 8px 8px 8px;
+}

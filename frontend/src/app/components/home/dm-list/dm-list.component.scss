@@ -1,0 +1,12 @@
+@use 'mixins' as *;
+.panel {
+  @include panel($right-radius: 0);
+}
+
+.header {
+  @include panel-header;
+
+}
+.avatar{
+   @include avatar;
+}

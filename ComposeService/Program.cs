@@ -42,21 +42,23 @@ app.MapGet("/home", async (IProfileClient client, IServersClient serversClient, 
 
     var profileTask = client.GetUserProfileAsync(userId, CancellationToken.None);
     var serversTask = serversClient.GetServersAsync(userId, CancellationToken.None);
+    var dmChannelsTask = serversClient.GetDmChannelsAsync(userId, CancellationToken.None);
 
-    await Task.WhenAll(profileTask, serversTask);
+    await Task.WhenAll(profileTask, serversTask, dmChannelsTask);
 
     var profileOutcome = (await profileTask).AsOutcome(true);
     var serversOutcome = (await serversTask).AsOutcome(false);
+    var dmChannelsOutcome = (await dmChannelsTask).AsOutcome(false);
 
 
-
-    ICallOutcome[] outcomes = [profileOutcome, serversOutcome];
+    ICallOutcome[] outcomes = [profileOutcome, serversOutcome, dmChannelsOutcome];
 
     return responseBuilder.BuildResponse(HttpStatusCode.OK, outcomes,
         () =>
             {
                 Common.Dto.GetUserProfileResponse pd = profileOutcome.Data!;
                 Common.Dto.GetUserServersResponse? sd = serversOutcome.Data;
+                Common.Dto.GetDmChannelsResponse? dmChannels = dmChannelsOutcome.Data;
                 var servers = sd?.Servers;
                 if (servers is not null && pd.ServerPositions.Count > 0)
                 {
@@ -69,7 +71,8 @@ app.MapGet("/home", async (IProfileClient client, IServersClient serversClient, 
                 return new HomeResponse(
                     Servers: servers,
                     Friends: [],
-                    UserProfile: pd
+                    UserProfile: pd,
+                    DmChannels: dmChannels?.Channels
                 );
             });
 }).RequireAuthorization();

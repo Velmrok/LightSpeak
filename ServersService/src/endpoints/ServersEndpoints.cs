@@ -24,7 +24,6 @@ public static class ServersEndpoints
 
         app.MapPost("/channels/{channelId}/messages", PostMessage).RequireAuthorization();
         app.MapPost("/channels/dm/{userId}/messages", PostDmMessage).RequireAuthorization();
-        app.MapGet("/channels/dm", GetDms).RequireAuthorization();
 
         app.MapGet("/{serverId}", GetServerDetails).RequireAuthorization();
         app.MapGet("/channels/{channelId}/messages", GetChannelMessages).RequireAuthorization();
@@ -157,16 +156,7 @@ public static class ServersEndpoints
         return responseBuilder.BuildResponse(HttpStatusCode.Created, result,() => data!);
 
     }
-    private static async Task<IResult> GetDms(IServersApplicationService service,
-     HttpContext ctx, IResponseBuilderService responseBuilder)
-    {
-        var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
-        var result = await service.GetDmChannelsAsync(userId, ctx.RequestAborted);
 
-        var data = result.Data;
-        return responseBuilder.BuildResponse(HttpStatusCode.OK, result, () => data!);
-
-    }
     private static async Task<IResult> AssignRole(string serverId, string targetUserId, string roleId, IRoleService service,
     HttpContext ctx, IResponseBuilderService responseBuilder)
     {

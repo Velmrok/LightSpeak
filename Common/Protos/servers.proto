@@ -1,9 +1,23 @@
 syntax = "proto3";
+import "google/protobuf/timestamp.proto";
 option csharp_namespace = "Protos";
 
 service ServersService{
  rpc GetServers(GetServersRequest) returns (GetServersResponse);
+ rpc GetDmChannels(GetDmChannelsRequest) returns (GetDmChannelsResponse);
 }
+
+message GetDmChannelsRequest { 
+    string userId = 1; 
+}
+message GetDmChannelsResponse { repeated DmChannelSummary channels = 1; }
+message DmChannelSummary {
+    string id = 1;
+    DmUser user = 2;
+    LastMessage lastMessage = 3;
+}
+message DmUser { string id = 1; string username = 2; string avatarUrl = 3; bool isDeleted = 4; }
+message LastMessage { string content = 1; string senderId = 2; google.protobuf.Timestamp timestamp = 3; }
 
 message GetServersRequest{
     string userId = 1;

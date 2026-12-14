@@ -15,12 +15,15 @@ public sealed class DevSeeder(IServiceProvider sp,IHostApplicationLifetime lifet
 
         var mainPassword = "dev";
         var main = await admin.CreateUserAsync(new CreateIdentityUser("dev", "d@d.d", mainPassword), ct);
-        if (main.Error?.StatusCode == DomainErrorCode.Conflict)
+        var main2 = await admin.CreateUserAsync(new CreateIdentityUser("dev2", "d2@d.d", mainPassword), ct);
+        if (main.Error?.StatusCode == DomainErrorCode.Conflict || main2.Error?.StatusCode == DomainErrorCode.Conflict)
         {
             return;
         }
         if (!main.IsSuccess) throw new InvalidOperationException($"Main user creation failed: {main.Error!.Details}");
+        if (!main2.IsSuccess) throw new InvalidOperationException($"Main user creation failed: {main2.Error!.Details}");
         var mainId = main.Data;
+        var main2Id = main2.Data;
 
         var adminRole = await admin.AddGlobalRolesAsync(mainId, [GlobalRoles.Admin], ct);
         if (!adminRole.IsSuccess) throw new InvalidOperationException($"Assigning admin role to main user failed: {adminRole.Error!.Details}");
@@ -35,6 +38,7 @@ public sealed class DevSeeder(IServiceProvider sp,IHostApplicationLifetime lifet
             var created = await admin.CreateUserAsync(new CreateIdentityUser(username, $"{username}@seed.local", "seed123"), ct);
             if (created.IsSuccess) others.Add(new SeededUser(created.Data, username));
         }
+        others.Add(new SeededUser(main2Id, "dev2"));
 
         await events.PublishEventAsync(new DevSeedUsersCreatedEvent(new SeededUser(mainId, "dev"), others), ct);
     }

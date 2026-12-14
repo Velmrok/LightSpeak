@@ -58,7 +58,12 @@ public class RoleService(AppDbContext db) : IRoleService
             var error = new AppError(DomainErrorCode.Conflict, "Role.Create.DuplicateName", $"A role with the name '{request.Name}' already exists in the server.");
             return CallResult.Fail(section, error);
         }
-
+         if(request.Name == DefaultRoles.EveryoneRoleName || request.Name == DefaultRoles.OwnerRoleName)
+        {
+            var error = new AppError(DomainErrorCode.BusinessRule, "Role.Edit.Forbidden", $"Cannot create role named '{request.Name}'.");
+            return CallResult.Fail(section, error);
+        }
+       
         if (serverRoles.Any(r => r.Priority == request.Priority))
         {
             serverRoles.ForEach(r => { if (r.Priority >= request.Priority) r.Priority++; });
@@ -95,7 +100,7 @@ public class RoleService(AppDbContext db) : IRoleService
             .Where(r => r.ServerId == serverId)
             .OrderBy(r => r.Priority)
             .ToListAsync(ct);
-        var response = new GetRolesResponse([.. roles.Select(r => new RoleDto(r.Id, r.Name, r.Priority,r.Color, r.Permissions.ToList()))]);
+        var response = new GetRolesResponse([.. roles.Select(r => new RoleDto(r.Id, r.Name, r.Priority, r.Color, r.Permissions.ToList()))]);
         return CallResult.Success(section, response);
     }
 
@@ -104,6 +109,13 @@ public class RoleService(AppDbContext db) : IRoleService
         var serverAndMemberResult = await GetServerAndMemberAsync(serverId, userId, ct);
         if (!serverAndMemberResult.IsSuccess) return serverAndMemberResult.AsFailure();
         var (server, member) = serverAndMemberResult.Data;
+
+        var perms = PermissionCalculator.CalculatePermissions(member);
+        if (!perms.HasFlag(Permission.ManageRoles))
+        {
+            var error = new AppError(DomainErrorCode.Forbidden, "Role.Create.Forbidden", $"User with ID '{userId}' does not have permission to create roles.");
+            return CallResult.Fail(section, error);
+        }
 
         var roleToEdit = await db.Roles.FirstOrDefaultAsync(r => r.Id == request.RoleId && r.ServerId == serverId, cancellationToken: ct);
         if (roleToEdit == null)
@@ -117,15 +129,30 @@ public class RoleService(AppDbContext db) : IRoleService
             var error = new AppError(DomainErrorCode.Forbidden, "Role.Edit.Forbidden", $"User with ID '{userId}' does not have permission to edit this role.");
             return CallResult.Fail(section, error);
         }
-        if((roleToEdit.Name == "Everyone" || roleToEdit.Name == "Owner"  ) &&request.NewName != null)
+        if((roleToEdit.Name == DefaultRoles.EveryoneRoleName || roleToEdit.Name == DefaultRoles.OwnerRoleName  ) &&request.NewName != null)
         {
             var error = new AppError(DomainErrorCode.Forbidden, "Role.Edit.Forbidden", $"Name of the role '{roleToEdit.Name}' cannot be changed.");
             return CallResult.Fail(section, error);
         }
+        if(request.NewName == DefaultRoles.EveryoneRoleName || request.NewName == DefaultRoles.OwnerRoleName)
+        {
+            var error = new AppError(DomainErrorCode.Forbidden, "Role.Edit.Forbidden", $"Cannot change role name to '{request.NewName}'.");
+            return CallResult.Fail(section, error);
+        }
+       
         roleToEdit.Name = request.NewName ?? roleToEdit.Name;
 
         var add = request.AddedPermissions?.ToMask() ?? Permission.None;
         var remove = request.RemovedPermissions?.ToMask() ?? Permission.None;
+        
+
+         var newRolePerms = (roleToEdit.Permissions | add) & ~remove;
+        if ((newRolePerms & ~perms) != Permission.None)
+        {
+            var error = new AppError(DomainErrorCode.Forbidden, "Role.Create.Forbidden", $"User with ID '{userId}' does not have permission to assign the requested permissions.");
+            return CallResult.Fail(section, error);
+        }
+
         roleToEdit.Permissions |= add;
         roleToEdit.Permissions &= ~remove;
         roleToEdit.Color = request.NewColor ?? roleToEdit.Color;
@@ -149,7 +176,7 @@ public class RoleService(AppDbContext db) : IRoleService
         }
 
         var memberRole = member.Roles.GetMostPowerfulRole();
-        if (memberRole == null || memberRole.Priority >= roleToDelete.Priority || roleToDelete.Name == "Everyone" || roleToDelete.Name == "Owner")
+        if (memberRole == null || memberRole.Priority >= roleToDelete.Priority || roleToDelete.Name == DefaultRoles.EveryoneRoleName || roleToDelete.Name == DefaultRoles.OwnerRoleName)
         {
             var error = new AppError(DomainErrorCode.Forbidden, "Role.Delete.Forbidden", $"User with ID '{userId}' does not have permission to delete this role.");
             return CallResult.Fail(section, error);

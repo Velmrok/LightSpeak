@@ -220,8 +220,9 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
         var senderSnapshot = new SenderSnapshot(senderSnapshotResult.Data.Id, senderSnapshotResult.Data.Name, senderSnapshotResult.Data.AvatarUrl);
         var messageCreatedEvent = new MessageCreatedEvent(message.Id, message.ChannelId, senderSnapshot, message.Content, recipientUserIds, message.Timestamp);
 
-        await eventPublisher.PublishEventAsync(messageCreatedEvent, cancellationToken);
+        
          await db.SaveChangesAsync(cancellationToken);
+         await eventPublisher.PublishEventAsync(messageCreatedEvent, cancellationToken);
         return CallResult.Success(section, response);
     }
     public async Task<CallResult> UpdateUserDataAsync(string userId, string username, string avatarUrl, CancellationToken cancellationToken)

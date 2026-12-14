@@ -14,7 +14,7 @@ public static class ServersEndpoints
     {
         app.MapPost("/", CreateServer).RequireAuthorization();
         app.MapGet("/", GetServers).RequireAuthorization();
-        app.MapPost("/{serverId}/channels", CreateChannel).RequireAuthorization();
+        app.MapPost("/{serverId}/channels", CreateChannel).RequirePermission(Permission.ManageChannels);
         app.MapPatch("/{serverId}/roles", PatchRole).RequirePermission(Permission.ManageRoles);
         app.MapPost("/{serverId}/roles", CreateRole).RequirePermission(Permission.ManageRoles);
         app.MapGet("/{serverId}/roles", GetRoles).RequireAuthorization();

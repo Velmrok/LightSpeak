@@ -19,9 +19,15 @@ export interface ChannelSummary {
 export interface ChannelMessage{
   id: string;
   channelId: string;
-  senderId: string;
+  sender: SenderSnapshot;
   content: string;
   timestamp: string;
+}
+export interface SenderSnapshot{
+  id: string;
+  username: string;
+  avatarUrl: string | null;
+  isDeleted: boolean;
 }
 export interface ChannelDetails extends ChannelSummary {
   messages: ChannelMessage[];

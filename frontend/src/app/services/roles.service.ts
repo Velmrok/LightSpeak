@@ -1,7 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { inject, Service, signal } from "@angular/core";
 import { ServersService } from "./servers-service";
-import { PatchRoleRequest, Permission, Role} from "../models/server";
+import { PatchRoleRequest, Permission, Role, SenderSnapshot} from "../models/server";
 import { Observable } from "rxjs/internal/Observable";
 import { map } from "rxjs/internal/operators/map";
 import { tap } from "rxjs/internal/operators/tap";
@@ -50,7 +50,9 @@ export class RolesService {
         );
     }
 
-    public getMemberColor(serverId: string, member: Member): string | null {
+    public getMemberColor(serverId: string, senderid: string): string | null {
+        const member = this.serversService.getMember(senderid, serverId);
+        if (!member) return null;
         return this.getMemberRoles(serverId, member)[0]?.color ?? null;
     }
     public getMemberRoles(serverId: string, member: Member): Role[] {

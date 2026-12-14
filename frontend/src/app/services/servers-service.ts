@@ -17,13 +17,12 @@ export class ServersService {
     private serversDetails = signal<ReadonlyMap<string, ServerDetails>>(new Map());
 
 
-    private readonly membersById = computed(() => {
-        const byId = new Map<string, Member>();
-        for (const details of this.serversDetails().values()) {
-            for (const member of details.members) byId.set(member.id, member);
+    private readonly membersByServer = computed(() => {
+        const result = new Map<string, Map<string, Member>>();
+        for (const [serverId, details] of this.serversDetails()) {
+            result.set(serverId, new Map(details.members.map((m) => [m.id, m])));
         }
-
-        return byId;
+        return result;
     });
     private readonly serverIdByChannelId = computed(() => {
         const byId = new Map<string, string>();
@@ -89,8 +88,8 @@ export class ServersService {
         return this.status();
     }
 
-    public getMember(userId: string): Member | null {
-        return this.membersById().get(userId) ?? null;
+    public getMember(userId: string, serverId: string): Member | null {
+        return this.membersByServer().get(serverId)?.get(userId) ?? null;
     }
     public addChannel(serverId: string, channel: ChannelSummary): void {
         this.serversDetails.update((m) => {
@@ -106,9 +105,6 @@ export class ServersService {
             const members = details.members.map((mb) => (mb.id === userId ? { ...mb, roleIds: change(mb.roleIds ?? []) } : mb));
             return new Map(m).set(serverId, { ...details, members });
         });
-    }
-    public getServerMember(serverId: string, userId: string): Member | null {
-        return this.serversDetails().get(serverId)?.members.find((m) => m.id === userId) ?? null;
     }
 
    

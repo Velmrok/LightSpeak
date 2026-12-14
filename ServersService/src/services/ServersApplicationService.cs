@@ -417,29 +417,37 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
 
     public async Task<CallResult<GetServersResponse>> GetServersAsync(GetServersRequest request, string userId, CancellationToken cancellationToken)
     {
+        var userSnapshotResult = await GetUserSnapshot(userId, cancellationToken);
+        if (!userSnapshotResult.IsSuccess) return userSnapshotResult.AsFailure();
+        
         var query = db.Servers.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(request.NameFilter?.Trim()))
         {
-            query = query.Where(s => s.Name.Contains(request.NameFilter));
+            query = query.Where(s => s.Name.Contains(request.NameFilter, StringComparison.CurrentCultureIgnoreCase));
         }
 
         if (request.MinMemberCount.HasValue)
         {
-            query = query.Where(s => s.Members.Count >= request.MinMemberCount.Value);
+            var min = Math.Max(0, request.MinMemberCount.Value);
+            query = query.Where(s => s.Members.Count >= min);
         }
 
         if (request.MaxMemberCount.HasValue)
         {
-            query = query.Where(s => s.Members.Count <= request.MaxMemberCount.Value);
+            var max = Math.Max(0, request.MaxMemberCount.Value);
+            query = query.Where(s => s.Members.Count <= max);
         }
 
         var totalServers = await query.CountAsync(cancellationToken);
 
+        var limit = Math.Clamp(request.Limit.GetValueOrDefault(10), 1, 100);
+        var page = Math.Max(1, request.Page.GetValueOrDefault(1));
         var servers = await query
             .OrderBy(s => s.Name)
-            .Skip((request.Page.GetValueOrDefault(1) - 1) * request.Limit.GetValueOrDefault(10))
-            .Take(request.Limit.GetValueOrDefault(10))
+            .ThenBy(s => s.Id)
+            .Skip((page - 1) * limit)
+            .Take(limit)
             .Select(s => new ServerExtendedSummary(s.Id, s.Name, s.AvatarUrl,s.Description, s.Members.Count))
             .ToListAsync(cancellationToken);
 

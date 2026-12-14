@@ -43,7 +43,7 @@ public static class ServersEndpoints
         return responseBuilder.BuildResponse(HttpStatusCode.OK, result,() => data!);
 
     }
-    private static async Task<IResult> GetServers(GetServersRequest request, IServersApplicationService service,
+    private static async Task<IResult> GetServers([AsParameters]GetServersRequest request, IServersApplicationService service,
      HttpContext ctx,IResponseBuilderService responseBuilder)
     {
         var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;

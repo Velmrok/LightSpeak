@@ -5,6 +5,8 @@ using Common.Services;
 using System.Net;
 using Common.Dto;
 using ServersService.src.permissions;
+using Common.Errors;
+using Common.Constants;
 
 
 namespace ServersService.src.endpoints;
@@ -137,6 +139,11 @@ public static class ServersEndpoints
      HttpContext ctx,IResponseBuilderService responseBuilder)
     {
         var senderId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
+        if(string.IsNullOrEmpty(request.Content))
+        {
+            var error = new AppError(DomainErrorCode.Validation,"Message.ContentMissing" ,"Message must have content or attachments");
+            return responseBuilder.BuildError(CallResult.Fail(ResourcesSectionNames.Servers,error));
+        }
 
         var channelResult = await service.GetOrCreateDmChannelAsync(senderId, userId, ctx.RequestAborted);
         if (!channelResult.IsSuccess)

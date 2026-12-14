@@ -1,3 +1,4 @@
+using Common.Dto;
 using Common.Dto.Events;
 
 namespace NotificationsService.src.dto;

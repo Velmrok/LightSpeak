@@ -30,7 +30,7 @@ public class ServerBuilder
 
     public Role AddRole(string name, Permission perms, int priority = 1)
     {
-        var role = new Role { Name = name, Permissions = perms, ServerId = _id, Priority = priority };
+        var role = new Role { Name = name, Permissions = perms, ServerId = _id, Priority = priority , Color = "#000000"};
         _roles.Add(role);
         return role;
     }

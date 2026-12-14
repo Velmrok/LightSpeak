@@ -56,7 +56,7 @@ app.MapGet("/home", async (IProfileClient client, IServersClient serversClient, 
         () =>
             {
                 Common.Dto.GetUserProfileResponse pd = profileOutcome.Data!;
-                Common.Dto.GetServersResponse? sd = serversOutcome.Data;
+                Common.Dto.GetUserServersResponse? sd = serversOutcome.Data;
                 var servers = sd?.Servers;
                 if (servers is not null && pd.ServerPositions.Count > 0)
                 {

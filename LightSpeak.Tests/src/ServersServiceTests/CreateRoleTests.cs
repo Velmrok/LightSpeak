@@ -32,6 +32,7 @@ public class CreateRoleTests : TestBase
         (
             Name: "New Role",
             Priority: 1,
+            Color : "#000000",
             Permissions: [Permission.ManageChannels]
         );
         var response = await client.PostAsJsonAsync($"api/servers/{serverId}/roles", request, ct);
@@ -72,6 +73,7 @@ public class CreateRoleTests : TestBase
         (
             Name: "New Role",
             Priority: 1,
+            Color : "#000000",
             Permissions: [Permission.ManageChannels]
         );
         var response = await client.PostAsJsonAsync($"api/servers/{serverId}/roles", request, ct);
@@ -102,6 +104,7 @@ public class CreateRoleTests : TestBase
         (
             Name: "New Role",
             Priority: 0,
+            Color : "#000000",
             Permissions: [Permission.ReadOnChannel]
         );
         var response = await client.PostAsJsonAsync($"api/servers/{serverId}/roles", request, ct);
@@ -130,6 +133,7 @@ public class CreateRoleTests : TestBase
         (
             Name: "New Role",
             Priority: 4,
+            Color : "#000000",
             Permissions: [Permission.ManageChannels]
         );
         var response = await client.PostAsJsonAsync($"api/servers/{serverId}/roles", request, ct);
@@ -152,6 +156,7 @@ public class CreateRoleTests : TestBase
         (
             Name: "Everyone",
             Priority: 4,
+            Color : "#000000",
             Permissions: [Permission.ManageChannels]
         );
         var response = await client.PostAsJsonAsync($"api/servers/{serverId}/roles", request, ct);
@@ -170,6 +175,7 @@ public class CreateRoleTests : TestBase
         (
             Name: "New Role",
             Priority: 4,
+            Color : "#000000",
             Permissions: [Permission.ManageChannels]
         );
         var response = await client.PostAsJsonAsync($"api/servers/{serverId}/roles", request, ct);

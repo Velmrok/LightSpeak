@@ -32,6 +32,6 @@ public class GetChannelMessagesTests : TestBase
         Assert.Single(data.Messages);
         var message = data.Messages.First();
         Assert.Equal("Hello, world!", message.Content);
-        Assert.Equal(user.Id, message.SenderId);
+        Assert.Equal(user.Id, message.Sender.Id);
     }
 }

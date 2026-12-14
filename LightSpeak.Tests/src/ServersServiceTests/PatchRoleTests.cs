@@ -33,6 +33,7 @@ public class PatchRoleTests : TestBase
         (
             RoleId: roleToEdit.Id,
             NewName: null,
+            NewColor: null,
             AddedPermissions: [Permission.ManageChannels],
             RemovedPermissions: [Permission.ReadOnChannel]
         );
@@ -72,6 +73,7 @@ public class PatchRoleTests : TestBase
         (
             RoleId: roleToEdit.Id,
             NewName: null,
+            NewColor: null,
             AddedPermissions: [Permission.ManageChannels],
             RemovedPermissions: [Permission.ReadOnChannel]
         );
@@ -98,6 +100,7 @@ public class PatchRoleTests : TestBase
         (
             RoleId: roleToEdit.Id,
             NewName: "not_null",
+            NewColor: null,
             AddedPermissions: [Permission.ManageChannels],
             RemovedPermissions: [Permission.ReadOnChannel]
         );
@@ -124,6 +127,7 @@ public class PatchRoleTests : TestBase
         (
             RoleId: roleToEdit.Id,
             NewName: null,
+            NewColor: null,
             AddedPermissions: [Permission.ManageChannels],
             RemovedPermissions: [Permission.ReadOnChannel]
         );
@@ -156,6 +160,7 @@ public class PatchRoleTests : TestBase
         (
             RoleId: roleToEdit.Id,
             NewName: null,
+            NewColor: null,
             AddedPermissions: [Permission.ManageChannels],
             RemovedPermissions: [Permission.ReadOnChannel]
         );

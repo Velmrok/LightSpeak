@@ -28,7 +28,7 @@ public class MemberRolesTests : TestBase
 
     private static Role AddRole(AppDbContext db, string serverId, string name, int priority, Permission permissions = Permission.ReadOnChannel)
     {
-        var role = new Role { ServerId = serverId, Name = name, Priority = priority, Permissions = permissions };
+        var role = new Role { ServerId = serverId, Name = name, Priority = priority, Permissions = permissions, Color = "#000000" };
         db.Roles.Add(role);
         return role;
     }

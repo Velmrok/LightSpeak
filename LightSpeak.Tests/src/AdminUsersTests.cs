@@ -236,7 +236,7 @@ public class AdminUsersTests : TestBase
         {
             var everyone = await db.Roles.FirstAsync(r => r.ServerId == serverId && r.Name == "Everyone", ct);
             everyone.Priority = 2;
-            var moderator = new Role { Name = "Moderator", Permissions = everyone.Permissions, ServerId = serverId, Priority = 1 };
+            var moderator = new Role { Name = "Moderator", Permissions = everyone.Permissions, ServerId = serverId, Priority = 1, Color = "#000000" };
             db.Roles.Add(moderator);
 
             moderatorId = AddMember(db, serverId, $"zzz_{suffix}", everyone, moderator);

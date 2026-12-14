@@ -30,7 +30,7 @@ public sealed class PermissionHandler : AuthorizationHandler<PermissionRequireme
 
         if (!result.IsSuccess)
         {
-            http.Items[ErrorKey] = result;
+            http.Items[ErrorKey] = (CallResult)result.AsFailure();
             context.Fail();
             return;
         }

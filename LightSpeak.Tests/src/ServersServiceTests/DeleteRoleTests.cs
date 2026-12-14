@@ -22,6 +22,7 @@ public class DeleteRoleTests : TestBase
         {
             ServerId = serverId,
             Name = roleName,
+            Color = "#000000",
             Priority = priority,
             Permissions = permissions
         };

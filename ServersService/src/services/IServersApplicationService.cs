@@ -6,6 +6,7 @@ namespace ServersService.src.services;
 
 public interface IServersApplicationService
 {
+    Task<CallResult<GetServersResponse>> GetServersAsync(GetServersRequest request, string userId, CancellationToken cancellationToken);
     Task<CallResult<GetServerDetailsResponse>> GetServerDetailsAsync(string serverId, string userId, CancellationToken cancellationToken);
     Task<CallResult<GetChannelMessagesResponse>> GetChannelMessagesAsync(string channelId, DateTime? before, string? beforeId, int limit, string userId, CancellationToken cancellationToken);
     Task<CallResult<CreateServerResponse>> CreateServerAsync(CreateServerRequest request,string userId, CancellationToken cancellationToken);
@@ -16,6 +17,6 @@ public interface IServersApplicationService
     Task<CallResult> UpdateUserDataAsync(string userId, string username, string avatarUrl, CancellationToken cancellationToken);
     Task<CallResult> DeleteUserDataAsync(string userId, CancellationToken cancellationToken);
 
-    Task<CallResult<GetServersResponse>> GetServersAsync(string userId, CancellationToken cancellationToken);
+    Task<CallResult<GetUserServersResponse>> GetUserServersAsync(string userId, CancellationToken cancellationToken);
     Task<CallResult<GetDmChannelsResponse>> GetDmChannelsAsync(string userId, CancellationToken cancellationToken);
 }

@@ -1,5 +1,5 @@
 namespace Common.Dto;
 
-public record GetServersResponse(
+public record GetUserServersResponse(
     List<ServerSummary> Servers
 );

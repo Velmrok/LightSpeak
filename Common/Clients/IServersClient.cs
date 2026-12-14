@@ -7,6 +7,6 @@ namespace Common.Clients;
 
 public interface IServersClient : ISectionProvider
 {
-    Task<CallResult<GetServersResponse>> GetServersAsync(string userId, CancellationToken cancellationToken);
+    Task<CallResult<GetUserServersResponse>> GetServersAsync(string userId, CancellationToken cancellationToken);
 }
 

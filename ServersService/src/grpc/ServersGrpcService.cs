@@ -18,7 +18,7 @@ public class ServersGrpcService : Protos.ServersService.ServersServiceBase
     public override async Task<GetServersResponse> GetServers(GetServersRequest request, ServerCallContext context)
     {
         var userId = request.UserId;
-        var serversResponse = await _serversService.GetServersAsync(userId, context.CancellationToken);
+        var serversResponse = await _serversService.GetUserServersAsync(userId, context.CancellationToken);
         if (!serversResponse.IsSuccess)
         {
             throw serversResponse.Error!.ToRpcException();

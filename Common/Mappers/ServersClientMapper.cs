@@ -4,13 +4,13 @@ namespace Common.Mappers;
 
 public static class ServersClientMapper
 {
-    public static Dto.GetServersResponse MapToDomainDto(this Protos.GetServersResponse response)
+    public static GetUserServersResponse MapToDomainDto(this Protos.GetServersResponse response)
     {
         return new (
             Servers: [.. response.Servers.Select(s => new ServerSummary(s.Id, s.Name, s.AvatarUrl))]
         );
     }
-    public static Protos.GetServersResponse MapToGrpcDto(this Dto.GetServersResponse response)
+    public static Protos.GetServersResponse MapToGrpcDto(this GetUserServersResponse response)
     {
         return new ()
         {

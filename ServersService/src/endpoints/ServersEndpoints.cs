@@ -13,6 +13,7 @@ public static class ServersEndpoints
     public static IEndpointRouteBuilder MapServersEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPost("/", CreateServer).RequireAuthorization();
+        app.MapGet("/", GetServers).RequireAuthorization();
         app.MapPost("/{serverId}/channels", CreateChannel).RequireAuthorization();
         app.MapPatch("/{serverId}/roles", PatchRole).RequirePermission(Permission.ManageRoles);
         app.MapPost("/{serverId}/roles", CreateRole).RequirePermission(Permission.ManageRoles);
@@ -41,6 +42,14 @@ public static class ServersEndpoints
         var data = result.Data;
         return responseBuilder.BuildResponse(HttpStatusCode.OK, result,() => data!);
 
+    }
+    private static async Task<IResult> GetServers(GetServersRequest request, IServersApplicationService service,
+     HttpContext ctx,IResponseBuilderService responseBuilder)
+    {
+        var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
+        var result = await service.GetServersAsync(request, userId, ctx.RequestAborted);
+     
+        return responseBuilder.BuildResponse(HttpStatusCode.OK, result,() => result.Data!);
     }
     private static async Task<IResult> GetChannelMessages(string channelId, IServersApplicationService service,
      HttpContext ctx,IResponseBuilderService responseBuilder, DateTime? before, string? beforeId, int limit = 30)

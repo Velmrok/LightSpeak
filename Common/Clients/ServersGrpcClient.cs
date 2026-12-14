@@ -9,7 +9,7 @@ public class ServersGrpcClient(ServersService.ServersServiceClient client, GrpcC
 {
     public string Section => ResourcesSectionNames.Servers;
 
-    public Task<CallResult<Dto.GetServersResponse>> GetServersAsync(string userId, CancellationToken cancellationToken)
+    public Task<CallResult<Dto.GetUserServersResponse>> GetServersAsync(string userId, CancellationToken cancellationToken)
     {
         var request = new GetServersRequest { UserId = userId };
 

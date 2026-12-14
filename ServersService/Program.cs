@@ -56,19 +56,6 @@ using (var scope = app.Services.CreateScope())
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("", async (AppDbContext db) =>
-{
-    var servers = await db.Servers
-        .Select(s => new ServerResponse(
-            s.Id,
-            s.Name,
-            s.Members.Select(m => new MemberResponse(m.UserId, m.User.Name)).ToList(),
-            s.Channels.Select(c => new ChannelResponse(c.Id, c.Name)).ToList()
-        ))
-        .ToListAsync();
-
-    return Results.Ok(new { servers });
-});
 
 if (app.Configuration.GetValue<bool>("IsTesting"))
 {

@@ -302,19 +302,19 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
         heir.Roles.Add(ownerRole);
     }
 
-    public async Task<CallResult<GetServersResponse>> GetServersAsync(string userId, CancellationToken cancellationToken)
+    public async Task<CallResult<GetUserServersResponse>> GetUserServersAsync(string userId, CancellationToken cancellationToken)
     {
        var user = await db.UserSnapshots.Include(u => u.Memberships).ThenInclude(m => m.Server).FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
         if (user == null)
         {
-            return CallResult.Success(section, new GetServersResponse(Servers: []));
+            return CallResult.Success(section, new GetUserServersResponse(Servers: []));
         }
 
         var servers = user.Memberships
             .Select(m => new ServerSummary(m.Server.Id, m.Server.Name, m.Server.AvatarUrl))
             .ToList();
 
-        var response = new GetServersResponse
+        var response = new GetUserServersResponse
         (
             Servers: servers
         );
@@ -412,5 +412,38 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
             .ToListAsync(cancellationToken);
 
         return CallResult.Success(section, new GetDmChannelsResponse(channels));
+    }
+
+    public async Task<CallResult<GetServersResponse>> GetServersAsync(GetServersRequest request, string userId, CancellationToken cancellationToken)
+    {
+        var query = db.Servers.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(request.NameFilter?.Trim()))
+        {
+            query = query.Where(s => s.Name.Contains(request.NameFilter));
+        }
+
+        if (request.MinMemberCount.HasValue)
+        {
+            query = query.Where(s => s.Members.Count >= request.MinMemberCount.Value);
+        }
+
+        if (request.MaxMemberCount.HasValue)
+        {
+            query = query.Where(s => s.Members.Count <= request.MaxMemberCount.Value);
+        }
+
+        var totalServers = await query.CountAsync(cancellationToken);
+
+        var servers = await query
+            .OrderBy(s => s.Name)
+            .Skip((request.Page.GetValueOrDefault(1) - 1) * request.Limit.GetValueOrDefault(10))
+            .Take(request.Limit.GetValueOrDefault(10))
+            .Select(s => new ServerExtendedSummary(s.Id, s.Name, s.AvatarUrl,s.Description, s.Members.Count))
+            .ToListAsync(cancellationToken);
+
+        var response = new GetServersResponse(servers, totalServers);
+
+        return CallResult.Success(section, response);
     }
 }

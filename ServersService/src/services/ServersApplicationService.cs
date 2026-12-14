@@ -415,20 +415,26 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
         var channels = await db.DmChannels
             .AsNoTracking()
             .Where(c => c.UserLowId == userId || c.UserHighId == userId)
-           .Select(c => new
+            .Join(db.UserSnapshots,
+                c => c.UserLowId == userId ? c.UserHighId : c.UserLowId,
+                u => u.Id,
+                (c, u) => new { Channel = c, User = u })
+            .Select(x => new
             {
-                ChannelId = c.Id,
-                OtherUserId = c.UserLowId == userId ? c.UserHighId : c.UserLowId,
-                Last = c.Messages
-                .OrderByDescending(m => m.Timestamp).ThenByDescending(m => m.Id)
-                .Select(m => new MessageSummary(m.SenderId, m.Content, m.Timestamp))
-                .FirstOrDefault(),
-                })
-            .Join(db.UserSnapshots, c => c.OtherUserId, u => u.Id,
-                (c, u) => new { c.ChannelId, c.Last, User = new SenderSnapshot(u.Id, u.Name, u.AvatarUrl, u.IsDeleted) })
-            .OrderBy(x => x.Last == null)
-            .ThenByDescending(x => x.Last!.Timestamp)
-            .Select(x => new DmChannelSummary(x.ChannelId, x.User, x.Last!))
+                x.Channel.Id,
+                x.User,
+                LastAt = x.Channel.Messages.Max(m => (DateTime?)m.Timestamp),
+                Last = x.Channel.Messages
+                    .OrderByDescending(m => m.Timestamp).ThenByDescending(m => m.Id)
+                    .Select(m => new MessageSummary(m.SenderId, m.Content, m.Timestamp))
+                    .FirstOrDefault(),
+            })
+            .OrderBy(x => x.LastAt == null)
+            .ThenByDescending(x => x.LastAt)
+            .Select(x => new DmChannelSummary(
+                x.Id,
+                new SenderSnapshot(x.User.Id, x.User.Name, x.User.AvatarUrl, x.User.IsDeleted),
+                x.Last!))
             .ToListAsync(cancellationToken);
 
         return CallResult.Success(section, new GetDmChannelsResponse(channels));

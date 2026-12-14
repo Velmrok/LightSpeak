@@ -26,7 +26,9 @@
             "title": "Stwórz Nowy Serwer",
             "namePlaceholder": "Nazwa serwera",
             "nameRequired": "Nazwa serwera jest wymagana."
-        }
+        },
+        "noChannels": "Brak utworzonych kanałów",
+        "CreateFirstChannel": "Utwórz pierwszy kanał, aby zacząć rozmawiać"
     },
     "channels": {
         "create": {

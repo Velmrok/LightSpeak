@@ -28,7 +28,8 @@
             "namePlaceholder": "Server Name",
             "nameRequired": "Server name is required."
         },
-        "noChannels": "Create first channel to start chatting"
+        "noChannels": "No channels created yet",
+        "CreateFirstChannel": "Create first channel to start chatting"
     },
     "channels": {
         "create": {

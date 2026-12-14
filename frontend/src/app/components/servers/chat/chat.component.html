@@ -7,12 +7,19 @@
         <app-message-list [channelId]="channelSummary.id" />
     </div>
     <div class="input-panel">
-        <app-chat-input [channelId]="channelSummary.id" [disabled]="!canWrite()" [placeholder]="t(placeholder().key, placeholder().params)"></app-chat-input>
+        <app-chat-input [channelId]="channelSummary.id" [disabled]="!canWrite()"
+            [placeholder]="t(placeholder().key, placeholder().params)"></app-chat-input>
     </div>
     }@else {
+        @if(perms().has('ManageChannels')){
         <div class="create-panel">
-            <span>{{ t('servers.noChannels') }}</span>
+            <span>{{ t('servers.CreateFirstChannel') }}</span>
             <button class="btn-reset create-btn" (click)="open()">{{ t('channels.create.addChannelButton') }}</button>
         </div>
+        }@else{
+        <div class="create-panel">
+            <span>{{ t('servers.noChannels') }}</span>
+        </div>
+        }
     }
 </div>

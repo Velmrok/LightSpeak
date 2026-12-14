@@ -12,7 +12,7 @@ import { RolesService } from '../../../services/roles.service';
 export class MembersComponent {
   private rolesService = inject(RolesService);
   public readonly serverId = input.required<string>();
-  private rolesToMembers = computed(() => this.rolesService.getRolesToMembers(this.serverId()));
+  protected rolesToMembers = computed(() => this.rolesService.getRolesToMembers(this.serverId()));
   protected onMemberClick(member: Member): void {
     console.log('Member clicked:', member.id);
   }

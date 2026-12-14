@@ -69,12 +69,8 @@ export class RolesService {
             map.set(role, []);
         }
         for (const member of members) {
-            for (const roleId of member.roleIds ?? []) {
-                const role = roles.find((r) => r.id === roleId);
-                if (role) {
-                    map.get(role)?.push(member);
-                }
-            }
+            const top = this.getMemberRoles(serverId, member)[0];
+            if (top) map.get(top)?.push(member);
         }
         return map;
     }

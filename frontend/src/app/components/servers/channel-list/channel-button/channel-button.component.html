@@ -1,1 +1,5 @@
-<button class="btn-reset channel-button" (click)="onClick()"># {{ name() }}</button>
+<a 
+[routerLink]="['/servers', serverId(), channelId()]"
+ routerLinkActive="selected"
+  class="link-reset channel-button"
+  ># {{ name() }}</a>

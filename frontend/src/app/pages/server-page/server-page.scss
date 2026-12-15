@@ -6,7 +6,9 @@
     padding:0;
   
 }
-
+router-outlet {
+  display: none;
+}
 .body{
     color:white;
     display:grid;

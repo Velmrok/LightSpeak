@@ -6,16 +6,5 @@
         [placeholder]="t(placeholder().key, placeholder().params)">
         <span header># {{ channel.name }}</span>
         </app-chat-view>
-    }@else {
-        @if(perms().has('ManageChannels')){
-        <div class="create-panel">
-            <span>{{ t('servers.CreateFirstChannel') }}</span>
-            <button class="btn-reset create-btn" (click)="open()">{{ t('channels.create.addChannelButton') }}</button>
-        </div>
-        }@else{
-        <div class="create-panel">
-            <span>{{ t('servers.noChannels') }}</span>
-        </div>
-        }
     }
 </div>

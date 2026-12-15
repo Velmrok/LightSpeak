@@ -1,0 +1,13 @@
+<div *transloco="let t" class="main-panel">
+    <div class="header"></div>
+@if(perms().has('ManageChannels')){
+<div class="create-panel">
+    <span>{{ t('servers.CreateFirstChannel') }}</span>
+    <button class="btn-reset create-btn" (click)="open()">{{ t('channels.create.addChannelButton') }}</button>
+</div>
+}@else{
+<div class="create-panel">
+    <span>{{ t('servers.noChannels') }}</span>
+</div>
+}
+</div>

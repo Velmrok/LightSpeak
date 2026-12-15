@@ -21,6 +21,11 @@ body {
   padding: 0;
   color: $text;
 }
+.link-reset {
+  color: $text;
+  text-decoration: none;
+  display: block;
+}
 .app-backdrop {
   background: rgb(0 0 0 / 60%);
 }

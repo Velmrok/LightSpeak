@@ -7,9 +7,11 @@ import { MembersComponent } from '../../components/servers/members/members.compo
 import { ChannelService } from '../../services/channel-service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NotFoundPageComponent } from '../not-found-page/not-found-page.component';
+import { RouterOutlet } from '@angular/router';
+
 
 @Component({
-  imports: [ChannelListComponent, ChatComponent, MembersComponent, NotFoundPageComponent],
+  imports: [ChannelListComponent, ChatComponent, MembersComponent, NotFoundPageComponent, RouterOutlet],
   selector: 'app-server-page',
   styleUrl: './server-page.scss',
   templateUrl: './server-page.html',

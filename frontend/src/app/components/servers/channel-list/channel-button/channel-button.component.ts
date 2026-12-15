@@ -1,24 +1,16 @@
-import { Component, inject, input } from '@angular/core';
-import { ChannelService } from '../../../../services/channel-service';
+import { Component,  input } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
-  imports: [],
+  imports: [RouterLink, RouterLinkActive],
   selector: 'app-channel-button',
   styleUrl: './channel-button.component.scss',
   templateUrl: './channel-button.component.html',
-  host: {
-    '[class.selected]': 'selected()',
-  },
 })
 export class ChannelButtonComponent {
-  private readonly channelService = inject(ChannelService);
-  public id = input.required<string>();
+  public serverId = input.required<string>();
+  public channelId = input.required<string>();
   public name = input.required<string>();
 
-  public selected = input.required<boolean>();
 
-  protected onClick(): void {
-
-    this.channelService.selectChannel(this.id());
-  }
 }

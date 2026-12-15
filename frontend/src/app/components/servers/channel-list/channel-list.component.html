@@ -12,8 +12,7 @@
         }
 
         @for (channel of channelList(); track channel.id) {
-            @let isSelected = selectedChannelId() === channel.id;
-               <app-channel-button [name]="channel.name" [id]="channel.id" [selected]="isSelected"></app-channel-button>
+               <app-channel-button [name]="channel.name" [channelId]="channel.id" [serverId]="serverId()" ></app-channel-button>
         }
     </div>
     </div>

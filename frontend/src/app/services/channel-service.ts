@@ -31,4 +31,7 @@ export class ChannelService {
         if (!serverId) return;
         this.selectedChannels.update((m) => new Map(m).set(serverId, channelId));
     }
+    public lastChannel(serverId: string): string | null {
+        return this.selectedChannels().get(serverId) ?? null;
+    }
 }

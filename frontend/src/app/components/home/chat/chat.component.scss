@@ -1,6 +1,6 @@
 @use 'mixins' as *;
 .main-panel {
-  @include panel($right-radius: 0, $left-radius: 0);
+  @include panel($border-radius:0);
 
   border-left: none;
 

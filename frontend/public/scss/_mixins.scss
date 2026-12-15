@@ -21,16 +21,16 @@
   $bg-from: $surface,
   $bg-to: $bg,
   $border: $border-surface,
-  $left-radius: 10px,
-  $right-radius: 10px,
+  $border-radius: 10px 10px 0 0,
   $width: 100%,
-  $height: 100%
+  $height: 100%,
+  $border-bottom: none
 ) {
   align-items: center;
   background: linear-gradient($bg-from 0%, $bg-to 100%);
   border: 1px solid $border;
-  border-bottom: none;
-  border-radius: $left-radius $right-radius 0 0;
+  border-bottom: $border-bottom;
+  border-radius: $border-radius;
   display: flex;
   flex-direction: column;
   height: $height;

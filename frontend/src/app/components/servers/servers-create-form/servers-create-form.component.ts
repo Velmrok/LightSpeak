@@ -5,6 +5,7 @@ import { finalize } from 'rxjs/internal/operators/finalize';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DialogRef } from '@angular/cdk/dialog';
 import { ModalShellComponent } from '../../modal-shell/modal-shell.component';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-servers-create-form',
@@ -16,6 +17,7 @@ export class ServersCreateFormComponent {
   private dialogRef = inject(DialogRef<boolean>);
   private formBuilder = inject(FormBuilder);
   private serversService = inject(ServersService);
+  private router = inject(Router);
 
   protected serverName: string = '';
   protected form = this.formBuilder.group({
@@ -33,7 +35,9 @@ export class ServersCreateFormComponent {
     this.serversService.create({ name })
     .pipe(finalize(() => this.loading.set(false)))
     .subscribe({
-      next: () => {
+      next: (response) => {
+        const id = response.data?.serverId;
+        if (id) this.router.navigateByUrl(`/servers/${id}`);
         this.dialogRef.close(true);
         this.error.set(null);
       },

@@ -415,6 +415,7 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
         var channels = await db.DmChannels
             .AsNoTracking()
             .Where(c => c.UserLowId == userId || c.UserHighId == userId)
+            .Where(c => c.Messages.Any())
             .Join(db.UserSnapshots,
                 c => c.UserLowId == userId ? c.UserHighId : c.UserLowId,
                 u => u.Id,
@@ -429,8 +430,7 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
                     .Select(m => new MessageSummary(m.SenderId, m.Content, m.Timestamp))
                     .FirstOrDefault(),
             })
-            .OrderBy(x => x.LastAt == null)
-            .ThenByDescending(x => x.LastAt)
+            .OrderByDescending(x => x.LastAt)
             .Select(x => new DmChannelSummary(
                 x.Id,
                 new SenderSnapshot(x.User.Id, x.User.Name, x.User.AvatarUrl, x.User.IsDeleted),

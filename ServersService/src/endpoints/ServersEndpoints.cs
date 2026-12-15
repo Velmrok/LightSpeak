@@ -23,7 +23,8 @@ public static class ServersEndpoints
         app.MapDelete("/{serverId}/roles/{roleId}", DeleteRole).RequirePermission(Permission.ManageRoles);
 
         app.MapPost("/channels/{channelId}/messages", PostMessage).RequireAuthorization();
-        app.MapPost("/channels/dm/{userId}/messages", PostDmMessage).RequireAuthorization();
+        app.MapPost("/channels/dm/{userId}", OpenDmChannel).RequireAuthorization();
+
 
         app.MapGet("/{serverId}", GetServerDetails).RequireAuthorization();
         app.MapGet("/channels/{channelId}/messages", GetChannelMessages).RequireAuthorization();
@@ -134,27 +135,14 @@ public static class ServersEndpoints
         return responseBuilder.BuildResponse(result);  
 
     }
-     private static async Task<IResult> PostDmMessage(string userId, PostMessageRequest request, IServersApplicationService service,
-     HttpContext ctx,IResponseBuilderService responseBuilder)
+    private static async Task<IResult> OpenDmChannel(string userId, IServersApplicationService service,
+     HttpContext ctx, IResponseBuilderService responseBuilder)
     {
-        var senderId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
-        if(string.IsNullOrEmpty(request.Content))
-        {
-            var error = new AppError(DomainErrorCode.Validation,"Message.ContentMissing" ,"Message must have content or attachments");
-            return responseBuilder.BuildError(CallResult.Fail(ResourcesSectionNames.Servers,error));
-        }
+        var currentUserId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
+        var result = await service.GetOrCreateDmChannelAsync(currentUserId, userId, ctx.RequestAborted);
 
-        var channelResult = await service.GetOrCreateDmChannelAsync(senderId, userId, ctx.RequestAborted);
-        if (!channelResult.IsSuccess)
-        {
-            return responseBuilder.BuildError(channelResult);
-        }
-
-        var result = await service.PostMessageAsync(channelResult.Data, request, senderId, ctx.RequestAborted);
- 
         var data = result.Data;
-        return responseBuilder.BuildResponse(HttpStatusCode.Created, result,() => data!);
-
+        return responseBuilder.BuildResponse(HttpStatusCode.OK, result, () => new OpenDmChannelResponse(data!));
     }
 
     private static async Task<IResult> AssignRole(string serverId, string targetUserId, string roleId, IRoleService service,

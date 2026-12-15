@@ -9,6 +9,6 @@ import { TranslocoDirective } from '@jsverse/transloco';
   templateUrl: './dm-list.component.html',
 })
 export class DmListComponent {
-  private dmService = inject(DmService);  
-  protected dmChannels = computed(() => this.dmService.getDmChannels());
+  protected dmService = inject(DmService);  
+
 }

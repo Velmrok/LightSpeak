@@ -1,5 +1,5 @@
 <div *transloco="let t" class="panel">
-  @for (dm of dmChannels(); track dm.id) {
+  @for (dm of dmService.getDmChannels(); track dm.id) {
     <button
       class="btn-reset dm"
       [class.active]="dmService.selected()?.id === dm.id"

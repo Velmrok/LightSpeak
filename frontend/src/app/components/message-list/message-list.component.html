@@ -2,33 +2,35 @@
 
 <ng-container *transloco="let t">
   @if (state().initialized && !state().hasMore && state().messages.length > 0) {
-    <p class="status">{{ t('chat.channelStart') }}</p>
+  <p class="status">{{ t('chat.channelStart') }}</p>
   }
-
-  @for (message of state().messages; track message.id) {
-    @let sender = message.sender;
-    @let color = roleService.getMemberColor(serverId(), sender.id);
   
-    <article class="message">
-      <button class="avatar-button">
-            <img [src]="sender.avatarUrl || '/images/default-avatar.svg'"  [alt]="t('common.userAvatar')" class="user-avatar" />
-        </button>
-      <div class="message-content">
-        <div class="header">
-          <p [style.color]="color" class="author">{{ sender.isDeleted ? t('chat.deletedUser') : sender.username }}</p>
-          <time [title]="message.timestamp | date: 'medium'" [attr.datetime]="message.timestamp">{{ message.timestamp | date: 'HH:mm' }} </time>
-        </div>
-        <p class="content">{{ message.content }}</p>
+  @for (group of groups(); track group.id) {
+  @let sender = group.sender;
+  @let color = roleService.getMemberColor(serverId(), sender.id);
+  
+  <article class="message">
+    <button class="avatar-button">
+      <img [src]="sender.avatarUrl || '/images/default-avatar.svg'" [alt]="t('common.userAvatar')" class="user-avatar" />
+    </button>
+    <div class="message-content">
+      <div class="header">
+        <p [style.color]="color" class="author">{{ sender.isDeleted ? t('chat.deletedUser') : sender.username }}</p>
+        <time [title]="group.timestamp | date: 'medium'" [attr.datetime]="group.timestamp">{{ group.timestamp | date:
+          'HH:mm' }}</time>
       </div>
-    </article>
-  
+      @for (message of group.messages; track message.id) {
+      <p class="content">{{ message.content }}</p>
+      }
+    </div>
+  </article>
   } @empty {
-    @if (state().initialized) {
-      <p class="status">{{ t('chat.noMessages') }}</p>
-    }
+  @if (state().initialized) {
+  <p class="status">{{ t('chat.noMessages') }}</p>
+  }
   }
   </ng-container>
-</div>
+  </div>
 
 
 <ng-container *transloco="let t">

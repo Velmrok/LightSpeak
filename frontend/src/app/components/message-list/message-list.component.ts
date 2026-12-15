@@ -7,6 +7,15 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { MessagesStoreService } from '../../services/messages-store.service';
 import { ServersService } from '../../services/servers-service';
 import { RolesService } from '../../services/roles.service';
+import { ChannelMessage } from '../../models/server';
+
+interface MessageGroup {
+  id: string;
+  sender: ChannelMessage['sender'];
+  timestamp: string;
+  messages: ChannelMessage[];
+}
+
 
 
 const LOAD_THRESHOLD_PX = 200; 
@@ -35,6 +44,19 @@ export class MessageListComponent {
   private readyToScroll = false;
   private stickToBottom = true;
 
+  protected readonly groups = computed(() => {
+    const result: MessageGroup[] = [];
+    for (const message of this.state().messages) {
+      const last = result.at(-1);
+      if (last && !this.shouldCountAsNewMessage(last.messages.at(-1)!, message)) {
+        last.messages.push(message);
+      } else {
+        result.push({ id: message.id, sender: message.sender, timestamp: message.timestamp, messages: [message] });
+      }
+    }
+    return result;
+  });
+
   public constructor() {
 
     effect(() => {
@@ -59,6 +81,12 @@ export class MessageListComponent {
       observer.observe(this.panel().nativeElement);
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
+  }
+  protected shouldCountAsNewMessage(prevmessage: ChannelMessage, message: ChannelMessage): boolean {
+    if (prevmessage.sender.id !== message.sender.id) return true;
+    const prevTime = new Date(prevmessage.timestamp).getTime();
+    const currTime = new Date(message.timestamp).getTime();
+    return (currTime - prevTime) > 5 * 60 * 1000;
   }
 
   protected onScroll(): void {

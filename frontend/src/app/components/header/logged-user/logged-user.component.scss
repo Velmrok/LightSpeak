@@ -10,7 +10,7 @@
 .logged-user{
     align-items: center;
     background-color: $surface-sunken;
-    border: 2px solid $border-sunken;
+    border: 1px solid $border-sunken;
     border-radius: 12px;
     display: flex;
     gap: 10px;
@@ -54,5 +54,5 @@
 }
 
 .avatar-button{
-    @include avatar-button($size: $header-children-height - 10px);
+    @include avatar-button($size: $header-children-height - 14px);
     }

@@ -10,7 +10,7 @@ import { ChannelService } from '../../../services/channel-service';
   styleUrl: './chat.component.scss',
   templateUrl: './chat.component.html',
 })
-export class ChatComponent {
+export class ServerChatComponent {
   private channelService = inject(ChannelService);
   protected channelSummary = computed(() => this.serversService
     .getServerDetails(this.serverId())?.channels

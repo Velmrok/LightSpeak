@@ -1,4 +1,5 @@
 @use 'mixins' as *;
+@use 'variables' as *;
 .panel {
   @include panel($right-radius: 0);
 }
@@ -9,4 +10,32 @@
 }
 .avatar{
    @include avatar;
+   padding: 2px;
+   outline: 2px solid $primary;
+}
+.dm{
+  text-decoration: none;
+  background-color: $surface-sunken;
+  display: flex;
+  width: 100%;
+  border-radius: 8px;
+  padding: 8px;
+  border: 1px solid $border-sunken;
+}
+.list{
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+  padding: 8px;
+}
+.preview{
+  color: $text-muted;
+  font-size: 12px;
+}
+.right{
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: 8px;
 }

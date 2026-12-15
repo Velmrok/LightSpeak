@@ -2,7 +2,6 @@ import { Component, computed, inject, input } from '@angular/core';
 import {  ChannelListComponent } from '../../components/servers/channel-list/channel-list.component';
 import { ServersService } from '../../services/servers-service';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { ChatComponent } from '../../components/servers/chat/chat.component';
 import { MembersComponent } from '../../components/servers/members/members.component';
 import { ChannelService } from '../../services/channel-service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -11,7 +10,7 @@ import { RouterOutlet } from '@angular/router';
 
 
 @Component({
-  imports: [ChannelListComponent, ChatComponent, MembersComponent, NotFoundPageComponent, RouterOutlet],
+  imports: [ChannelListComponent,  MembersComponent, NotFoundPageComponent, RouterOutlet],
   selector: 'app-server-page',
   styleUrl: './server-page.scss',
   templateUrl: './server-page.html',

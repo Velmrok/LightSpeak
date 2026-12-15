@@ -7,11 +7,16 @@ import { ChannelMessage } from '../models/server';
 export class DmService {
     private status = signal<'ok' | 'error'>('ok');
     private dmChannels = signal<DmChannelSummary[]>([]);
-    private selectedId = signal<string | null>(null);
+    private lastChannelId = signal<string | null>(null);
 
+    public setLastChannel(channelId: string): void {
+        this.lastChannelId.set(channelId);
+    }
 
-    public readonly selected = computed(() =>
-        this.dmChannels().find((c) => c.id === this.selectedId()) ?? null);
+    public getLastChannel(): string | null {
+        return this.lastChannelId();
+    }
+
 
     public setSection(section: Section<DmChannelSummary[]>): void {
         if (section.status === 'ok') {
@@ -23,11 +28,12 @@ export class DmService {
         }
 
     }
-    public select(channelId: string): void {
-        this.selectedId.set(channelId);
-    }
+
     public getDmChannels(): DmChannelSummary[] {
         return this.dmChannels();
+    }
+    public getDmChannel(channelId: string): DmChannelSummary | null {
+        return this.dmChannels().find((c) => c.id === channelId) ?? null;
     }
     public getStatus(): 'ok' | 'error' {
         return this.status();

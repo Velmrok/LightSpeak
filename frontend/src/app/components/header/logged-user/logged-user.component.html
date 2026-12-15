@@ -1,8 +1,8 @@
 <div *transloco="let t" class="logged-user">
     <div class="user-info">
-        <button class="avatar-button">
+        <a class="avatar-button" [routerLink]="['/home']">
             <img src="{{ avatarUrl() }}" [alt]="t('common.userAvatar')" class="user-avatar" />
-        </button>
+        </a>
         <span>{{ user().username }}</span>
     </div>
     <button (click)="logout()" class="logout-button">{{ t('auth.logout') }}</button>

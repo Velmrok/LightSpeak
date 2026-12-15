@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject,  Service } from '@angular/core';
+import { inject,  Service, signal } from '@angular/core';
 import { map, Observable, tap } from 'rxjs';
 import { toSection } from '../models/section';
 import { HomeDto, HomeView } from '../models/home';
@@ -13,7 +13,10 @@ export class HomeService {
   private http = inject(HttpClient);
   private serversService = inject(ServersService);
   private dmService = inject(DmService);
+  public lastUrl = signal<string | null>(null);
 
+
+ 
   public getHome() : Observable<HomeView> {
     return this.http.get<ApiResponse<HomeDto>>('/api/home').pipe(
       map((res): HomeView => ({
@@ -29,3 +32,4 @@ export class HomeService {
     );
   }
 }
+

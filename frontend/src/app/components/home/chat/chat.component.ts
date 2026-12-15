@@ -1,9 +1,6 @@
-import { Component,computed,inject, input } from '@angular/core';
+import { Component,computed,effect,inject, input } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ChannelMessage, ChannelSummary } from '../../../models/server';
-import { MessageListComponent } from '../../message-list/message-list.component';
-import { ChatInputComponent } from '../../chat-input/chat-input.component';
-import { DmChannelSummary } from '../../../models/dm';
 import { ChatViewComponent } from '../../chat-view/chat-view.component';
 import { DmService } from '../../../services/dm.service';
 
@@ -13,9 +10,10 @@ import { DmService } from '../../../services/dm.service';
   styleUrl: './chat.component.scss',
   templateUrl: './chat.component.html',
 })
-export class ChatComponent {
+export class DmChatComponent {
   private dmService = inject(DmService);
-  protected selectedDmChannel = this.dmService.selected;
+  public channelId = input.required<string>();
+  protected selectedDmChannel = computed(() => this.dmService.getDmChannel(this.channelId()) ?? null);
 
   protected t = inject(TranslocoService);
   protected canWrite = computed(() => !this.selectedDmChannel()?.user.isDeleted);
@@ -23,5 +21,9 @@ export class ChatComponent {
   protected onSent(message: ChannelMessage): void {
     this.dmService.addMessage(message);
   }
+   constructor() {
+    effect(() => this.dmService.setLastChannel(this.channelId()));
+  }
+
 }
 

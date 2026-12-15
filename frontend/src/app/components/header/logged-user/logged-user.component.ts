@@ -1,11 +1,11 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { AuthService } from '../../../services/auth-service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { User } from '../../../models/user';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
-  imports: [TranslocoDirective],
+  imports: [TranslocoDirective, RouterLink],
   selector: 'app-logged-user',
   styleUrl: './logged-user.component.scss',
   templateUrl: './logged-user.component.html',

@@ -1,14 +1,19 @@
 <div *transloco="let t" class="panel">
+  <div class="header"></div>
+  <div class="list">
   @for (dm of dmService.getDmChannels(); track dm.id) {
-    <button
-      class="btn-reset dm"
-      [class.active]="dmService.selected()?.id === dm.id"
-      (click)="dmService.select(dm.id)">
-      <img [src]="dm.user.avatarUrl || '/images/default-avatar.svg'" class="avatar" />
-      <span>{{ dm.user.isDeleted? t('chat.deletedUser') : dm.user.username }}</span>
-      @if (dm.lastMessage; as last) {
-        <span class="preview">{{ last.content }}</span>
-      }
-    </button>
+    <a
+    [routerLink]="['/home/dm/',  dm.id]"
+ routerLinkActive="selected"
+      class="btn-reset dm">
+        <img [src]="dm.user.avatarUrl || '/images/default-avatar.svg'" class="avatar" />
+        <div class="right">
+          <span>{{ dm.user.isDeleted? t('chat.deletedUser') : dm.user.username }}</span>
+          @if (dm.lastMessage; as last) {
+            <span class="preview">{{ trimmedPreviewMessage(last.content) }}</span>
+          }
+        </div>
+    </a>
   }
+  </div>
 </div>

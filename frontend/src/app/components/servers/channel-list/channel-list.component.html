@@ -1,8 +1,13 @@
 <div class="panel">
     <div class="header">
+    <div class="header-content">
+        <a [routerLink]="['/servers', serverId(), 'settings']"class="link-reset settings-btn">
+            <mat-icon>settings</mat-icon>
+        </a>
         <div class="server-info">
             <span class="server-name">{{ serverName() }}</span>
             <span class="invite-btn">+</span>
+        </div>
         </div>
     </div>
     <div class="channels-content">

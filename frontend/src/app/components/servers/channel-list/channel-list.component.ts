@@ -4,9 +4,11 @@ import { ChannelButtonComponent } from './channel-button/channel-button.componen
 import { ChannelService } from '../../../services/channel-service';
 import { AddChannelButtonComponent } from './add-channel-button/add-channel-button.component';
 import { ServersService } from '../../../services/servers-service';
+import { MatIcon } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [ChannelButtonComponent, AddChannelButtonComponent],
+  imports: [ChannelButtonComponent, AddChannelButtonComponent, MatIcon, RouterLink],
   selector: 'app-channel-list',
   styleUrl: './channel-list.component.scss',
   templateUrl: './channel-list.component.html',

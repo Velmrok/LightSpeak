@@ -1,0 +1,21 @@
+<div *transloco="let t" class="main-panel">
+    <div class="categories">
+        @for(category of categories(); track category.nameKey) {
+            <a [routerLink]="category.route" routerLinkActive="selected" class="link-reset category-link">
+                <div class="category">
+                    <mat-icon>{{ category.icon }}</mat-icon>
+                    <span>{{ t(category.nameKey) }}</span>
+                </div>
+            </a>
+        }
+    </div>
+    <div class="right">
+        <div class="header">
+           <span> {{ t('settings.title') }}</span>
+            <a routerLink=".." class="link-reset close-button">X</a>
+        </div>
+       
+        <router-outlet></router-outlet>
+    </div>
+
+</div>

@@ -1,0 +1,15 @@
+@use 'mixins' as *;
+@use 'variables' as *;
+:host{
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.main-panel{
+    @include panel($border-radius: 10px, $border-bottom: 1px solid $border-surface);
+    width: 1000px;
+    height: 700px;
+    
+}

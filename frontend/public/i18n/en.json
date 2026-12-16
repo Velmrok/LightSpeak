@@ -1,4 +1,11 @@
 {
+    "settings": {
+        "server":{
+            "roles": "Roles",
+            "members": "Members"
+        },
+        "title": "Settings"
+    },
     "auth": {
         "login": "Login",
         "logout": "Logout",

@@ -14,6 +14,7 @@ import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/ht
 import { authInterceptor } from './services/auth.interceptor';
 import { TranslocoHttpLoader } from './transloco-loader';
 import { provideTransloco } from '@jsverse/transloco';
+import { MatIconRegistry } from '@angular/material/icon';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -21,6 +22,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withComponentInputBinding(),withRouterConfig({ paramsInheritanceStrategy: 'always' })),
     provideAppInitializer(() => {
       const auth = inject(AuthService);
+       inject(MatIconRegistry).setDefaultFontSetClass('material-symbols-outlined');
 
       return firstValueFrom(auth.loadUser());
     }),

@@ -4,13 +4,11 @@ import { ServersService } from '../../services/servers-service';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MembersComponent } from '../../components/servers/members/members.component';
 import { ChannelService } from '../../services/channel-service';
-import { HttpErrorResponse } from '@angular/common/http';
-import { NotFoundPageComponent } from '../not-found-page/not-found-page.component';
 import { RouterOutlet } from '@angular/router';
 
 
 @Component({
-  imports: [ChannelListComponent,  MembersComponent, NotFoundPageComponent, RouterOutlet],
+  imports: [ChannelListComponent,  MembersComponent,  RouterOutlet],
   selector: 'app-server-page',
   styleUrl: './server-page.scss',
   templateUrl: './server-page.html',
@@ -21,9 +19,6 @@ export class ServerPage {
   private channelService = inject(ChannelService);
   protected selectedChannelId = computed(() => this.channelService.getSelectedChannel(this.serverId()));
   protected server = computed(() => this.serversService.getServerDetails(this.serverId()));
-  protected isNotFound = computed(() =>
-    (this.details.error() as HttpErrorResponse | undefined)?.status === 404
-  );
 
   protected selectedChannelSummary = computed(() => {
     const id = this.selectedChannelId();

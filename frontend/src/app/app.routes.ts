@@ -19,13 +19,15 @@ import { ServerSettingsPageComponent } from './pages/server-settings-page/server
 import { MEMBERS_CATEGORY, ROLES_CATEGORY } from './pages/server-settings-page/server-settings.categories';
 import { ServerRolesSettingsComponent } from './components/settings/server-roles-settings/server-roles-settings.component';
 import { ServerMembersSettingsComponent } from './components/settings/server-members-settings/server-members-settings.component';
+import { serverExistsGuard } from './services/guards/serverExistsGuard';
 
 
 export const routes: Routes = [
 
+    { path: 'not-found', component: NotFoundPageComponent },
     { path: 'login', component: AuthPageComponent, data: { mode: 'login' } },
     { path: 'register', component: AuthPageComponent, data: { mode: 'register' } },
-    {path: 'servers/:serverId/settings', component: ServerSettingsPageComponent, canActivate: [authGuard], children: [
+    {path: 'servers/:serverId/settings', component: ServerSettingsPageComponent, canActivate: [authGuard, serverExistsGuard], children: [
         { path: '', redirectTo: ROLES_CATEGORY.route, pathMatch: 'full' },
         { path: ROLES_CATEGORY.route, component: ServerRolesSettingsComponent },
         { path: MEMBERS_CATEGORY.route, component: ServerMembersSettingsComponent },
@@ -41,7 +43,7 @@ export const routes: Routes = [
                 ]
             },
             {
-                path: 'servers/:serverId', component: ServerPage, canActivate: [authGuard], children: [
+                path: 'servers/:serverId', component: ServerPage, canActivate: [authGuard, serverExistsGuard], children: [
                     { path: '', component: ServerIndexComponent, canActivate: [serverIndexGuard] },
                     { path: ':channelId', component: ServerChatComponent },
                 ]

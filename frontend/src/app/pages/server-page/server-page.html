@@ -1,6 +1,4 @@
-@if (isNotFound()) {
-  <app-not-found-page />
-} @else {
+
 <div class="body">
 
     @if (server(); as d){
@@ -11,4 +9,3 @@
     <!-- <app-chat [channelSummary]="selectedChannelSummary()" [serverId]="serverId()" > </app-chat> -->
     <app-members [serverId]="serverId()"></app-members>
 </div>
-}

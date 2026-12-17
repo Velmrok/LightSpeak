@@ -1,10 +1,29 @@
 {
     "settings": {
-        "server":{
+        "server": {
             "roles": "Roles",
             "members": "Members"
         },
-        "title": "Settings"
+        "title": "Settings",
+        "roles": {
+            "name": "Role name",
+            "nameRequired": "Role name is required.",
+            "nameTooLong": "Role name can have at most 32 characters.",
+            "color": "Color",
+            "permissions": "Permissions",
+            "save": "Save changes",
+            "saveError": "Failed to save the role.",
+            "permission": {
+                "ReadOnChannel": "Read channels",
+                "WriteOnChannel": "Write on channels",
+                "ManageChannels": "Manage channels",
+                "ManageRoles": "Manage roles"
+            },
+            "readonly": "Read-only",
+            "newRole": "New role",
+            "create": "Create role",
+            "addRole": "Add role"
+        }
     },
     "auth": {
         "login": "Login",

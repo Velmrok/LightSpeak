@@ -1,5 +1,60 @@
-<div class="panel">
+<div *transloco="let t" class="panel">
+    @let readonlyLabel = t('settings.roles.readonly');
     <div class="header">
-        <span [style.color]="role().color" class="role-name">{{ role().name }}</span>
+        @if (role(); as r) {
+        <span [style.color]="r.color" class="role-name">{{ r.name }}</span>
+        } @else {
+        <span class="role-name">{{ t('settings.roles.newRole') }}</span>
+        }
     </div>
+
+    <form [formGroup]="form" (ngSubmit)="save()">
+        <label class="field">
+            <span class="label">
+                {{t('settings.roles.name') }}  
+                @if (form.controls.name.disabled) {<span class="readonly">({{readonlyLabel}})</span>}
+            </span>
+            <input class="input" formControlName="name" />
+            @if (form.controls.name.hasError('required')) {
+                <span class="error">{{ t('settings.roles.nameRequired') }}</span>
+            }
+            @if (form.controls.name.hasError('maxlength')) {
+                <span class="error">{{ t('settings.roles.nameTooLong') }}</span>
+            }
+        </label>
+
+        <label class="field">
+            <span class="label">
+                {{ t('settings.roles.color') }}
+                @if (form.controls.color.disabled) {<span class="readonly">({{readonlyLabel}})</span>}
+            </span>
+            <input type="color" class="color-input" formControlName="color" />
+        </label>
+
+        <div class="field" formGroupName="permissions">
+            <span class="label">
+                {{ t('settings.roles.permissions') }}
+                @if (form.controls.permissions.disabled) {<span class="readonly">({{readonlyLabel}})</span>}
+            </span>
+            @for (permission of allPermissions; track permission) {
+                <label class="permission">
+                    <input type="checkbox" [formControlName]="permission" />
+                    <span>{{ t('settings.roles.permission.' + permission) }}</span>
+                </label>
+            }
+        </div>
+@if (error()) {
+<p class="error">{{ t('settings.roles.saveError') }}</p>
+}
+
+<div class="actions">
+    <button type="button" class="btn-reset cancel-btn" [disabled]="(!isCreate() && form.pristine) || saving()"
+        (click)="cancel()">
+        {{ t('common.cancel') }}
+    </button>
+    <button type="submit" class="btn-reset submit-btn" [disabled]="form.invalid || form.pristine || saving()">
+        {{ isCreate() ? t('settings.roles.create') : t('settings.roles.save') }}
+    </button>
+</div>
+</form>
 </div>

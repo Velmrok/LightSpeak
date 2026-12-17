@@ -1,4 +1,27 @@
 {
+    "settings": {
+        "title": "Ustawienia",
+        "server": {
+            "roles": "Role",
+            "members": "Członkowie"
+        },
+        "roles": {
+            "name": "Nazwa roli",
+            "nameRequired": "Nazwa roli jest wymagana.",
+            "nameTooLong": "Nazwa roli może mieć maksymalnie 32 znaki.",
+            "color": "Kolor",
+            "permissions": "Uprawnienia",
+            "save": "Zapisz zmiany",
+            "saveError": "Nie udało się zapisać roli.",
+            "permission": {
+                "ReadOnChannel": "Czytanie kanałów",
+                "WriteOnChannel": "Pisanie na kanałach",
+                "ManageChannels": "Zarządzanie kanałami",
+                "ManageRoles": "Zarządzanie rolami"
+            },
+            "readonly": "Tylko do odczytu"
+        }
+    },
     "auth": {
         "login": "Zaloguj się",
         "logout": "Wyloguj",

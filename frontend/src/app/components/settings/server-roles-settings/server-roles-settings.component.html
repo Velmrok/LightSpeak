@@ -1,11 +1,25 @@
-<div class="main-panel">
+<div *transloco="let t" class="main-panel">
     <div class="roles">
-        @for(role of roles(); track role.id) {
-            @let isSelected = role.id === selectedRole()?.id;
+        <button class="btn-reset role add-role" [class.selected]="creating()" (click)="startCreating()">
+            <span>+ {{ t('settings.roles.addRole') }}</span>
+        </button>
+
+        @for (role of roles(); track role.id) {
+            @let isSelected = !creating() && role.id === selectedRole()?.id;
             <button [class.selected]="isSelected" [style.color]="role.color" class="btn-reset role" (click)="selectRole(role.id)">
                 <span>{{ role.name }}</span>
             </button>
         }
     </div>
-    <app-server-role-form [role]="selectedRole()"></app-server-role-form>
+
+    @if (creating()) {
+        <app-server-role-form
+            [serverId]="serverId()"
+            (saved)="stopCreating()"
+            (cancelled)="stopCreating()" />
+    } @else if (selectedRole(); as role) {
+        <app-server-role-form
+            [serverId]="serverId()"
+            [role]="role" />
+    }
 </div>

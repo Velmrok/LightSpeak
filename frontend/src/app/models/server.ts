@@ -64,3 +64,6 @@ export const INITIAL_CHANNEL_STATE: ChannelState = {
 };
 export type Permission = 'WriteOnChannel' | 'ReadOnChannel' | 'ManageChannels' | 'ManageRoles';
 export const ALL_PERMISSIONS: Permission[] = ['ReadOnChannel', 'WriteOnChannel', 'ManageChannels', 'ManageRoles'];
+
+export const OWNER_ROLE_NAME = 'Owner';
+export const EVERYONE_ROLE_NAME = 'Everyone';

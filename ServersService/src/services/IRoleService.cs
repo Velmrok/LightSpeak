@@ -10,4 +10,5 @@ public interface IRoleService
     Task<CallResult> DeleteRoleAsync(string serverId, string userId, string roleId, CancellationToken ct);
     Task<CallResult> AssignRoleAsync(string serverId, string userId, string targetUserId, string roleId, CancellationToken ct);
 Task<CallResult> RemoveRoleAsync(string serverId, string userId, string targetUserId, string roleId, CancellationToken ct);
+  Task<CallResult<List<string>>> UpdateRoleOrderAsync(string serverId, string userId, List<string> roleIds, CancellationToken cancellationToken);
 }

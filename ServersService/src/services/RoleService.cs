@@ -249,4 +249,62 @@ public class RoleService(AppDbContext db) : IRoleService
         }
         return CallResult.Success(section);
     }
+        public async Task<CallResult<List<string>>> UpdateRoleOrderAsync(string serverId, string userId, List<string> roleIds, CancellationToken ct)
+    {
+        var server = await db.Servers
+            .Include(s => s.Roles)
+            .FirstOrDefaultAsync(s => s.Id == serverId, ct);
+        var member = await db.Members.Include(m => m.Roles).FirstOrDefaultAsync(m => m.ServerId == serverId && m.UserId == userId, ct);
+        if (server == null || member == null)
+        {
+            var error = new AppError(DomainErrorCode.NotFound, "ServerNotFound", $"Server with ID '{serverId}' not found.");
+            return CallResult.Fail(section, error);
+        }
+        var actorTop = member.Roles.GetMostPowerfulRole()?.Priority ?? int.MaxValue;
+        var currentOrder = server.Roles.OrderBy(r => r.Priority).Select(r => r.Id).ToList();
+        var lockedCount = server.Roles.Count(r => r.Priority <= actorTop);
+        if (!roleIds.Take(lockedCount).SequenceEqual(currentOrder.Take(lockedCount)))
+        {
+            var error = new AppError(DomainErrorCode.Forbidden, "InsufficientPermissions", "You do not have permission to reorder roles above your own.");
+            return CallResult.Fail(section, error);
+        }
+        if (server.Roles.Count != roleIds.Count)
+        {
+            var error = new AppError(DomainErrorCode.Validation, "RoleCountMismatch", "The number of role IDs provided does not match the number of roles in the server.");
+            return CallResult.Fail(section, error);
+        }
+
+
+
+        var rolesToUpdate = server.Roles.Where(r => roleIds.Contains(r.Id)).ToList();
+
+        if (rolesToUpdate.Count != roleIds.Count)
+        {
+            var error = new AppError(DomainErrorCode.Validation, "InvalidRoleIds", "One or more role IDs are invalid");
+            return CallResult.Fail(section, error);
+        }
+        var everyoneRoleId = server.Roles.First(r => r.Name == DefaultRoles.EveryoneRoleName).Id;
+        var ownerRoleId = server.Roles.First(r => r.Name == DefaultRoles.OwnerRoleName).Id;
+        if(roleIds[0]!= ownerRoleId || roleIds[^1]!= everyoneRoleId)
+        {
+            var error = new AppError(DomainErrorCode.Validation, "InvalidRoleOrder", "The first role must be the owner role and the last role must be the everyone role.");
+            return CallResult.Fail(section, error);
+        }
+        if(roleIds.Distinct().Count() != roleIds.Count)
+        {
+            var error = new AppError(DomainErrorCode.Validation, "DuplicateRoleIds", "Duplicate role IDs are not allowed in the order.");
+            return CallResult.Fail(section, error);
+        }
+
+        for (int i = 1; i < roleIds.Count - 1; i++)
+        {
+            
+            var role = rolesToUpdate.First(r => r.Id == roleIds[i]);
+            role.Priority = i;
+        }
+
+        await db.SaveChangesAsync(ct);
+
+        return CallResult.Success(section, roleIds);
+    }
 }

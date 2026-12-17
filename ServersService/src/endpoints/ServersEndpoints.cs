@@ -32,7 +32,18 @@ public static class ServersEndpoints
         app.MapPut("/{serverId}/members/{targetUserId}/roles/{roleId}", AssignRole).RequirePermission(Permission.ManageRoles);
         app.MapDelete("/{serverId}/members/{targetUserId}/roles/{roleId}", RemoveRole).RequirePermission(Permission.ManageRoles);
 
+        app.MapPut("/{serverId}/roles/order", UpdateRoleOrder).RequirePermission(Permission.ManageRoles);
+
         return app;
+    }
+        private static async Task<IResult> UpdateRoleOrder(string serverId, UpdateRoleOrderRequest request, IRoleService service,
+     HttpContext ctx,IResponseBuilderService responseBuilder)
+    {
+        var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
+        var result = await service.UpdateRoleOrderAsync(serverId, userId, request.RoleIds, ctx.RequestAborted);
+ 
+        var data = result.Data;
+        return responseBuilder.BuildResponse(HttpStatusCode.OK, result,() => data!);
     }
 
     private static async Task<IResult> GetServerDetails(string serverId, IServersApplicationService service,

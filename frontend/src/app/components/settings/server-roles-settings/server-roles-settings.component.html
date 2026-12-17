@@ -4,12 +4,23 @@
             <span>+ {{ t('settings.roles.addRole') }}</span>
         </button>
 
+          <div class="role-list"
+         cdkDropList
+         [cdkDropListSortPredicate]="canDropAt"
+         (cdkDropListDropped)="onDrop($event)">
         @for (role of roles(); track role.id) {
             @let isSelected = !creating() && role.id === selectedRole()?.id;
-            <button [class.selected]="isSelected" [style.color]="role.color" class="btn-reset role" (click)="selectRole(role.id)">
+            <button cdkDrag
+                    [cdkDragDisabled]="isLocked(role)"
+                    [class.selected]="isSelected"
+                    [style.color]="role.color"
+                    class="btn-reset role"
+                    (click)="selectRole(role.id)">
                 <span>{{ role.name }}</span>
             </button>
-        }
+            }
+        </div>
+        
     </div>
 
     @if (creating()) {

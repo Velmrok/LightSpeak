@@ -1,5 +1,5 @@
 import { computed, inject, Service, signal } from '@angular/core';
-import { ChannelSummary, ServerDetails, ServerSummary } from '../models/server';
+import { ChannelSummary, Role, ServerDetails, ServerSummary } from '../models/server';
 import { CreateServerRequest, CreateServerResponse } from '../models/api/create.server';
 import { tap } from 'rxjs/internal/operators/tap';
 import { HttpClient } from '@angular/common/http';
@@ -106,6 +106,13 @@ export class ServersService {
             return new Map(m).set(serverId, { ...details, members });
         });
     }
+    public setRoles(serverId: string, roles: Role[]): void {
+        this.serversDetails.update((m) => {
+            const details = m.get(serverId);
+            if (!details) return m;
+            return new Map(m).set(serverId, { ...details, roles });
+        });
+    }
 
-   
+
 }

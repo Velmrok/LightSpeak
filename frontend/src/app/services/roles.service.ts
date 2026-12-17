@@ -5,7 +5,7 @@ import { PatchRoleRequest, Permission, Role, SenderSnapshot} from "../models/ser
 import { Observable } from "rxjs/internal/Observable";
 import { map } from "rxjs/internal/operators/map";
 import { tap } from "rxjs/internal/operators/tap";
-import { of, switchMap } from "rxjs";
+import { catchError, of, switchMap, throwError } from "rxjs";
 import { Member } from "../models/user";
 
 @Service()
@@ -74,4 +74,19 @@ export class RolesService {
         }
         return map;
     }
+    public reorderRoles(serverId: string, roleIds: string[]): Observable<void> {
+        const previous = this.getRoles(serverId);
+        const byId = new Map(previous.map((r) => [r.id, r]));
+        const reordered = roleIds.map((id, index) => ({ ...byId.get(id)!, priority: index }));
+
+        this.serversService.setRoles(serverId, reordered);
+
+        return this.http.put<void>(`/api/servers/${serverId}/roles/order`, { roleIds }).pipe(
+            catchError((err) => {
+                this.serversService.setRoles(serverId, previous);
+                return throwError(() => err);
+            }),
+        );
+    }
+
 }

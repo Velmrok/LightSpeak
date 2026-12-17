@@ -32,3 +32,20 @@
         background-color: $surface-selected;
     }
 }
+.role-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.cdk-drag-preview {
+    border-radius: 8px;
+    background-color: $surface-selected;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.cdk-drag-placeholder {
+    opacity: 0.3;
+}
+.cdk-drag-animating,
+.role-list.cdk-drop-list-dragging .role:not(.cdk-drag-placeholder) {
+    transition: transform 200ms ease;
+}

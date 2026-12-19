@@ -66,6 +66,8 @@ public class AppDbContext : DbContext
             .HasKey(cpo=> new { cpo.ChannelId, cpo.TargetId});
         modelBuilder.Entity<DmChannel>()
     .HasIndex(c => new { c.UserLowId, c.UserHighId }).IsUnique();
+        modelBuilder.Entity<ChatMessage>()
+            .HasIndex(m => m.SenderId);
 
        
     }

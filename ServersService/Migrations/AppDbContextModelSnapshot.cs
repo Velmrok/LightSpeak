@@ -105,6 +105,8 @@ namespace ServersService.Migrations
 
                     b.HasIndex("ChannelId");
 
+                    b.HasIndex("SenderId");
+
                     b.ToTable("ChatMessages");
                 });
 

@@ -9,6 +9,7 @@ using Common.Services;
 using Microsoft.AspNetCore.Authorization;
 using ServersService.src.permissions;
 using ServersService.src.grpc;
+using ServersService.src.admin;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -45,6 +46,7 @@ builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, AuthResultH
 builder.Services.AddScoped<IChannelStrategy, DmChannelStrategy>();
 builder.Services.AddScoped<IChannelStrategy, ServerChannelStrategy>();
 builder.Services.AddScoped<IChannelStrategyResolver, ChannelStrategyResolver>();
+builder.Services.AddScoped<IAdminUserStatsService, AdminUserStatsService>();
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -64,6 +66,7 @@ if (app.Configuration.GetValue<bool>("IsTesting"))
    
 
 app.MapServersEndpoints();
+app.MapAdminUserStatsEndpoints();
 app.MapHealthChecks("/health");
 
 app.MapGrpcService<ServersGrpcService>();

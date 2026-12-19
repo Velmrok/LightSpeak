@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Service, signal } from '@angular/core';
 import { catchError, map, Observable, of, retry, switchMap, tap, throwError, timer } from 'rxjs';
-import { User } from '../models/user';
+import { GlobalRole, User } from '../models/user';
 import { LoginCredentials, RegisterCredentials } from '../models/auth';
 import { TranslocoService } from '@jsverse/transloco';
 import { ApiResponse } from '../models/api.response';
@@ -15,6 +15,8 @@ export class AuthService {
 
   private user = signal<User | null>(null);
   public readonly isLoggedIn = computed(() => this.user() !== null);
+  public readonly roles = computed(() => this.user()?.roles ?? []);
+  public readonly isAdmin = computed(() => this.hasRole('admin'));
 
   public loadUser(): Observable<User | null> {
 
@@ -39,6 +41,10 @@ export class AuthService {
         return of(null);
       }),
     );
+  }
+
+  public hasRole(...roles: GlobalRole[]): boolean {
+    return roles.some(role => this.roles().includes(role));
   }
 
   public getUser(): User | null {

@@ -25,7 +25,7 @@ export interface AdminUserListItem {
     deletedAt: string | null;
 }
 
-export interface AdminUserDetails {
+export interface AdminUserProfile {
     id: string;
     username: string;
     email: string;
@@ -35,6 +35,32 @@ export interface AdminUserDetails {
     isDeleted: boolean;
     deletedAt: string | null;
     roles: string[];
+}
+
+export interface AdminUserServerItem {
+    id: string;
+    name: string;
+    avatarUrl: string;
+    memberCount: number;
+    isOwner: boolean;
+    roles: string[];
+    messageCount: number;
+}
+
+export interface AdminUserStats {
+    serverCount: number;
+    ownedServerCount: number;
+    dmChannelCount: number;
+    messageCount: number;
+    serverMessageCount: number;
+    dmMessageCount: number;
+    firstMessageAt: string | null;
+    lastMessageAt: string | null;
+    servers: AdminUserServerItem[];
+}
+
+export interface AdminUserDetails extends AdminUserProfile {
+    stats: AdminUserStats;
 }
 
 export interface CreateUserRequest {

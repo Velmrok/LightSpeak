@@ -1,8 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { forkJoin, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api.response';
-import { AdminUserListItem, AdminUsersQuery, PagedResponse } from '../models/admin.panel';
+import { AdminUserDetails, AdminUserListItem, AdminUserProfile, AdminUserStats, AdminUsersQuery, PagedResponse } from '../models/admin.panel';
 
 @Service()
 export class AdminPanelService {
@@ -24,5 +24,18 @@ export class AdminPanelService {
                     items: res.data.items.map((u) => ({ ...u, avatarUrl: u.avatarUrl || '/images/default-avatar.svg' })),
                 }))
             );
+    }
+
+    public getUserDetails(userId: string): Observable<AdminUserDetails> {
+        return forkJoin({
+            profile: this.http.get<ApiResponse<AdminUserProfile>>(`/api/admin/users/${userId}`),
+            stats: this.http.get<ApiResponse<AdminUserStats>>(`/api/servers/admin/users/${userId}/stats`),
+        }).pipe(
+            map(({ profile, stats }) => ({
+                ...profile.data,
+                avatarUrl: profile.data.avatarUrl || '/images/default-avatar.svg',
+                stats: stats.data,
+            }))
+        );
     }
 }

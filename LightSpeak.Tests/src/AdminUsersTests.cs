@@ -35,7 +35,11 @@ public class AdminUsersTests : TestBase
         var create = await client.PostAsJsonAsync("/api/admin/users", NewUserRequest(), ct);
         var update = await client.PatchAsJsonAsync($"/api/admin/users/{other.Id}", new UpdateUserRequest("hacked", null, null, null, null), ct);
         var delete = await client.DeleteAsync($"/api/admin/users/{other.Id}", ct);
+        var list = await client.GetAsync("/api/admin/users", ct);
+        var details = await client.GetAsync($"/api/admin/users/{other.Id}", ct);
 
+        Assert.Equal(HttpStatusCode.Forbidden, list.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, details.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, create.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, update.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, delete.StatusCode);
@@ -198,7 +202,7 @@ public class AdminUsersTests : TestBase
     }
 
     [Fact]
-    public async Task Admin_DeletesUser_AndProfileIsRemovedAndSnapshotAnonymized()
+    public async Task Admin_DeletesUser_AndProfileIsSoftDeletedAndSnapshotAnonymized()
     {
         var ct = CancellationToken.None;
         var userClient = Fixture.CreateGatewayClient(new CookieContainer());
@@ -214,7 +218,10 @@ public class AdminUsersTests : TestBase
         await Eventually.Assert(async () =>
         {
             await using var profileDb = await ProfileDb(ct);
-            Assert.False(await profileDb.Profiles.AnyAsync(p => p.Id == user.Id, ct));
+            var profile = await profileDb.Profiles.AsNoTracking().FirstAsync(p => p.Id == user.Id, ct);
+            Assert.True(profile.IsDeleted);
+            Assert.NotNull(profile.DeletedAt);
+            Assert.False(await profileDb.UserServerPositions.AnyAsync(p => p.UserId == user.Id, ct));
 
             await using var serversDb = await ServersDb(ct);
             var snapshot = await serversDb.UserSnapshots.AsNoTracking().FirstAsync(u => u.Id == user.Id, ct);
@@ -222,6 +229,144 @@ public class AdminUsersTests : TestBase
             Assert.Empty(snapshot.Name);
             Assert.False(await serversDb.Members.AnyAsync(m => m.UserId == user.Id, ct));
         }, PropagationTimeout, ct);
+    }
+
+    [Fact]
+    public async Task Admin_ListUsers_FiltersBySearch_AndPaginates()
+    {
+        var ct = CancellationToken.None;
+        var client = CreateClient();
+        await LoginOnFreshAdminAsync(client, ct);
+        var tag = Guid.NewGuid().ToString("N");
+        var created = new List<string>();
+        for (var i = 0; i < 3; i++)
+        {
+            var request = new CreateUserRequest($"list_{tag}_{i}", $"list_{tag}_{i}@example.com", "Password123!", null);
+            var json = await client.PostAsJsonAsync("/api/admin/users", request, ct);
+            Assert.Equal(HttpStatusCode.Created, json.StatusCode);
+            created.Add((await ReadFromJson<CreateUserResponse>(json, ct)).Data!.Id);
+        }
+
+        await Eventually.Assert(async () =>
+        {
+            var json = await client.GetAsync($"/api/admin/users?search={tag}&sortBy=username&sortDir=desc&page=1&pageSize=2", ct);
+            Assert.Equal(HttpStatusCode.OK, json.StatusCode);
+            var page = (await ReadFromJson<PagedResponse<AdminUserListItem>>(json, ct)).Data!;
+            Assert.Equal(3, page.Total);
+            Assert.Equal([$"list_{tag}_2", $"list_{tag}_1"], page.Items.Select(u => u.Username));
+        }, PropagationTimeout, ct);
+
+        var second = await client.GetAsync($"/api/admin/users?search={tag}&sortBy=username&sortDir=desc&page=2&pageSize=2", ct);
+        var secondPage = (await ReadFromJson<PagedResponse<AdminUserListItem>>(second, ct)).Data!;
+        Assert.Equal([$"list_{tag}_0"], secondPage.Items.Select(u => u.Username));
+    }
+
+    [Fact]
+    public async Task Admin_ListUsers_FiltersByStatus()
+    {
+        var ct = CancellationToken.None;
+        var client = CreateClient();
+        await LoginOnFreshAdminAsync(client, ct);
+        var tag = Guid.NewGuid().ToString("N");
+        var activeRequest = new CreateUserRequest($"active_{tag}", $"active_{tag}@example.com", "Password123!", null);
+        var deletedRequest = new CreateUserRequest($"deleted_{tag}", $"deleted_{tag}@example.com", "Password123!", null);
+        await client.PostAsJsonAsync("/api/admin/users", activeRequest, ct);
+        var deletedJson = await client.PostAsJsonAsync("/api/admin/users", deletedRequest, ct);
+        var deletedId = (await ReadFromJson<CreateUserResponse>(deletedJson, ct)).Data!.Id;
+        await Eventually.Assert(async () =>
+        {
+            await using var db = await ProfileDb(ct);
+            Assert.True(await db.Profiles.AnyAsync(p => p.Id == deletedId, ct));
+        }, PropagationTimeout, ct);
+
+        var delete = await client.DeleteAsync($"/api/admin/users/{deletedId}", ct);
+        Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
+
+        await Eventually.Assert(async () =>
+        {
+            var deleted = await ListUsernamesAsync(client, $"search={tag}&status=deleted", ct);
+            Assert.Equal([deletedRequest.Username], deleted);
+        }, PropagationTimeout, ct);
+        Assert.Equal([activeRequest.Username], await ListUsernamesAsync(client, $"search={tag}", ct));
+        Assert.Equal(2, (await ListUsernamesAsync(client, $"search={tag}&status=all", ct)).Count);
+    }
+
+    [Theory]
+    [InlineData("pageSize=0")]
+    [InlineData("pageSize=101")]
+    [InlineData("page=0")]
+    [InlineData("status=banned")]
+    [InlineData("sortBy=password")]
+    [InlineData("sortDir=up")]
+    [InlineData("createdFrom=2026-02-01&createdTo=2026-01-01")]
+    public async Task Admin_ListUsers_ReturnsBadRequest_ForInvalidQuery(string query)
+    {
+        var ct = CancellationToken.None;
+        var client = CreateClient();
+        await LoginOnFreshAdminAsync(client, ct);
+
+        var json = await client.GetAsync($"/api/admin/users?{query}", ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, json.StatusCode);
+    }
+
+    [Fact]
+    public async Task Admin_GetsUserDetails_WithRolesAndEnabled()
+    {
+        var ct = CancellationToken.None;
+        var client = CreateClient();
+        await LoginOnFreshAdminAsync(client, ct);
+        var request = NewUserRequest(["admin"]);
+        var created = await client.PostAsJsonAsync("/api/admin/users", request, ct);
+        var id = (await ReadFromJson<CreateUserResponse>(created, ct)).Data!.Id;
+
+        await Eventually.Assert(async () =>
+        {
+            var json = await client.GetAsync($"/api/admin/users/{id}", ct);
+            Assert.Equal(HttpStatusCode.OK, json.StatusCode);
+            var details = (await ReadFromJson<AdminUserDetails>(json, ct)).Data!;
+            Assert.Equal(request.Username, details.Username);
+            Assert.Equal(request.Email, details.Email);
+            Assert.True(details.Enabled);
+            Assert.False(details.IsDeleted);
+            Assert.Contains("admin", details.Roles);
+        }, PropagationTimeout, ct);
+    }
+
+    [Fact]
+    public async Task Admin_GetUserDetails_ReturnsDeletedUser_AndNotFoundForMissing()
+    {
+        var ct = CancellationToken.None;
+        var user = await CreateUniqueTestUserAsync(ct);
+        var client = CreateClient();
+        await LoginOnFreshAdminAsync(client, ct);
+        await Eventually.Assert(async () =>
+        {
+            await using var db = await ProfileDb(ct);
+            Assert.True(await db.Profiles.AnyAsync(p => p.Id == user.Id, ct));
+        }, PropagationTimeout, ct);
+
+        await client.DeleteAsync($"/api/admin/users/{user.Id}", ct);
+
+        await Eventually.Assert(async () =>
+        {
+            var json = await client.GetAsync($"/api/admin/users/{user.Id}", ct);
+            Assert.Equal(HttpStatusCode.OK, json.StatusCode);
+            var details = (await ReadFromJson<AdminUserDetails>(json, ct)).Data!;
+            Assert.True(details.IsDeleted);
+            Assert.False(details.Enabled);
+            Assert.Empty(details.Roles);
+        }, PropagationTimeout, ct);
+        var missing = await client.GetAsync($"/api/admin/users/{Guid.NewGuid()}", ct);
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
+    private async Task<List<string>> ListUsernamesAsync(HttpClient client, string query, CancellationToken ct)
+    {
+        var json = await client.GetAsync($"/api/admin/users?{query}", ct);
+        Assert.Equal(HttpStatusCode.OK, json.StatusCode);
+        var page = (await ReadFromJson<PagedResponse<AdminUserListItem>>(json, ct)).Data!;
+        return [.. page.Items.Select(u => u.Username)];
     }
 
     [Fact]

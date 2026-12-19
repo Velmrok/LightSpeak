@@ -20,7 +20,7 @@ public class ProfileGrpcService(AppDbContext appDbContext, IProfileApplicationSe
     public override async Task<Protos.GetUserProfileResponse> GetUserProfile(GetUserProfileRequest request, ServerCallContext context)
     {
         string userId = context.GetHttpContext()?.User?.FindFirstValue(JwtRegisteredClaimNames.Sub)!;
-        var profile = await appDbContext.Profiles.Include(p => p.ServerPositions).FirstOrDefaultAsync(p => p.Id == userId, cancellationToken: CancellationToken.None);
+        var profile = await appDbContext.Profiles.Include(p => p.ServerPositions).FirstOrDefaultAsync(p => p.Id == userId && !p.IsDeleted, cancellationToken: CancellationToken.None);
         if (profile == null)
         {
             var error = new AppError(DomainErrorCode.NotFound, "Profile.NotFound", "Profile not found.");

@@ -16,64 +16,70 @@ public class PostDmMessageTests : TestBase
         return await Fixture.CreateDbContextAsync<AppDbContext>(ResourcesNames.ServersDatabase, ct);
     }
     
-    private async Task<ChannelMessage> PostDmMessageAsync(HttpClient client, string targetUserId, string content, CancellationToken ct)
+    [Fact]
+    public async Task OpenDmChannel_ReturnsSameChannel_ForBothUsers()
     {
-        var request = new PostMessageRequest
-        (
-            Content: content
-        );
+        var ct = CancellationToken.None;
+        var client1 = CreateClient();
+        var user1 = await LoginOnFreshTestUserAsync(client1, ct);
+        var client2 = Fixture.CreateGatewayClient(new CookieContainer());
+        var user2 = await LoginOnFreshTestUserAsync(client2, ct);
 
-        var json = await client.PostAsJsonAsync($"/api/servers/channels/dm/{targetUserId}/messages", request, ct);
-        Assert.Equal(HttpStatusCode.Created, json.StatusCode);
-        var response = await ReadFromJson<ChannelMessage>(json, ct);
-        var data = response.Data;
-        Assert.NotNull(data);
-        Assert.NotNull(response.Errors);
-        Assert.Empty(response.Errors);
-        return data;
+        var first = await OpenDmChannelAsync(client1, user2.Id, ct);
+        var again = await OpenDmChannelAsync(client1, user2.Id, ct);
+        var fromOtherSide = await OpenDmChannelAsync(client2, user1.Id, ct);
+
+        Assert.Equal(first, again);
+        Assert.Equal(first, fromOtherSide);
     }
 
     [Fact]
-    public async Task PostsDmMessage_Correctly_OnPostMessageRequest_ToExistingUser()
+    public async Task OpenDmChannel_WithSelf_ReturnsBadRequest()
+    {
+        var ct = CancellationToken.None;
+        var client = CreateClient();
+        var user = await LoginOnFreshTestUserAsync(client, ct);
+
+        var json = await client.PostAsync($"/api/servers/channels/dm/{user.Id}", null, ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, json.StatusCode);
+    }
+
+    [Fact]
+    public async Task PostsDmMessage_Correctly_InOpenedDmChannel()
     {
         var messageContent = "Hello, world!";
         var ct = CancellationToken.None;
         var client = CreateClient();
-        var user1 = await LoginOnFreshTestUserAsync(client,ct);
+        await LoginOnFreshTestUserAsync(client, ct);
         var user2 = await CreateUniqueTestUserAsync(ct);
+        var channelId = await OpenDmChannelAsync(client, user2.Id, ct);
 
-        var request = new PostMessageRequest
-        (
-            Content: messageContent
-        );
+        var data = await PostMessageAsync(client, channelId, messageContent, ct);
 
-        var json = await client.PostAsJsonAsync($"/api/servers/channels/dm/{user2.Id}/messages", request, ct);
-        Assert.Equal(HttpStatusCode.Created, json.StatusCode);
-
-        var response = await ReadFromJson<ChannelMessage>(json, ct);
-        var data = response.Data;
-        Assert.NotNull(data);
         Assert.Equal(messageContent, data.Content);
-    
-        var dbContext = await CreateDbContext(ct);
+        Assert.Equal(channelId, data.ChannelId);
+        await using var dbContext = await CreateDbContext(ct);
         var messageInDb = await dbContext.ChatMessages.FirstOrDefaultAsync(m => m.Id == data.Id, ct);
         Assert.NotNull(messageInDb);
         Assert.Equal(messageContent, messageInDb.Content);
     }
+
     [Fact]
     public async Task PostDmMessage_SendsEvent_Correctly_OnSuccessfulPost()
     {
         var messageContent = "Hello, world!";
         var ct = CancellationToken.None;
         var client = CreateClient();
-        var user1 = await LoginOnFreshTestUserAsync(client,ct);
+        var user1 = await LoginOnFreshTestUserAsync(client, ct);
         var user2 = await CreateUniqueTestUserAsync(ct);
+        var channelId = await OpenDmChannelAsync(client, user2.Id, ct);
 
         await using var channel = await Fixture.RabbitMqConnection.CreateChannelAsync(cancellationToken: ct);
         var queue = await channel.QueueDeclareAsync(queue: "", durable: false, exclusive: true, autoDelete: true);
         await channel.QueueBindAsync(queue.QueueName, "amq.topic", MessageCreatedEvent.RoutingKey);
 
-        var response = await PostDmMessageAsync(client, user2.Id, messageContent, ct);
+        var response = await PostMessageAsync(client, channelId, messageContent, ct);
 
         await Eventually.Assert(
             async () =>
@@ -84,27 +90,22 @@ public class PostDmMessageTests : TestBase
                 Assert.NotNull(evt);
                 Assert.Equal(messageContent, evt.Content);
                 Assert.Equal(response.ChannelId, evt.ChannelId);
-                Assert.Contains(user2.Id,evt.RecipientUserIds);
-                Assert.Contains(user1.Id,evt.RecipientUserIds);
-                Assert.Equal(2,evt.RecipientUserIds.Count);
+                Assert.Contains(user2.Id, evt.RecipientUserIds);
+                Assert.Contains(user1.Id, evt.RecipientUserIds);
+                Assert.Equal(2, evt.RecipientUserIds.Count);
             }, TimeSpan.FromSeconds(15), ct);
     }
+
     [Fact]
-    public async Task PostDmMessage_Returns404NotFound_OnPostMessageRequest_ToNonExistingUser()
+    public async Task OpenDmChannel_Returns404NotFound_ForNonExistingUser()
     {
-        var messageContent = "Hello, world!";
         var ct = CancellationToken.None;
         var client = CreateClient();
-        await LoginOnFreshTestUserAsync(client,ct);
+        await LoginOnFreshTestUserAsync(client, ct);
         var nonExistingUserId = Guid.NewGuid().ToString();
 
-        var request = new PostMessageRequest
-        (
-            Content: messageContent
-        );
+        var json = await client.PostAsync($"/api/servers/channels/dm/{nonExistingUserId}", null, ct);
 
-        var json = await client.PostAsJsonAsync($"/api/servers/channels/dm/{nonExistingUserId}/messages", request, ct);
         Assert.Equal(HttpStatusCode.NotFound, json.StatusCode);
-
     }
 }

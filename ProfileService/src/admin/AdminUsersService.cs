@@ -2,19 +2,131 @@ using Common.Constants;
 using Common.Dto;
 using Common.Errors;
 using Common.Identity;
+using Microsoft.EntityFrameworkCore;
+using ProfileService.src.database;
 
 namespace ProfileService.src.admin;
 
 public interface IAdminUsersService
 {
+    Task<CallResult<PagedResponse<AdminUserListItem>>> ListUsersAsync(AdminUsersQuery query, CancellationToken ct);
+    Task<CallResult<AdminUserDetails>> GetUserAsync(string userId, CancellationToken ct);
     Task<CallResult<CreateUserResponse>> CreateUserAsync(CreateUserRequest request, CancellationToken ct);
     Task<CallResult> UpdateUserAsync(string actorId, string userId, UpdateUserRequest request, CancellationToken ct);
     Task<CallResult> DeleteUserAsync(string actorId, string userId, CancellationToken ct);
 }
 
-public class AdminUsersService(IIdentityAdminClient identity) : IAdminUsersService
+public class AdminUsersService(IIdentityAdminClient identity, AppDbContext db) : IAdminUsersService
 {
     private const string Section = ResourcesSectionNames.Profile;
+    private const int DefaultPageSize = 20;
+    private const int MaxPageSize = 100;
+
+    public async Task<CallResult<PagedResponse<AdminUserListItem>>> ListUsersAsync(AdminUsersQuery query, CancellationToken ct)
+    {
+        var page = query.Page ?? 1;
+        var pageSize = query.PageSize ?? DefaultPageSize;
+        if (page < 1 || pageSize < 1 || pageSize > MaxPageSize)
+            return Fail(DomainErrorCode.Validation, "Admin.User.List.Paging", $"Page must be at least 1 and page size between 1 and {MaxPageSize}.");
+
+        if (query.CreatedFrom is { } from && query.CreatedTo is { } to && from > to)
+            return Fail(DomainErrorCode.Validation, "Admin.User.List.DateRange", "CreatedFrom cannot be later than CreatedTo.");
+
+        var profiles = db.Profiles.AsNoTracking();
+
+        switch (query.Status?.ToLowerInvariant())
+        {
+            case null or "" or "active":
+                profiles = profiles.Where(p => !p.IsDeleted);
+                break;
+            case "deleted":
+                profiles = profiles.Where(p => p.IsDeleted);
+                break;
+            case "all":
+                break;
+            default:
+                return Fail(DomainErrorCode.Validation, "Admin.User.List.Status", "Status must be one of: active, deleted, all.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var pattern = $"%{EscapeLike(query.Search.Trim())}%";
+            profiles = profiles.Where(p =>
+                EF.Functions.ILike(p.Username, pattern, "\\") ||
+                EF.Functions.ILike(p.Email, pattern, "\\") ||
+                p.Id == query.Search.Trim());
+        }
+
+        if (query.CreatedFrom is { } createdFrom)
+        {
+            var fromUtc = ToUtc(createdFrom);
+            profiles = profiles.Where(p => p.CreatedAt >= fromUtc);
+        }
+
+        if (query.CreatedTo is { } createdTo)
+        {
+            var toUtc = ToUtc(createdTo);
+            profiles = profiles.Where(p => p.CreatedAt <= toUtc);
+        }
+
+        var descending = query.SortDir?.ToLowerInvariant() switch
+        {
+            null or "" or "asc" => false,
+            "desc" => true,
+            _ => (bool?)null
+        };
+        if (descending is null)
+            return Fail(DomainErrorCode.Validation, "Admin.User.List.SortDir", "SortDir must be asc or desc.");
+
+        IOrderedQueryable<Profile> ordered;
+        switch (query.SortBy?.ToLowerInvariant())
+        {
+            case null or "" or "createdat":
+                ordered = descending.Value ? profiles.OrderByDescending(p => p.CreatedAt) : profiles.OrderBy(p => p.CreatedAt);
+                break;
+            case "username":
+                ordered = descending.Value ? profiles.OrderByDescending(p => p.Username) : profiles.OrderBy(p => p.Username);
+                break;
+            case "email":
+                ordered = descending.Value ? profiles.OrderByDescending(p => p.Email) : profiles.OrderBy(p => p.Email);
+                break;
+            case "deletedat":
+                ordered = descending.Value ? profiles.OrderByDescending(p => p.DeletedAt) : profiles.OrderBy(p => p.DeletedAt);
+                break;
+            default:
+                return Fail(DomainErrorCode.Validation, "Admin.User.List.SortBy", "SortBy must be one of: createdAt, username, email, deletedAt.");
+        }
+
+        var total = await profiles.CountAsync(ct);
+        var items = await ordered
+            .ThenBy(p => p.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(p => new AdminUserListItem(p.Id, p.Username, p.Email, p.AvatarUrl, p.CreatedAt, p.IsDeleted, p.DeletedAt))
+            .ToListAsync(ct);
+
+        return CallResult.Success(Section, new PagedResponse<AdminUserListItem>(items, page, pageSize, total));
+    }
+
+    public async Task<CallResult<AdminUserDetails>> GetUserAsync(string userId, CancellationToken ct)
+    {
+        var profile = await db.Profiles.AsNoTracking().FirstOrDefaultAsync(p => p.Id == userId, ct);
+        if (profile is null)
+            return Fail(DomainErrorCode.NotFound, "Admin.User.NotFound", "User not found.");
+
+        if (profile.IsDeleted)
+            return CallResult.Success(Section, ToDetails(profile, enabled: false, roles: []));
+
+        var user = await identity.GetUserAsync(userId, ct);
+        if (!user.IsSuccess)
+            return user.AsFailure();
+
+        var roles = await identity.GetGlobalRolesAsync(userId, ct);
+        if (!roles.IsSuccess)
+            return roles.AsFailure();
+
+        return CallResult.Success(Section, ToDetails(profile, user.Data.Enabled, roles.Data));
+    }
 
     public async Task<CallResult<CreateUserResponse>> CreateUserAsync(CreateUserRequest request, CancellationToken ct)
     {
@@ -103,6 +215,20 @@ public class AdminUsersService(IIdentityAdminClient identity) : IAdminUsersServi
 
         return await identity.RemoveGlobalRolesAsync(userId, [.. current.Data.Except(roles)], ct);
     }
+
+    private static AdminUserDetails ToDetails(Profile profile, bool enabled, IReadOnlyList<string> roles) =>
+        new(profile.Id, profile.Username, profile.Email, profile.AvatarUrl, profile.Language,
+            profile.CreatedAt, profile.IsDeleted, profile.DeletedAt, enabled, roles);
+
+    private static string EscapeLike(string value) =>
+        value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+
+    private static DateTime ToUtc(DateTime value) => value.Kind switch
+    {
+        DateTimeKind.Utc => value,
+        DateTimeKind.Local => value.ToUniversalTime(),
+        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+    };
 
     private static bool IsBlankWhenGiven(string? value) => value is not null && string.IsNullOrWhiteSpace(value);
 

@@ -10,6 +10,10 @@ public class ServersProfileService(AppDbContext DbContext) : IServersProfileServ
     public string Section => ResourcesSectionNames.Profile; 
     public async Task<CallResult> AddNewUserServerPositionAsync(string userId, string serverId, CancellationToken cancellationToken)
     {
+        var isActive = await DbContext.Profiles.AnyAsync(p => p.Id == userId && !p.IsDeleted, cancellationToken);
+        if (!isActive)
+            return CallResult.Success(Section);
+
         var alreadyExists = await DbContext.UserServerPositions
             .AnyAsync(p => p.UserId == userId && p.ServerId == serverId, cancellationToken);
 

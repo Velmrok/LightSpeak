@@ -16,6 +16,7 @@ public class AppDbContext : DbContext
         {
             entity.HasKey(p => p.Id);
             entity.Property(p => p.Id).ValueGeneratedNever();
+            entity.HasIndex(p => p.IsDeleted);
         });
         modelBuilder.Entity<UserServerPosition>(e =>
         {

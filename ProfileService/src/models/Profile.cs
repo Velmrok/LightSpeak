@@ -6,6 +6,8 @@ public class Profile
     public string AvatarUrl { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public string Language { get; set; } = "en";
+    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
 
     public List<UserServerPosition> ServerPositions { get; set; } = [];
 }

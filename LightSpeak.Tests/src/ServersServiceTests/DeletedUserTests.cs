@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using Common.Dto;
 using Common.Dto.Events;
+using ComposeService.src.dto;
 using LightSpeak.AppHost.src.Constants;
 using Microsoft.EntityFrameworkCore;
 using ServersService.src;
@@ -21,9 +22,8 @@ public class DeletedUserTests : TestBase
         var user = await LoginOnFreshTestUserAsync(client, ct);
         var deleted = await CreateUniqueTestUserAsync(ct);
 
-        var json = await client.PostAsJsonAsync($"/api/servers/channels/dm/{deleted.Id}/messages", new PostMessageRequest("Hi"), ct);
-        Assert.Equal(HttpStatusCode.Created, json.StatusCode);
-        var channelId = (await ReadFromJson<ChannelMessage>(json, ct)).Data!.ChannelId;
+        var channelId = await OpenDmChannelAsync(client, deleted.Id, ct);
+        await PostMessageAsync(client, channelId, "Hi", ct);
 
         var adminClient = Fixture.CreateGatewayClient(new CookieContainer());
         await LoginOnFreshAdminAsync(adminClient, ct);
@@ -40,12 +40,12 @@ public class DeletedUserTests : TestBase
     }
 
     [Fact]
-    public async Task PostDmMessage_ToDeletedUser_ReturnsNotFound()
+    public async Task OpenDmChannel_WithDeletedUser_ReturnsNotFound()
     {
         var ct = CancellationToken.None;
         var (client, _, deleted, _) = await CreateDmWithDeletedUserAsync(ct);
 
-        var json = await client.PostAsJsonAsync($"/api/servers/channels/dm/{deleted.Id}/messages", new PostMessageRequest("Hello?"), ct);
+        var json = await client.PostAsync($"/api/servers/channels/dm/{deleted.Id}", null, ct);
 
         Assert.Equal(HttpStatusCode.NotFound, json.StatusCode);
     }
@@ -62,15 +62,16 @@ public class DeletedUserTests : TestBase
     }
 
     [Fact]
-    public async Task GetDms_MarksDeletedUser_AndKeepsHistoryReadable()
+    public async Task HomeDms_MarkDeletedUser_AndKeepHistoryReadable()
     {
         var ct = CancellationToken.None;
         var (client, _, deleted, channelId) = await CreateDmWithDeletedUserAsync(ct);
 
-        var dms = await ReadFromJson<GetDmChannelsResponse>(await client.GetAsync("/api/servers/channels/dm", ct), ct);
+        var home = await ReadFromJson<HomeResponse>(await client.GetAsync("/api/home", ct), ct);
         var messages = await client.GetAsync($"/api/servers/channels/{channelId}/messages", ct);
 
-        var dm = Assert.Single(dms.Data!.Channels, c => c.Id == channelId);
+        Assert.NotNull(home.Data!.DmChannels);
+        var dm = Assert.Single(home.Data.DmChannels, c => c.Id == channelId);
         Assert.Equal(deleted.Id, dm.User.Id);
         Assert.True(dm.User.IsDeleted);
         Assert.Equal(HttpStatusCode.OK, messages.StatusCode);

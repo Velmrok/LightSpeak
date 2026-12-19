@@ -26,12 +26,9 @@ public class ProfileApplicationService(AppDbContext appDbContext) : IProfileAppl
 
     public async Task<CallResult<Profile>> UpdateIdentityDataAsync(string userId, string username, string email, CancellationToken ct)
     {
-        var profile = await appDbContext.Profiles.FindAsync([userId], ct);
+        var profile = await ActiveProfiles().FirstOrDefaultAsync(p => p.Id == userId, ct);
         if (profile == null)
-        {
-            var error = new AppError(DomainErrorCode.NotFound, "Profile.NotFound", "Profile not found.");
-            return CallResult.Fail(Section, error);
-        }
+            return NotFound();
 
         profile.Username = username;
         profile.Email = email;
@@ -42,29 +39,34 @@ public class ProfileApplicationService(AppDbContext appDbContext) : IProfileAppl
 
     public async Task<CallResult> DeleteProfileAsync(string userId, CancellationToken ct)
     {
-        await appDbContext.Profiles.Where(p => p.Id == userId).ExecuteDeleteAsync(ct);
+        var profile = await appDbContext.Profiles.FirstOrDefaultAsync(p => p.Id == userId, ct);
+        if (profile == null)
+            return NotFound();
+
+        if (!profile.IsDeleted)
+        {
+            profile.IsDeleted = true;
+            profile.DeletedAt = DateTime.UtcNow;
+        }
+
+        await appDbContext.UserServerPositions.Where(p => p.UserId == userId).ExecuteDeleteAsync(ct);
+        await appDbContext.SaveChangesAsync(ct);
         return CallResult.Success(Section);
     }
 
     public async Task<CallResult<Profile>> GetProfileAsync(string userId, CancellationToken ct)
     {
-        var profile = await appDbContext.Profiles.FindAsync(userId);
+        var profile = await ActiveProfiles().FirstOrDefaultAsync(p => p.Id == userId, ct);
         if (profile == null)
-        {
-            var error = new AppError(DomainErrorCode.NotFound, "Profile.NotFound", "Profile not found.");
-            return CallResult.Fail(Section,error);
-        }
+            return NotFound();
         return CallResult.Success(Section, profile);
     }
 
     public async Task<CallResult<GetUserSnapshotResponse>> GetUserSnapshotAsync(string userId, CancellationToken ct)
     {
-        var profile = appDbContext.Profiles.Find(userId);
+        var profile = await ActiveProfiles().AsNoTracking().FirstOrDefaultAsync(p => p.Id == userId, ct);
         if (profile == null)
-        {
-            var error = new AppError(DomainErrorCode.NotFound, "Profile.NotFound", "Profile not found.");
-            return CallResult.Fail(Section, error);
-        }
+            return NotFound();
 
         var response = new GetUserSnapshotResponse
         (
@@ -74,5 +76,10 @@ public class ProfileApplicationService(AppDbContext appDbContext) : IProfileAppl
         );
         return CallResult.Success(Section, response);
     }
+
+    private IQueryable<Profile> ActiveProfiles() => appDbContext.Profiles.Where(p => !p.IsDeleted);
+
+    private CallFailure NotFound() =>
+        CallResult.Fail(Section, new AppError(DomainErrorCode.NotFound, "Profile.NotFound", "Profile not found."));
 }
     

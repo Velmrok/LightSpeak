@@ -92,6 +92,19 @@ public class TestBase : IAsyncLifetime
         Assert.Empty(response.Errors);
         return data;
     }
+    protected async Task<string> OpenDmChannelAsync(HttpClient client, string targetUserId, CancellationToken ct)
+    {
+        var channelId = string.Empty;
+        await Eventually.Assert(async () =>
+        {
+            var json = await client.PostAsync($"/api/servers/channels/dm/{targetUserId}", null, ct);
+            Assert.Equal(HttpStatusCode.OK, json.StatusCode);
+            var data = (await ReadFromJson<OpenDmChannelResponse>(json, ct)).Data;
+            Assert.NotNull(data);
+            channelId = data.ChannelId;
+        }, TimeSpan.FromSeconds(30), ct);
+        return channelId;
+    }
     protected async Task WaitForResourceRunningAsync(string resourceName, CancellationToken ct)
     {
         await App.ResourceNotifications

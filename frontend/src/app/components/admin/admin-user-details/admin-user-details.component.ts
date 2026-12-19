@@ -8,6 +8,7 @@ import { MatIcon } from '@angular/material/icon';
 import { Dialog } from '@angular/cdk/dialog';
 import { AuthService } from '../../../services/auth-service';
 import { AdminUserDeleteDialogComponent, AdminUserDeleteDialogData } from './admin-user-delete-dialog/admin-user-delete-dialog.component';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [TranslocoDirective, DatePipe, DecimalPipe, UpperCasePipe, MatIcon],
@@ -19,6 +20,7 @@ export class AdminUserDetailsComponent {
   private adminPanelService = inject(AdminPanelService);
   private dialog = inject(Dialog);
   private auth = inject(AuthService);
+  private router = inject(Router);
 
   public userId = input.required<string>();
 
@@ -36,6 +38,16 @@ export class AdminUserDetailsComponent {
     const user = this.details.value();
     return !!user && !user.isDeleted && user.id !== this.auth.getUser()?.id;
   });
+  protected canEdit = computed(() => {
+    const user = this.details.value();
+    return !!user && !user.isDeleted;
+  });
+
+  protected navigateToEdit(): void {
+    const user = this.details.value();
+    if (!user) return;
+    this.router.navigate(['/admin/users', user.id, 'edit']);
+  }
 
   protected openDeleteDialog(): void {
     const user = this.details.value();

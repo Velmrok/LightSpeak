@@ -24,6 +24,12 @@
         "admin": {
             "title": "Panel admina",
             "users": "Użytkownicy",
+            "userForm": {
+                "roles": "Role globalne",
+                "roleNames": {
+                    "admin": "Administrator"
+                }
+            },
             "usersList": {
                 "search": "Szukaj",
                 "searchPlaceholder": "Nazwa, email lub ID",

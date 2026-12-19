@@ -1,0 +1,83 @@
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { FormBuilder, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AdminPanelService } from '../../../services/admin-panel.service';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { GLOBAL_ROLES, GlobalRole } from '../../../models/user';
+import { Router } from '@angular/router';
+
+@Component({
+  imports: [TranslocoDirective, ReactiveFormsModule],
+  selector: 'app-admin-user-form',
+  styleUrl: './admin-user-form.component.scss',
+  templateUrl: './admin-user-form.component.html',
+})
+export class AdminUserFormComponent {
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+  private adminPanelService = inject(AdminPanelService);
+  public userId = input<string>();
+protected isEdit = computed(() => !!this.userId());
+  protected form = this.fb.group({
+    username: [null as string | null, Validators.required],
+    email: [null as string | null, [Validators.required, Validators.email]],
+    password: [null as string | null, this.isEdit() ? [] : [Validators.required]],
+    roles: this.fb.control<string[] | null>(null),
+  });
+protected submitting = signal(false);
+  protected readonly globalRoles = GLOBAL_ROLES;
+
+  protected hasRole(role: GlobalRole): boolean {
+    return this.form.controls.roles.value?.includes(role) ?? false;
+  }
+
+  protected toggleRole(role: GlobalRole, checked: boolean): void {
+    const control = this.form.controls.roles;
+    const current = control.value ?? [];
+    control.setValue(checked ? [...current, role] : current.filter((r) => r !== role));
+    control.markAsDirty();
+  }
+
+  public constructor() {
+    effect(() => {
+      this.userId();
+      const password = this.form.controls.password;
+      password.setValidators(this.isEdit() ? [] : [Validators.required]);
+      password.updateValueAndValidity();
+      this.resetForm();
+    })
+  }
+
+  protected submit(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.submitting.set(true);
+    if (this.isEdit()) {
+      this.adminPanelService.updateUser(this.userId()!, this.form.getRawValue()).subscribe(() => {
+        this.submitting.set(false);
+      });
+    } else {
+      const { username, email, password, roles } = this.form.getRawValue();
+      this.adminPanelService.createUser({ username: username!, email: email!, password: password!, roles }).subscribe((id) => {
+        this.submitting.set(false);
+        this.router.navigate(['/admin/users', id]);
+      });
+    }
+  }
+  private resetForm(): void {
+    this.form.markAsPristine();
+    if (this.isEdit()) {
+      this.adminPanelService.getUserDetails(this.userId()!).subscribe((details) => {
+        this.form.patchValue({
+          username: details.username,
+          email: details.email,
+          roles: details.roles,
+          password: null,
+        });
+      });
+    } else {
+      this.form.reset();
+    }
+  }
+}

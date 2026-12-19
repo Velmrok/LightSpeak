@@ -27,6 +27,16 @@
         "admin": {
             "title": "Admin panel",
             "users": "Users",
+            "readonly": "Read-only",
+            "confirm": "Confirm",
+            "userForm":{
+                "editUser": "Edit user",
+                "create": "Create user",
+                "roles": "Global roles",
+                "roleNames": {
+                    "admin": "Administrator"
+                }
+            },
             "usersList": {
                 "search": "Search",
                 "searchPlaceholder": "Username, email or ID",
@@ -74,6 +84,7 @@
                 "roles": "Global roles",
                 "noRoles": "None",
                 "activity": "Activity",
+                "edit": "Edit",
                 "stats": {
                     "servers": "Servers",
                     "ownedServers": "Owned servers",
@@ -151,7 +162,9 @@
     "common": {
         "cancel": "Cancel",
         "close": "Close",
-        "userAvatar": "User avatar"
+        "userAvatar": "User avatar",
+         "resetForm": "Reset form"
+        
     },
     "unexpectedError": "Something went wrong. Please try again."
 }

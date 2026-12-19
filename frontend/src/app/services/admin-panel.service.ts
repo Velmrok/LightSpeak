@@ -1,12 +1,13 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { forkJoin, map, Observable } from 'rxjs';
+import { forkJoin, map, Observable, of, tap } from 'rxjs';
 import { ApiResponse } from '../models/api.response';
-import { AdminUserDetails, AdminUserListItem, AdminUserProfile, AdminUserStats, AdminUsersQuery, PagedResponse } from '../models/admin.panel';
+import { AdminUserDetails, AdminUserListItem, AdminUserProfile, AdminUserStats, AdminUsersQuery, CreateUserRequest, PagedResponse, UpdateUserRequest } from '../models/admin.panel';
 
 @Service()
 export class AdminPanelService {
     private http = inject(HttpClient);
+    private userDetailsCache = new Map<string, AdminUserDetails>();
 
     public getUsers(query: AdminUsersQuery): Observable<PagedResponse<AdminUserListItem>> {
         let params = new HttpParams();
@@ -27,6 +28,9 @@ export class AdminPanelService {
     }
 
     public getUserDetails(userId: string): Observable<AdminUserDetails> {
+        if (this.userDetailsCache.has(userId)) {
+            return of(this.userDetailsCache.get(userId)!);
+        }
         return forkJoin({
             profile: this.http.get<ApiResponse<AdminUserProfile>>(`/api/admin/users/${userId}`),
             stats: this.http.get<ApiResponse<AdminUserStats>>(`/api/servers/admin/users/${userId}/stats`),
@@ -35,8 +39,15 @@ export class AdminPanelService {
                 ...profile.data,
                 avatarUrl: profile.data.avatarUrl || '/images/default-avatar.svg',
                 stats: stats.data,
-            }))
+            })),
+            tap((details) => this.userDetailsCache.set(userId, details))
         );
+    }
+    public createUser(request: CreateUserRequest): Observable<string> {
+        return this.http.post<ApiResponse<{ id: string }>>('/api/admin/users', request).pipe(map((res) => res.data.id));
+    }
+    public updateUser(userId: string, request: UpdateUserRequest): Observable<void> {
+        return this.http.patch<void>(`/api/admin/users/${userId}`, request);
     }
 
     public deleteUser(userId: string): Observable<void> {

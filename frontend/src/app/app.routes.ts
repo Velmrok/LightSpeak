@@ -25,6 +25,7 @@ import { AdminPanelPageComponent } from './pages/admin-panel-page/admin-panel-pa
 import { USERS_CATEGORY } from './pages/admin-panel-page/admin-panel.categories';
 import { AdminUsersComponent } from './components/admin/admin-users/admin-users.component';
 import { AdminUserDetailsComponent } from './components/admin/admin-user-details/admin-user-details.component';
+import { AdminUserFormComponent } from './components/admin/admin-user-form/admin-user-form.component';
 
 
 export const routes: Routes = [
@@ -40,7 +41,9 @@ export const routes: Routes = [
     {path: 'admin', component: AdminPanelPageComponent, canActivate: [authGuard, roleGuard('admin')], children: [
         { path: '', redirectTo: USERS_CATEGORY.route, pathMatch: 'full' },
         { path: USERS_CATEGORY.route, component: AdminUsersComponent, children: [
+            { path: 'new', component: AdminUserFormComponent },
             { path: ':userId', component: AdminUserDetailsComponent },
+            { path: ':userId/edit', component: AdminUserFormComponent },
         ]},
     ]},
     {

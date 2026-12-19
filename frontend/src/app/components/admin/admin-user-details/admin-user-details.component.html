@@ -14,9 +14,14 @@
                             <span class="badge badge-active">{{ t('active') }}</span>
                         }
                     </div>
-                    <span class="muted">{{ user.email }}</span>
                 </div>
                 <div class="hero-actions">
+                    @if(canEdit()) {
+                        <button type="button" class="btn-reset edit-btn" (click)="navigateToEdit()">
+                            <mat-icon>edit</mat-icon>
+                            <span>{{ t('edit') }}</span>
+                        </button>
+                    }
                     @if (canDelete()) {
                         <button type="button" class="btn-reset delete-btn" (click)="openDeleteDialog()">
                             <mat-icon>delete</mat-icon>

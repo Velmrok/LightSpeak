@@ -1,0 +1,67 @@
+<div *transloco="let t" class="header">
+        @if (isEdit()) {
+        <span  >{{ t('settings.admin.userForm.editUser') }}</span>
+        } @else {
+        <span >{{ t('settings.admin.userForm.create') }}</span>
+        }
+    </div>
+<form *transloco="let t" class="form" [formGroup]="form" (ngSubmit)="submit()">
+    
+    @if(isEdit()){
+        <label class="field">
+            <div class="label-group">
+                <span class="label">Id</span>
+                <span class="label-muted">({{ t('settings.admin.readonly') }})</span>
+            </div>
+            <input class="input" readonly="true" [value]="userId()" />
+        </label>
+    }
+    <label class="field">
+        <span class="label">{{ t('auth.username') }}</span>
+        <input class="input" formControlName="username" [placeholder]="t('auth.username')" />
+        @let username = form.controls.username;
+        @if (username.touched && username.hasError('required')) {
+                <span class="error">{{ t('auth.usernameRequired') }}</span>
+            }
+    </label>
+
+    <label class="field">
+        <span class="label">{{ t('auth.email') }}</span>
+        <input class="input" formControlName="email" [placeholder]="t('auth.email')" />
+        @let email = form.controls.email;
+        @if (email.touched && email.hasError('required')) {
+                <span class="error">{{ t('auth.emailRequired') }}</span>
+            }
+        @if (email.touched && email.hasError('email')) {
+                <span class="error">{{ t('auth.emailInvalid') }}</span>
+            }
+    </label>
+    <label class="field">
+        <span class="label">{{ t('auth.password') }}</span>
+        <input class="input" formControlName="password" [placeholder]="t('auth.password')" />
+        @let password = form.controls.password;
+        @if (password.touched && password.hasError('required')) {
+                <span class="error">{{ t('auth.passwordRequired') }}</span>
+            }
+        @if (password.touched && password.hasError('minlength')) {
+                <span class="error">{{ t('auth.passwordTooShort') }}</span>
+            }
+    </label>
+    <fieldset class="field roles">
+        <legend class="label">{{ t('settings.admin.userForm.roles') }}</legend>
+        @for (role of globalRoles; track role) {
+            <label class="role-option">
+                <input type="checkbox" [checked]="hasRole(role)" (change)="toggleRole(role, $any($event.target).checked)" />
+                <span>{{ t('settings.admin.userForm.roleNames.' + role) }}</span>
+            </label>
+        }
+    </fieldset>
+    <div class="actions">
+        <button class="btn-reset reset-form" type="button" [disabled]="form.pristine || submitting()" (click)="resetForm()">
+            {{ t('common.resetForm') }}
+        </button>
+        <button class="btn-reset submit" type="submit" [disabled]="form.invalid || submitting()">
+            {{ isEdit() ? t('settings.admin.confirm') : t('settings.admin.userForm.create') }}
+        </button>
+    </div>
+</form>

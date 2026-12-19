@@ -1,6 +1,8 @@
 import { Permission } from "./server";
 
-export type GlobalRole = 'admin';
+export const GLOBAL_ROLES = ['admin'] as const;
+
+export type GlobalRole = (typeof GLOBAL_ROLES)[number];
 
 export interface User{
     id: string;

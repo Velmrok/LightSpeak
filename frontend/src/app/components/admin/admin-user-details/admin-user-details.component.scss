@@ -191,3 +191,17 @@
     color: $text-muted;
     font-size: 0.85rem;
 }
+.edit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid $primary;
+    border-radius: 8px;
+    color: $primary;
+    &:hover {
+        background: $primary;
+        border-color: $primary;
+        color: white;
+    }
+}

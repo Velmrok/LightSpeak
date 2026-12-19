@@ -57,6 +57,41 @@
                 "perPage": "Per page",
                 "range": "{{from}}–{{to}} of {{total}}",
                 "page": "Page {{page}} of {{pages}}"
+            },
+            "userDetails": {
+                "avatar": "User avatar",
+                "loading": "Loading user...",
+                "loadError": "Failed to load user details.",
+                "notFound": "User not found.",
+                "active": "Active",
+                "deleted": "Deleted",
+                "profile": "Profile",
+                "id": "ID",
+                "email": "Email",
+                "language": "Language",
+                "createdAt": "Created",
+                "deletedAt": "Deleted",
+                "roles": "Global roles",
+                "noRoles": "None",
+                "activity": "Activity",
+                "stats": {
+                    "servers": "Servers",
+                    "ownedServers": "Owned servers",
+                    "dmChannels": "Direct conversations",
+                    "messages": "Messages",
+                    "serverMessages": "On servers",
+                    "dmMessages": "Direct",
+                    "firstMessage": "First message",
+                    "lastMessage": "Last message",
+                    "never": "None"
+                },
+                "delete": {
+                    "button": "Delete",
+                    "title": "Delete user",
+                    "message": "Are you sure you want to delete {{username}}? The account cannot be restored.",
+                    "confirm": "Delete",
+                    "error": "Failed to delete the user."
+                }
             }
         }
     },

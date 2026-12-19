@@ -54,6 +54,41 @@
                 "perPage": "Na stronę",
                 "range": "{{from}}–{{to}} z {{total}}",
                 "page": "Strona {{page}} z {{pages}}"
+            },
+            "userDetails": {
+                "avatar": "Awatar użytkownika",
+                "loading": "Ładowanie użytkownika...",
+                "loadError": "Nie udało się pobrać danych użytkownika.",
+                "notFound": "Nie znaleziono użytkownika.",
+                "active": "Aktywny",
+                "deleted": "Usunięty",
+                "profile": "Profil",
+                "id": "ID",
+                "email": "Email",
+                "language": "Język",
+                "createdAt": "Utworzono",
+                "deletedAt": "Usunięto",
+                "roles": "Role globalne",
+                "noRoles": "Brak",
+                "activity": "Aktywność",
+                "stats": {
+                    "servers": "Serwery",
+                    "ownedServers": "Własne serwery",
+                    "dmChannels": "Rozmowy prywatne",
+                    "messages": "Wiadomości",
+                    "serverMessages": "Na serwerach",
+                    "dmMessages": "Prywatne",
+                    "firstMessage": "Pierwsza wiadomość",
+                    "lastMessage": "Ostatnia wiadomość",
+                    "never": "Brak"
+                },
+                "delete": {
+                    "button": "Usuń",
+                    "title": "Usuń użytkownika",
+                    "message": "Na pewno usunąć użytkownika {{username}}? Konta nie da się przywrócić.",
+                    "confirm": "Usuń",
+                    "error": "Nie udało się usunąć użytkownika."
+                }
             }
         }
     },

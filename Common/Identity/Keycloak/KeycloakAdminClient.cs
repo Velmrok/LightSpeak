@@ -52,13 +52,13 @@ public sealed class KeycloakAdminClient(HttpClient http, IOptionsMonitor<Keycloa
             return await FailAsync(resp, "Identity.User.Get", ct);
 
         var user = await resp.Content.ReadFromJsonAsync<KeycloakUser>(JsonOptions, ct);
-        return CallResult.Success(Section, new IdentityUser(user!.Id, user.Username, user.Email ?? string.Empty, user.Enabled));
+        return CallResult.Success(Section, new IdentityUser(user!.Id, user.Username, user.Email ?? string.Empty));
     }
 
     public async Task<CallResult> UpdateUserAsync(string userId, UpdateIdentityUser update, CancellationToken ct)
     {
         using var resp = await SendAsync(HttpMethod.Put, UserPath(userId),
-            new { username = update.Username, email = update.Email, enabled = update.Enabled }, ct);
+            new { username = update.Username, email = update.Email }, ct);
         return resp.IsSuccessStatusCode
             ? CallResult.Success(Section)
             : await FailAsync(resp, "Identity.User.Update", ct);
@@ -79,14 +79,6 @@ public sealed class KeycloakAdminClient(HttpClient http, IOptionsMonitor<Keycloa
         return resp.IsSuccessStatusCode
             ? CallResult.Success(Section)
             : await FailAsync(resp, "Identity.User.Delete", ct);
-    }
-
-    public async Task<CallResult> LogoutUserAsync(string userId, CancellationToken ct)
-    {
-        using var resp = await SendAsync(HttpMethod.Post, $"{UserPath(userId)}/logout", null, ct);
-        return resp.IsSuccessStatusCode
-            ? CallResult.Success(Section)
-            : await FailAsync(resp, "Identity.User.Logout", ct);
     }
 
     public async Task<CallResult<IReadOnlyList<string>>> GetGlobalRolesAsync(string userId, CancellationToken ct)
@@ -195,6 +187,6 @@ public sealed class KeycloakAdminClient(HttpClient http, IOptionsMonitor<Keycloa
         return string.IsNullOrWhiteSpace(body) ? resp.StatusCode.ToString() : body;
     }
 
-    private sealed record KeycloakUser(string Id, string Username, string? Email, bool Enabled);
+    private sealed record KeycloakUser(string Id, string Username, string? Email);
     private sealed record KeycloakRole(string Id, string Name);
 }

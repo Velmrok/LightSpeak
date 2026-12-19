@@ -33,7 +33,7 @@ public class AdminUsersTests : TestBase
         var other = await CreateUniqueTestUserAsync(ct);
 
         var create = await client.PostAsJsonAsync("/api/admin/users", NewUserRequest(), ct);
-        var update = await client.PatchAsJsonAsync($"/api/admin/users/{other.Id}", new UpdateUserRequest("hacked", null, null, null, null), ct);
+        var update = await client.PatchAsJsonAsync($"/api/admin/users/{other.Id}", new UpdateUserRequest("hacked", null, null, null), ct);
         var delete = await client.DeleteAsync($"/api/admin/users/{other.Id}", ct);
         var list = await client.GetAsync("/api/admin/users", ct);
         var details = await client.GetAsync($"/api/admin/users/{other.Id}", ct);
@@ -125,7 +125,7 @@ public class AdminUsersTests : TestBase
         var newUsername = $"renamed_{Guid.NewGuid():N}";
 
         var json = await adminClient.PatchAsJsonAsync($"/api/admin/users/{user.Id}",
-            new UpdateUserRequest(newUsername, null, null, null, null), ct);
+            new UpdateUserRequest(newUsername, null, null, null), ct);
 
         Assert.Equal(HttpStatusCode.NoContent, json.StatusCode);
         await Eventually.Assert(async () =>
@@ -149,7 +149,7 @@ public class AdminUsersTests : TestBase
         await LoginOnFreshAdminAsync(adminClient, ct);
 
         var json = await adminClient.PatchAsJsonAsync($"/api/admin/users/{user.Id}",
-            new UpdateUserRequest(null, null, "NewPassword123!", null, null), ct);
+            new UpdateUserRequest(null, null, "NewPassword123!", null), ct);
 
         Assert.Equal(HttpStatusCode.NoContent, json.StatusCode);
         var userClient = Fixture.CreateGatewayClient(new CookieContainer());
@@ -157,15 +157,14 @@ public class AdminUsersTests : TestBase
     }
 
     [Fact]
-    public async Task Admin_DisablesUser_AndUserCannotLogin()
+    public async Task Admin_DeletesUser_AndUserCannotLogin()
     {
         var ct = CancellationToken.None;
         var user = await CreateUniqueTestUserAsync(ct);
         var adminClient = CreateClient();
         await LoginOnFreshAdminAsync(adminClient, ct);
 
-        var json = await adminClient.PatchAsJsonAsync($"/api/admin/users/{user.Id}",
-            new UpdateUserRequest(null, null, null, false, null), ct);
+        var json = await adminClient.DeleteAsync($"/api/admin/users/{user.Id}", ct);
 
         Assert.Equal(HttpStatusCode.NoContent, json.StatusCode);
         var userClient = Fixture.CreateGatewayClient(new CookieContainer());
@@ -181,7 +180,7 @@ public class AdminUsersTests : TestBase
         await LoginOnFreshAdminAsync(client, ct);
 
         var json = await client.PatchAsJsonAsync($"/api/admin/users/{Guid.NewGuid()}",
-            new UpdateUserRequest("whatever", null, null, null, null), ct);
+            new UpdateUserRequest("whatever", null, null, null), ct);
 
         Assert.Equal(HttpStatusCode.NotFound, json.StatusCode);
     }
@@ -194,7 +193,7 @@ public class AdminUsersTests : TestBase
         var admin = await LoginOnFreshAdminAsync(client, ct);
 
         var demote = await client.PatchAsJsonAsync($"/api/admin/users/{admin.Id}",
-            new UpdateUserRequest(null, null, null, null, []), ct);
+            new UpdateUserRequest(null, null, null, []), ct);
         var delete = await client.DeleteAsync($"/api/admin/users/{admin.Id}", ct);
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, demote.StatusCode);
@@ -311,7 +310,7 @@ public class AdminUsersTests : TestBase
     }
 
     [Fact]
-    public async Task Admin_GetsUserDetails_WithRolesAndEnabled()
+    public async Task Admin_GetsUserDetails_WithRoles()
     {
         var ct = CancellationToken.None;
         var client = CreateClient();
@@ -327,7 +326,6 @@ public class AdminUsersTests : TestBase
             var details = (await ReadFromJson<AdminUserDetails>(json, ct)).Data!;
             Assert.Equal(request.Username, details.Username);
             Assert.Equal(request.Email, details.Email);
-            Assert.True(details.Enabled);
             Assert.False(details.IsDeleted);
             Assert.Contains("admin", details.Roles);
         }, PropagationTimeout, ct);
@@ -354,7 +352,6 @@ public class AdminUsersTests : TestBase
             Assert.Equal(HttpStatusCode.OK, json.StatusCode);
             var details = (await ReadFromJson<AdminUserDetails>(json, ct)).Data!;
             Assert.True(details.IsDeleted);
-            Assert.False(details.Enabled);
             Assert.Empty(details.Roles);
         }, PropagationTimeout, ct);
         var missing = await client.GetAsync($"/api/admin/users/{Guid.NewGuid()}", ct);

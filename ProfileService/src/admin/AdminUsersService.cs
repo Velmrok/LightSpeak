@@ -115,17 +115,13 @@ public class AdminUsersService(IIdentityAdminClient identity, AppDbContext db) :
             return Fail(DomainErrorCode.NotFound, "Admin.User.NotFound", "User not found.");
 
         if (profile.IsDeleted)
-            return CallResult.Success(Section, ToDetails(profile, enabled: false, roles: []));
-
-        var user = await identity.GetUserAsync(userId, ct);
-        if (!user.IsSuccess)
-            return user.AsFailure();
+            return CallResult.Success(Section, ToDetails(profile, roles: []));
 
         var roles = await identity.GetGlobalRolesAsync(userId, ct);
         if (!roles.IsSuccess)
             return roles.AsFailure();
 
-        return CallResult.Success(Section, ToDetails(profile, user.Data.Enabled, roles.Data));
+        return CallResult.Success(Section, ToDetails(profile, roles.Data));
     }
 
     public async Task<CallResult<CreateUserResponse>> CreateUserAsync(CreateUserRequest request, CancellationToken ct)
@@ -159,15 +155,14 @@ public class AdminUsersService(IIdentityAdminClient identity, AppDbContext db) :
         if (roles is not null && FindUnknownRole(roles) is { } unknownRole)
             return UnknownRole(unknownRole);
 
-        var losesOwnAccess = request.Enabled == false || (roles is not null && !roles.Contains(GlobalRoles.Admin));
-        if (actorId == userId && losesOwnAccess)
-            return Fail(DomainErrorCode.BusinessRule, "Admin.User.Update.Self", "You cannot disable yourself or remove your own admin role.");
+        if (actorId == userId && roles is not null && !roles.Contains(GlobalRoles.Admin))
+            return Fail(DomainErrorCode.BusinessRule, "Admin.User.Update.Self", "You cannot remove your own admin role.");
 
         var user = await identity.GetUserAsync(userId, ct);
         if (!user.IsSuccess)
             return user.AsFailure();
 
-        var update = new UpdateIdentityUser(request.Username, request.Email, request.Enabled);
+        var update = new UpdateIdentityUser(request.Username, request.Email);
         if (!update.IsEmpty)
         {
             var updated = await identity.UpdateUserAsync(userId, update, ct);
@@ -184,12 +179,6 @@ public class AdminUsersService(IIdentityAdminClient identity, AppDbContext db) :
         {
             var rolesResult = await ReplaceGlobalRolesAsync(userId, roles, ct);
             if (!rolesResult.IsSuccess) return rolesResult;
-        }
-
-        if (request.Enabled == false)
-        {
-            var logout = await identity.LogoutUserAsync(userId, ct);
-            if (!logout.IsSuccess) return logout;
         }
 
         return CallResult.Success(Section);
@@ -216,9 +205,9 @@ public class AdminUsersService(IIdentityAdminClient identity, AppDbContext db) :
         return await identity.RemoveGlobalRolesAsync(userId, [.. current.Data.Except(roles)], ct);
     }
 
-    private static AdminUserDetails ToDetails(Profile profile, bool enabled, IReadOnlyList<string> roles) =>
+    private static AdminUserDetails ToDetails(Profile profile, IReadOnlyList<string> roles) =>
         new(profile.Id, profile.Username, profile.Email, profile.AvatarUrl, profile.Language,
-            profile.CreatedAt, profile.IsDeleted, profile.DeletedAt, enabled, roles);
+            profile.CreatedAt, profile.IsDeleted, profile.DeletedAt, roles);
 
     private static string EscapeLike(string value) =>
         value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");

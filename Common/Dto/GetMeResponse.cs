@@ -5,5 +5,6 @@ public record GetMeResponse(
     string Username,
     string AvatarUrl,
     string Email,
-    string Language
+    string Language,
+    IReadOnlyList<string> Roles
 );

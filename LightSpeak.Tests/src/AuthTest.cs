@@ -46,6 +46,43 @@ public class AuthTest : TestBase
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
     }
     [Fact]
+    public async Task Me_ReturnsAdminRole_ForAdmin()
+    {
+        var ct = CancellationToken.None;
+        var client = CreateClient();
+        await LoginOnFreshAdminAsync(client, ct);
+
+        var me = await GetMeAsync(client, ct);
+
+        Assert.Equal(["admin"], me.Roles);
+    }
+
+    [Fact]
+    public async Task Me_ReturnsNoGlobalRoles_ForRegularUser()
+    {
+        var ct = CancellationToken.None;
+        var client = CreateClient();
+        await LoginOnFreshTestUserAsync(client, ct);
+
+        var me = await GetMeAsync(client, ct);
+
+        Assert.Empty(me.Roles);
+    }
+
+    private async Task<Common.Dto.GetMeResponse> GetMeAsync(HttpClient client, CancellationToken ct)
+    {
+        Common.Dto.GetMeResponse? me = null;
+        await Eventually.Assert(async () =>
+        {
+            var resp = await client.GetAsync("api/profile/me", ct);
+            Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+            me = (await ReadFromJson<Common.Dto.GetMeResponse>(resp, ct)).Data;
+            Assert.NotNull(me);
+        }, TimeSpan.FromSeconds(30), ct);
+        return me!;
+    }
+
+    [Fact]
     public async Task Me_Returns401_AfterLogout()
     {
         var ct = CancellationToken.None;

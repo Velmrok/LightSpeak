@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Common;
 using Common.Constants;
 using Common.Dto;
+using Common.Identity;
 using Common.Identity.Keycloak;
 using Common.Services;
 using ImTools;
@@ -78,7 +79,8 @@ app.MapGet("/me", async (HttpContext ctx, IProfileApplicationService profileServ
             Username: user.Username,
             AvatarUrl: user.AvatarUrl,
             Email: user.Email ,
-            Language: user.Language
+            Language: user.Language,
+            Roles: [.. ctx.User.FindAll("roles").Select(c => c.Value).Where(GlobalRoles.All.Contains).Distinct()]
         )
     );
 }).RequireAuthorization();

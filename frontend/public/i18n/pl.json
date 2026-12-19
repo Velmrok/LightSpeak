@@ -20,6 +20,41 @@
                 "ManageRoles": "Zarządzanie rolami"
             },
             "readonly": "Tylko do odczytu"
+        },
+        "admin": {
+            "title": "Panel admina",
+            "users": "Użytkownicy",
+            "usersList": {
+                "search": "Szukaj",
+                "searchPlaceholder": "Nazwa, email lub ID",
+                "status": "Status",
+                "statuses": {
+                    "active": "Aktywni",
+                    "deleted": "Usunięci",
+                    "all": "Wszyscy"
+                },
+                "createdFrom": "Utworzeni od",
+                "createdTo": "Utworzeni do",
+                "sortBy": "Sortuj po",
+                "sortDir": {
+                    "asc": "Rosnąco",
+                    "desc": "Malejąco"
+                },
+                "columns": {
+                    "username": "Nazwa",
+                    "email": "Email",
+                    "createdAt": "Utworzono",
+                    "deletedAt": "Usunięto"
+                },
+                "reset": "Wyczyść",
+                "avatar": "Awatar użytkownika",
+                "loading": "Ładowanie użytkowników...",
+                "loadError": "Nie udało się pobrać użytkowników.",
+                "empty": "Brak użytkowników pasujących do filtrów.",
+                "perPage": "Na stronę",
+                "range": "{{from}}–{{to}} z {{total}}",
+                "page": "Strona {{page}} z {{pages}}"
+            }
         }
     },
     "auth": {

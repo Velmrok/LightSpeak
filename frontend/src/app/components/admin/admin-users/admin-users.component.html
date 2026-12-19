@@ -1,0 +1,7 @@
+<app-admin-users-filters (filtersChange)="onFiltersChange($event)" />
+<app-admin-users-list
+    [data]="users.value()"
+    [loading]="users.isLoading()"
+    [error]="!!users.error()"
+    [(page)]="page"
+    [(pageSize)]="pageSize" />

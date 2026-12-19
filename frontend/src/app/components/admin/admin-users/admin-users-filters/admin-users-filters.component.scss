@@ -1,0 +1,69 @@
+@use 'variables' as *;
+
+:host {
+    display: block;
+    color-scheme: dark;
+    border-bottom: 1px solid $border-surface;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 16px 20px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.search {
+    flex: 1;
+    min-width: 200px;
+}
+
+.label {
+    color: $text-muted;
+    font-size: 0.9rem;
+}
+
+.input {
+    padding: 8px;
+    border: 1px solid $border-sunken;
+    border-radius: 8px;
+    background: $surface-sunken;
+    color: $text;
+    &:focus {
+        outline: none;
+        border-color: $primary;
+    }
+}
+
+.sort {
+    display: flex;
+    gap: 6px;
+}
+
+.icon-btn {
+    min-width: 36px;
+    padding: 6px 10px;
+    border: 1px solid $border-sunken;
+    border-radius: 8px;
+    background: $surface-sunken;
+    &:hover {
+        background: $surface-hover;
+    }
+}
+
+.cancel-btn {
+    padding: 8px 16px;
+    border: 1px solid $border-sunken;
+    border-radius: 8px;
+    background: $surface-sunken;
+    &:hover {
+        background: $surface-hover;
+    }
+}

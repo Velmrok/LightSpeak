@@ -1,0 +1,66 @@
+<div *transloco="let t; prefix: 'settings.admin.usersList'" class="panel">
+    <div class="list">
+        @if (error()) {
+            <p class="state error">{{ t('loadError') }}</p>
+        } @else if (data(); as data) {
+            @if (data.items.length === 0) {
+                <p class="state">{{ t('empty') }}</p>
+            } @else {
+                <table class="users" [class.loading]="loading()">
+                    <thead>
+                        <tr>
+                            <th>{{ t('columns.username') }}</th>
+                            <th>{{ t('columns.email') }}</th>
+                            <th>{{ t('columns.createdAt') }}</th>
+                            <th>{{ t('status') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (user of data.items; track user.id) {
+                            <tr [class.deleted]="user.isDeleted">
+                                <td>
+                                    <div class="user">
+                                        <img [src]="user.avatarUrl" [alt]="t('avatar')" class="avatar" />
+                                        <span class="username truncate" [title]="user.username">{{ user.username }}</span>
+                                    </div>
+                                </td>
+                                <td class="muted truncate" [title]="user.email">{{ user.email }}</td>
+                                <td class="muted nowrap">{{ user.createdAt | date: 'mediumDate' }}</td>
+                                <td>
+                                    @if (user.isDeleted) {
+                                        <span class="badge badge-deleted" [title]="(user.deletedAt | date: 'medium') ?? ''">{{ t('statuses.deleted') }}</span>
+                                    } @else {
+                                        <span class="badge badge-active">{{ t('statuses.active') }}</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        } @else {
+            <p class="state">{{ t('loading') }}</p>
+        }
+    </div>
+
+    <div class="pagination">
+        <label class="page-size">
+            <span class="label">{{ t('perPage') }}</span>
+            <select class="input" (change)="changePageSize($any($event.target).value)">
+                @for (size of pageSizes; track size) {
+                    <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+                }
+            </select>
+        </label>
+
+        <span class="label">{{ t('range', { from: rangeFrom(), to: rangeTo(), total: total() }) }}</span>
+
+        <div class="pages">
+            <button type="button" class="btn-reset icon-btn" [disabled]="page() <= 1" (click)="goTo(1)">«</button>
+            <button type="button" class="btn-reset icon-btn" [disabled]="page() <= 1" (click)="goTo(page() - 1)">‹</button>
+            <span>{{ t('page', { page: page(), pages: totalPages() }) }}</span>
+            <button type="button" class="btn-reset icon-btn" [disabled]="page() >= totalPages()" (click)="goTo(page() + 1)">›</button>
+            <button type="button" class="btn-reset icon-btn" [disabled]="page() >= totalPages()" (click)="goTo(totalPages())">»</button>
+        </div>
+    </div>
+</div>

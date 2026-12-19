@@ -1,0 +1,165 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    color-scheme: dark;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 20px;
+}
+
+.state {
+    color: $text-muted;
+    text-align: center;
+    padding: 40px 0;
+    &.error {
+        color: $error;
+    }
+}
+
+.users {
+    width: 100%;
+    border-collapse: collapse;
+    transition: opacity 0.2s ease;
+    &.loading {
+        opacity: 0.5;
+    }
+
+    th {
+        position: sticky;
+        top: 0;
+        background: $surface;
+        color: $text-muted;
+        font-size: 0.9rem;
+        font-weight: normal;
+        text-align: left;
+        padding: 12px 10px;
+        border-bottom: 1px solid $border-sunken;
+    }
+
+    td {
+        padding: 8px 10px;
+        border-bottom: 1px solid $border-sunken;
+    }
+
+    tbody tr:hover {
+        background-color: $surface-hover;
+    }
+
+    tr.deleted .username {
+        color: $text-muted;
+        text-decoration: line-through;
+    }
+}
+
+.user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar {
+    @include avatar;
+}
+
+.username {
+    font-weight: 600;
+}
+
+.muted {
+    color: $text-muted;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.truncate {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.badge {
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+}
+
+.badge-active {
+    background: $surface-selected;
+}
+
+.badge-deleted {
+    color: $error;
+    border: 1px solid $error;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    border-top: 1px solid $border-surface;
+}
+
+.label {
+    color: $text-muted;
+    font-size: 0.9rem;
+}
+
+.input {
+    padding: 8px;
+    border: 1px solid $border-sunken;
+    border-radius: 8px;
+    background: $surface-sunken;
+    color: $text;
+    &:focus {
+        outline: none;
+        border-color: $primary;
+    }
+}
+
+.page-size {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pages {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.icon-btn {
+    min-width: 36px;
+    padding: 6px 10px;
+    border: 1px solid $border-sunken;
+    border-radius: 8px;
+    background: $surface-sunken;
+    &:hover:not(:disabled) {
+        background: $surface-hover;
+    }
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+}

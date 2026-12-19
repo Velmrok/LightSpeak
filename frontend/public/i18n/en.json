@@ -23,6 +23,41 @@
             "newRole": "New role",
             "create": "Create role",
             "addRole": "Add role"
+        },
+        "admin": {
+            "title": "Admin panel",
+            "users": "Users",
+            "usersList": {
+                "search": "Search",
+                "searchPlaceholder": "Username, email or ID",
+                "status": "Status",
+                "statuses": {
+                    "active": "Active",
+                    "deleted": "Deleted",
+                    "all": "All"
+                },
+                "createdFrom": "Created from",
+                "createdTo": "Created to",
+                "sortBy": "Sort by",
+                "sortDir": {
+                    "asc": "Ascending",
+                    "desc": "Descending"
+                },
+                "columns": {
+                    "username": "Username",
+                    "email": "Email",
+                    "createdAt": "Created",
+                    "deletedAt": "Deleted"
+                },
+                "reset": "Reset",
+                "avatar": "User avatar",
+                "loading": "Loading users...",
+                "loadError": "Failed to load users.",
+                "empty": "No users match the filters.",
+                "perPage": "Per page",
+                "range": "{{from}}–{{to}} of {{total}}",
+                "page": "Page {{page}} of {{pages}}"
+            }
         }
     },
     "auth": {

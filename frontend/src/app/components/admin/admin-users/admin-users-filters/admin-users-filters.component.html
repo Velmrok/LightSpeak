@@ -1,0 +1,41 @@
+<form *transloco="let t; prefix: 'settings.admin.usersList'" [formGroup]="form" class="filters">
+    <label class="field search">
+        <span class="label">{{ t('search') }}</span>
+        <input class="input" formControlName="search" [placeholder]="t('searchPlaceholder')" />
+    </label>
+
+    <label class="field">
+        <span class="label">{{ t('status') }}</span>
+        <select class="input" formControlName="status">
+            @for (status of statuses; track status) {
+                <option [value]="status">{{ t('statuses.' + status) }}</option>
+            }
+        </select>
+    </label>
+
+    <label class="field">
+        <span class="label">{{ t('createdFrom') }}</span>
+        <input type="date" class="input" formControlName="createdFrom" />
+    </label>
+
+    <label class="field">
+        <span class="label">{{ t('createdTo') }}</span>
+        <input type="date" class="input" formControlName="createdTo" />
+    </label>
+
+    <label class="field">
+        <span class="label">{{ t('sortBy') }}</span>
+        <div class="sort">
+            <select class="input" formControlName="sortBy">
+                @for (field of sortFields; track field) {
+                    <option [value]="field">{{ t('columns.' + field) }}</option>
+                }
+            </select>
+            <button type="button" class="btn-reset icon-btn" [title]="t('sortDir.' + form.controls.sortDir.value)" (click)="toggleSortDir()">
+                {{ form.controls.sortDir.value === 'asc' ? '↑' : '↓' }}
+            </button>
+        </div>
+    </label>
+
+    <button type="button" class="btn-reset cancel-btn" (click)="reset()">{{ t('reset') }}</button>
+</form>

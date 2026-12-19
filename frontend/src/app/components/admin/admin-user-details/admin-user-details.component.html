@@ -1,0 +1,94 @@
+<div *transloco="let t; prefix: 'settings.admin.userDetails'" class="details">
+    @if (details.error()) {
+        <p class="state error">{{ notFound() ? t('notFound') : t('loadError') }}</p>
+    } @else if (details.value(); as user) {
+        <div class="content" [class.loading]="details.isLoading()">
+            <section class="hero">
+                <img [src]="user.avatarUrl" [alt]="t('avatar')" class="hero-avatar" />
+                <div class="hero-info">
+                    <div class="hero-name">
+                        <h2 class="username" [class.deleted]="user.isDeleted">{{ user.username }}</h2>
+                        @if (user.isDeleted) {
+                            <span class="badge badge-deleted">{{ t('deleted') }}</span>
+                        } @else {
+                            <span class="badge badge-active">{{ t('active') }}</span>
+                        }
+                    </div>
+                    <span class="muted">{{ user.email }}</span>
+                </div>
+                <div class="hero-actions">
+                    @if (canDelete()) {
+                        <button type="button" class="btn-reset delete-btn" (click)="openDeleteDialog()">
+                            <mat-icon>delete</mat-icon>
+                            <span>{{ t('delete.button') }}</span>
+                        </button>
+                    }
+                </div>
+            </section>
+
+            <section class="section">
+                <h3 class="section-title">{{ t('profile') }}</h3>
+                <dl class="fields">
+                    <dt>{{ t('id') }}</dt>
+                    <dd class="mono">{{ user.id }}</dd>
+                    <dt>{{ t('email') }}</dt>
+                    <dd>{{ user.email }}</dd>
+                    <dt>{{ t('language') }}</dt>
+                    <dd>{{ user.language | uppercase }}</dd>
+                    <dt>{{ t('createdAt') }}</dt>
+                    <dd>{{ user.createdAt | date: 'medium' }}</dd>
+                    @if (user.isDeleted) {
+                        <dt>{{ t('deletedAt') }}</dt>
+                        <dd>{{ user.deletedAt | date: 'medium' }}</dd>
+                    }
+                    <dt>{{ t('roles') }}</dt>
+                    <dd class="chips">
+                        @for (role of user.roles; track role) {
+                            <span class="chip">{{ role }}</span>
+                        } @empty {
+                            <span class="muted">{{ t('noRoles') }}</span>
+                        }
+                    </dd>
+                </dl>
+            </section>
+
+            <section class="section">
+                <h3 class="section-title">{{ t('activity') }}</h3>
+                <div class="stats">
+                    <div class="stat">
+                        <span class="stat-value">{{ user.stats.serverCount | number }}</span>
+                        <span class="stat-label">{{ t('stats.servers') }}</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">{{ user.stats.ownedServerCount | number }}</span>
+                        <span class="stat-label">{{ t('stats.ownedServers') }}</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">{{ user.stats.dmChannelCount | number }}</span>
+                        <span class="stat-label">{{ t('stats.dmChannels') }}</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">{{ user.stats.messageCount | number }}</span>
+                        <span class="stat-label">{{ t('stats.messages') }}</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">{{ user.stats.serverMessageCount | number }}</span>
+                        <span class="stat-label">{{ t('stats.serverMessages') }}</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">{{ user.stats.dmMessageCount | number }}</span>
+                        <span class="stat-label">{{ t('stats.dmMessages') }}</span>
+                    </div>
+                </div>
+                <dl class="fields">
+                    <dt>{{ t('stats.firstMessage') }}</dt>
+                    <dd>{{ (user.stats.firstMessageAt | date: 'medium') ?? t('stats.never') }}</dd>
+                    <dt>{{ t('stats.lastMessage') }}</dt>
+                    <dd>{{ (user.stats.lastMessageAt | date: 'medium') ?? t('stats.never') }}</dd>
+                </dl>
+            </section>
+        </div>
+    } @else {
+        <p class="state">{{ t('loading') }}</p>
+    }
+</div>

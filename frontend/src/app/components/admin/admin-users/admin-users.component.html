@@ -1,7 +1,10 @@
-<app-admin-users-filters (filtersChange)="onFiltersChange($event)" />
-<app-admin-users-list
-    [data]="users.value()"
-    [loading]="users.isLoading()"
-    [error]="!!users.error()"
-    [(page)]="page"
-    [(pageSize)]="pageSize" />
+<div class="users-view" [class.hidden]="detailsOpen()">
+    <app-admin-users-filters (filtersChange)="onFiltersChange($event)" />
+    <app-admin-users-list
+        [data]="users.value()"
+        [loading]="users.isLoading()"
+        [error]="!!users.error()"
+        [(page)]="page"
+        [(pageSize)]="pageSize" />
+</div>
+<router-outlet (activate)="detailsOpen.set(true)" (deactivate)="onDetailsClosed()" />

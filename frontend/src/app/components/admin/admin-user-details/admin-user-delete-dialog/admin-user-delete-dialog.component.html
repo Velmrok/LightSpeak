@@ -1,0 +1,11 @@
+<app-modal-shell *transloco="let t" [title]="t('settings.admin.userDetails.delete.title')" width="400px">
+  <p class="message">{{ t('settings.admin.userDetails.delete.message', { username: data.username }) }}</p>
+  @if (error()) {
+    <p class="error">{{ t('settings.admin.userDetails.delete.error') }}</p>
+  }
+
+  <ng-container modal-actions>
+    <button class="btn-reset cancel-btn" type="button" (click)="cancel()">{{ t('common.cancel') }}</button>
+    <button class="btn-reset delete-btn" type="button" [disabled]="loading()" (click)="confirm()">{{ t('settings.admin.userDetails.delete.confirm') }}</button>
+  </ng-container>
+</app-modal-shell>

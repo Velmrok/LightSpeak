@@ -1,10 +1,11 @@
 import { Component, computed, input, model } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AdminUserListItem, PagedResponse } from '../../../../models/admin.panel';
 
 @Component({
-  imports: [TranslocoDirective, DatePipe],
+  imports: [TranslocoDirective, DatePipe, RouterLink],
   selector: 'app-admin-users-list',
   styleUrl: './admin-users-list.component.scss',
   templateUrl: './admin-users-list.component.html',

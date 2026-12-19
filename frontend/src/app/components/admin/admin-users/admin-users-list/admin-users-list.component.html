@@ -19,10 +19,10 @@
                         @for (user of data.items; track user.id) {
                             <tr [class.deleted]="user.isDeleted">
                                 <td>
-                                    <div class="user">
+                                    <a [routerLink]="[user.id]" class="link-reset row-link user" [title]="user.username">
                                         <img [src]="user.avatarUrl" [alt]="t('avatar')" class="avatar" />
-                                        <span class="username truncate" [title]="user.username">{{ user.username }}</span>
-                                    </div>
+                                        <span class="username truncate">{{ user.username }}</span>
+                                    </a>
                                 </td>
                                 <td class="muted truncate" [title]="user.email">{{ user.email }}</td>
                                 <td class="muted nowrap">{{ user.createdAt | date: 'mediumDate' }}</td>

@@ -24,6 +24,7 @@ import { roleGuard } from './services/guards/roleGuard';
 import { AdminPanelPageComponent } from './pages/admin-panel-page/admin-panel-page.component';
 import { USERS_CATEGORY } from './pages/admin-panel-page/admin-panel.categories';
 import { AdminUsersComponent } from './components/admin/admin-users/admin-users.component';
+import { AdminUserDetailsComponent } from './components/admin/admin-user-details/admin-user-details.component';
 
 
 export const routes: Routes = [
@@ -38,7 +39,9 @@ export const routes: Routes = [
     ]},
     {path: 'admin', component: AdminPanelPageComponent, canActivate: [authGuard, roleGuard('admin')], children: [
         { path: '', redirectTo: USERS_CATEGORY.route, pathMatch: 'full' },
-        { path: USERS_CATEGORY.route, component: AdminUsersComponent },
+        { path: USERS_CATEGORY.route, component: AdminUsersComponent, children: [
+            { path: ':userId', component: AdminUserDetailsComponent },
+        ]},
     ]},
     {
         path: '', component: AppShellComponent, canActivate: [authGuard], children: [

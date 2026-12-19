@@ -5,6 +5,8 @@ using Common.Identity;
 using Common.Services;
 public sealed class DevSeeder(IServiceProvider sp,IHostApplicationLifetime lifetime) : BackgroundService
 {
+    private const int DeletedUsersCount = 15;
+
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
          await WaitForAppStartedAsync(ct);
@@ -31,16 +33,32 @@ public sealed class DevSeeder(IServiceProvider sp,IHostApplicationLifetime lifet
 
         Randomizer.Seed = new Random(1234);
         var faker = new Faker("pl");
+        var now = DateTime.UtcNow;
+        DateTime RandomCreatedAt() => faker.Date.Between(now.AddYears(-2), now.AddDays(-40)).ToUniversalTime();
+
         var others = new List<SeededUser>();
         for (var i = 1; i <= 200; i++)
         {
             var username = $"{faker.Internet.UserName()}{i}".ToLowerInvariant();
-            var created = await admin.CreateUserAsync(new CreateIdentityUser(username, $"{username}@seed.local", "seed123"), ct);
-            if (created.IsSuccess) others.Add(new SeededUser(created.Data, username));
+            var email = $"{username}@seed.local";
+            var created = await admin.CreateUserAsync(new CreateIdentityUser(username, email, "seed123"), ct);
+            if (created.IsSuccess) others.Add(new SeededUser(created.Data, username, email, RandomCreatedAt()));
         }
-        others.Add(new SeededUser(main2Id, "dev2"));
 
-        await events.PublishEventAsync(new DevSeedUsersCreatedEvent(new SeededUser(mainId, "dev"), others), ct);
+        for (var i = 0; i < DeletedUsersCount; i++)
+        {
+            var index = faker.Random.Int(0, others.Count - 1);
+            var user = others[index];
+            if (user.DeletedAt is not null) continue;
+
+            var deleted = await admin.DeleteUserAsync(user.Id, ct);
+            if (!deleted.IsSuccess) throw new InvalidOperationException($"Seed user deletion failed: {deleted.Error!.Details}");
+            others[index] = user with { DeletedAt = faker.Date.Between(now.AddDays(-10), now.AddDays(-1)).ToUniversalTime() };
+        }
+
+        others.Add(new SeededUser(main2Id, "dev2", "d2@d.d", RandomCreatedAt()));
+
+        await events.PublishEventAsync(new DevSeedUsersCreatedEvent(new SeededUser(mainId, "dev", "d@d.d", RandomCreatedAt()), others), ct);
     }
     private Task WaitForAppStartedAsync(CancellationToken ct)
     {

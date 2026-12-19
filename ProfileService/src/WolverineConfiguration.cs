@@ -29,6 +29,7 @@ public static class WolverineConfiguration
             rabbit.ToQueue("profile-service.servers.joined", UserJoinedServerEvent.RoutingKey);
             rabbit.ToQueue("profile-service.keycloak.admin.update", RoutingKeys.UserUpdatedByAdmin);
             rabbit.ToQueue("profile-service.keycloak.admin.delete", RoutingKeys.UserDeletedByAdmin);
+            rabbit.ToQueue("profile-service.dev.seed", DevSeedUsersCreatedEvent.RoutingKey);
 
 
             opts.ApplicationAssembly = typeof(RegisterEventHandler).Assembly;
@@ -47,6 +48,9 @@ public static class WolverineConfiguration
 
             opts.ListenToRabbitQueue("profile-service.keycloak.admin.delete")
             .DefaultIncomingMessage<KeycloakAdminDeleteUserEvent>();
+
+            opts.ListenToRabbitQueue("profile-service.dev.seed")
+            .DefaultIncomingMessage<DevSeedUsersCreatedEvent>();
 
             opts.OnException<Exception>()
                 .RetryWithCooldown(1.Seconds(), 5.Seconds(), 15.Seconds())

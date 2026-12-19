@@ -17,10 +17,14 @@ public class DevSeedHandler(AppDbContext db, IServersApplicationService servers,
         var rnd = new Random(1234);
         var faker = new Faker("pl");
         var all = evt.Others.Prepend(evt.Main).ToList();
+        var active = evt.Others.Where(u => u.DeletedAt is null).ToList();
+        var deleted = evt.Others.Where(u => u.DeletedAt is not null).ToList();
 
-        db.UserSnapshots.AddRange(all.Select(u => new UserSnapshot { Id = u.Id, Name = u.Username, AvatarUrl = "" }));
+        db.UserSnapshots.AddRange(all.Select(u => u.DeletedAt is null
+            ? new UserSnapshot { Id = u.Id, Name = u.Username, AvatarUrl = "" }
+            : new UserSnapshot { Id = u.Id, Name = string.Empty, AvatarUrl = string.Empty, IsDeleted = true }));
 
-        foreach (var friend in evt.Others.Take(5))
+        foreach (var friend in active.Take(5))
         {
             var (low, high) = ModelsHelper.NormalizePair(evt.Main.Id, friend.Id);
             var channel = new DmChannel { UserLowId = low, UserHighId = high };
@@ -57,7 +61,7 @@ public class DevSeedHandler(AppDbContext db, IServersApplicationService servers,
             var everyoneRole = await db.Roles.FirstAsync(r => r.ServerId == serverId && r.Name == "Everyone", ct);
 
             // 3. Członkowie: 30 losowych userów
-            var members = evt.Others.OrderBy(_ => rnd.Next()).Take(30).ToList();
+            var members = active.OrderBy(_ => rnd.Next()).Take(30).ToList();
             foreach (var user in members)
             {
                 db.Members.Add(new Member { UserId = user.Id, ServerId = serverId, Roles = [everyoneRole] });
@@ -94,5 +98,63 @@ public class DevSeedHandler(AppDbContext db, IServersApplicationService servers,
             }
             await db.SaveChangesAsync(ct);
         }
+
+        await SeedFormerMembersServerAsync(evt, active, deleted, rnd, faker, ct);
+    }
+
+    private async Task SeedFormerMembersServerAsync(DevSeedUsersCreatedEvent evt, List<SeededUser> active,
+        List<SeededUser> deleted, Random rnd, Faker faker, CancellationToken ct)
+    {
+        var dev2 = active.First(u => u.Username == "dev2");
+
+        var serverResult = await servers.CreateServerAsync(new CreateServerRequest("Stara ekipa"), evt.Main.Id, ct);
+        if (!serverResult.IsSuccess)
+            throw new InvalidOperationException("Seed: nie udało się utworzyć serwera 'Stara ekipa'");
+        var serverId = serverResult.Data!.ServerId;
+
+        var everyoneRole = await db.Roles.FirstAsync(r => r.ServerId == serverId && r.Name == "Everyone", ct);
+        db.Members.Add(new Member { UserId = dev2.Id, ServerId = serverId, Roles = [everyoneRole] });
+        await db.SaveChangesAsync(ct);
+        await events.PublishEventAsync(new UserJoinedServerEvent(dev2.Id, serverId), ct);
+
+        var leftUsers = active.Where(u => u.Id != dev2.Id).OrderBy(_ => rnd.Next()).Take(4);
+        var formerMembers = deleted.OrderBy(_ => rnd.Next()).Take(4).Concat(leftUsers).Select(u => u.Id).ToList();
+        var currentMembers = new List<string> { evt.Main.Id, dev2.Id };
+        var oldAuthors = formerMembers.Concat(currentMembers).ToList();
+
+        foreach (var channelName in new[] { "ogólny", "wspomnienia" })
+        {
+            var channelResult = await servers.CreateChannelAsync(serverId, new CreateChannelRequest(channelName), evt.Main.Id, ct);
+            if (!channelResult.IsSuccess)
+                throw new InvalidOperationException($"Seed: nie udało się utworzyć kanału '{channelName}'");
+            var channelId = channelResult.Data!.Id;
+
+            var time = DateTime.UtcNow.AddDays(-30);
+            for (var i = 0; i < 40; i++)
+            {
+                time = time.AddMinutes(rnd.Next(30, 360));
+                db.ChatMessages.Add(new ChatMessage
+                {
+                    SenderId = oldAuthors[rnd.Next(oldAuthors.Count)],
+                    Content = faker.Lorem.Sentence(),
+                    ChannelId = channelId,
+                    Timestamp = time,
+                });
+            }
+
+            time = DateTime.UtcNow.AddHours(-12);
+            for (var i = 0; i < 6; i++)
+            {
+                time = time.AddMinutes(rnd.Next(5, 90));
+                db.ChatMessages.Add(new ChatMessage
+                {
+                    SenderId = currentMembers[i % currentMembers.Count],
+                    Content = faker.Lorem.Sentence(),
+                    ChannelId = channelId,
+                    Timestamp = time,
+                });
+            }
+        }
+        await db.SaveChangesAsync(ct);
     }
 }

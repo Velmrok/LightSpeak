@@ -53,6 +53,19 @@
     }
 }
 
+.admin-btn{
+    align-items: center;
+    border-radius: 16%;
+    color: $text;
+    display: flex;
+    justify-content: center;
+    padding: 5px;
+
+    &:hover{
+        background-color: $surface-hover;
+    }
+}
+
 .avatar-button{
     @include avatar-button($size: $header-children-height - 14px);
     }

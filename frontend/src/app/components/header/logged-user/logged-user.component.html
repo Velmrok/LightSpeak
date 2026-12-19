@@ -5,6 +5,11 @@
         </a>
         <span>{{ user().username }}</span>
     </div>
+    @if (auth.isAdmin()) {
+        <a routerLink="/admin" class="link-reset admin-btn" [title]="t('settings.admin.title')">
+            <mat-icon>admin_panel_settings</mat-icon>
+        </a>
+    }
     <button (click)="logout()" class="logout-button">{{ t('auth.logout') }}</button>
 
 </div>

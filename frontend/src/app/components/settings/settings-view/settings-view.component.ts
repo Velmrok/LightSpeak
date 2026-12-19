@@ -14,4 +14,5 @@ import { MatIcon } from '@angular/material/icon';
 export class SettingsViewComponent {
 
   public categories = input.required<CategorySettings[]>();
+  public titleKey = input('settings.title');
 }

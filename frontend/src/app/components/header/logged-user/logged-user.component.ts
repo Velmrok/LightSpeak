@@ -3,9 +3,10 @@ import { AuthService } from '../../../services/auth-service';
 import { Router, RouterLink } from '@angular/router';
 import { User } from '../../../models/user';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
-  imports: [TranslocoDirective, RouterLink],
+  imports: [TranslocoDirective, RouterLink, MatIcon],
   selector: 'app-logged-user',
   styleUrl: './logged-user.component.scss',
   templateUrl: './logged-user.component.html',

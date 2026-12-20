@@ -11,10 +11,11 @@ import { routes } from './app.routes';
 import { AuthService } from './services/auth-service';
 import { firstValueFrom } from 'rxjs';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
-import { authInterceptor } from './services/auth.interceptor';
 import { TranslocoHttpLoader } from './transloco-loader';
 import { provideTransloco } from '@jsverse/transloco';
 import { MatIconRegistry } from '@angular/material/icon';
+import { authInterceptor } from './services/interceptor/auth.interceptor';
+import { toastErrorInterceptor } from './services/interceptor/toast.error.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -26,8 +27,7 @@ export const appConfig: ApplicationConfig = {
 
       return firstValueFrom(auth.loadUser());
     }),
-    provideHttpClient(withXhr(), withInterceptors([authInterceptor])),
-    provideHttpClient(),
+    provideHttpClient(withXhr(), withInterceptors([authInterceptor, toastErrorInterceptor])),
     provideTransloco({
       config: {
         availableLangs: ['en', 'pl'],

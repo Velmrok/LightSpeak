@@ -29,7 +29,7 @@
             "users": "Users",
             "readonly": "Read-only",
             "confirm": "Confirm",
-            "userForm":{
+            "userForm": {
                 "editUser": "Edit user",
                 "create": "Create user",
                 "roles": "Global roles",
@@ -117,7 +117,12 @@
         "switchToRegister": "Don't have an account? Register",
         "switchToLogin": "Already have an account? Login",
         "invalidCredentials": "Invalid username or password.",
-        "userAlreadyExists": "A user with this username already exists."
+        "userAlreadyExists": "A user with this username already exists.",
+        "usernameRequired": "Username is required.",
+        "emailRequired": "E-mail is required.",
+        "emailInvalid": "Invalid e-mail address.",
+        "passwordRequired": "Password is required.",
+        "passwordTooShort": "Password is too short."
     },
     "notFoundPage": {
         "title": "404 - Page Not Found",
@@ -163,8 +168,10 @@
         "cancel": "Cancel",
         "close": "Close",
         "userAvatar": "User avatar",
-         "resetForm": "Reset form"
-        
+        "resetForm": "Reset form"
+    },
+    "errors": {
+        "default": "An unexpected error has occurred."
     },
     "unexpectedError": "Something went wrong. Please try again."
 }

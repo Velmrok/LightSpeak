@@ -1,0 +1,14 @@
+<div class="toast-container">
+    @for(toast of toastService.allToasts(); track toast.id){
+        <div class="toast" 
+        [class.error]="toast.type==='error'"
+        animate.enter="toast-enter"
+        animate.leave="toast-leave"
+        (mouseenter)="toastService.pause(toast.id)"
+        (mouseleave)="toastService.resume(toast.id)">
+            <span>{{toast.message}}</span>
+            <button (click)="toastService.dismiss(toast.id);" class="btn-reset btn-close">X</button>
+        </div>
+    }
+
+</div>

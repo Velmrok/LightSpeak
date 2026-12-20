@@ -29,3 +29,15 @@ body {
 .app-backdrop {
   background: rgb(0 0 0 / 60%);
 }
+.btn-close{
+    background-color: $close-button;
+    border: none;
+    color: $text;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 1rem;
+    &:hover{
+        background-color: $close-button-hover;
+    }
+}

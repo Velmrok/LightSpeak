@@ -1,10 +1,10 @@
 {
     "settings": {
-        "title": "Ustawienia",
         "server": {
             "roles": "Role",
             "members": "Członkowie"
         },
+        "title": "Ustawienia",
         "roles": {
             "name": "Nazwa roli",
             "nameRequired": "Nazwa roli jest wymagana.",
@@ -19,12 +19,19 @@
                 "ManageChannels": "Zarządzanie kanałami",
                 "ManageRoles": "Zarządzanie rolami"
             },
-            "readonly": "Tylko do odczytu"
+            "readonly": "Tylko do odczytu",
+            "newRole": "Nowa rola",
+            "create": "Utwórz rolę",
+            "addRole": "Dodaj rolę"
         },
         "admin": {
             "title": "Panel admina",
             "users": "Użytkownicy",
+            "readonly": "Tylko do odczytu",
+            "confirm": "Potwierdź",
             "userForm": {
+                "editUser": "Edytuj użytkownika",
+                "create": "Utwórz użytkownika",
                 "roles": "Role globalne",
                 "roleNames": {
                     "admin": "Administrator"
@@ -77,6 +84,7 @@
                 "roles": "Role globalne",
                 "noRoles": "Brak",
                 "activity": "Aktywność",
+                "edit": "Edytuj",
                 "stats": {
                     "servers": "Serwery",
                     "ownedServers": "Własne serwery",
@@ -109,7 +117,12 @@
         "switchToRegister": "Nie masz konta? Zarejestruj się",
         "switchToLogin": "Masz już konto? Zaloguj się",
         "invalidCredentials": "Nieprawidłowy username lub hasło.",
-        "userAlreadyExists": "Użytkownik o takim username już istnieje."
+        "userAlreadyExists": "Użytkownik o takim username już istnieje.",
+        "usernameRequired": "Nazwa użytkownika jest wymagana.",
+        "emailRequired": "E-mail jest wymagany.",
+        "emailInvalid": "Nieprawidłowy adres e-mail.",
+        "passwordRequired": "Hasło jest wymagane.",
+        "passwordTooShort": "Hasło jest za krótkie."
     },
     "notFoundPage": {
         "title": "404 - Strona nie znaleziona",
@@ -118,6 +131,7 @@
     },
     "servers": {
         "chatInputPlaceholder": "Napisz na ",
+        "noWritePermission": "Nie masz uprawnień do pisania na tym kanale",
         "loadError": "Nie udało się pobrać serwerów.",
         "create": {
             "submitButton": "Utwórz",
@@ -153,7 +167,11 @@
     "common": {
         "cancel": "Anuluj",
         "close": "Zamknij",
-        "userAvatar": "Awatar użytkownika"
+        "userAvatar": "Awatar użytkownika",
+        "resetForm": "Resetuj formularz"
+    },
+    "errors": {
+        "default": "Wystąpił nieoczekiwany błąd."
     },
     "unexpectedError": "Coś poszło nie tak. Spróbuj ponownie."
 }

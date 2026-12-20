@@ -1,0 +1,65 @@
+@use 'variables' as *;
+
+:host {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10000;
+  width: 300px;
+  pointer-events: none;
+}
+
+
+
+.toast-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    align-self: center;
+
+    gap: 16px;
+}
+
+.toast {
+    pointer-events: auto;
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 12px;
+    background-color: $surface-selected;
+    border: 2px solid $success;
+    color: $success;
+    border-radius: 6px;
+  
+
+    &.error {
+        border: 2px solid $error;
+        color: $error;
+    }
+
+    &:hover {
+        border: 2px solid $toast-selected;
+        background-color: $surface-hover;
+    }
+
+}
+
+.toast-enter {
+  animation: toast-in .2s ease-out;
+}
+
+.toast-leave {
+  animation: toast-out .2s ease-in forwards;
+}
+
+@keyframes toast-in {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+@keyframes toast-out {
+  from { transform: translateX(0);    opacity: 1; }
+  to   { transform: translateX(100%); opacity: 0; }
+}

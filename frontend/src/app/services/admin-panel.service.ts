@@ -7,7 +7,6 @@ import { AdminUserDetails, AdminUserListItem, AdminUserProfile, AdminUserStats, 
 @Service()
 export class AdminPanelService {
     private http = inject(HttpClient);
-    private userDetailsCache = new Map<string, AdminUserDetails>();
 
     public getUsers(query: AdminUsersQuery): Observable<PagedResponse<AdminUserListItem>> {
         let params = new HttpParams();
@@ -28,9 +27,6 @@ export class AdminPanelService {
     }
 
     public getUserDetails(userId: string): Observable<AdminUserDetails> {
-        if (this.userDetailsCache.has(userId)) {
-            return of(this.userDetailsCache.get(userId)!);
-        }
         return forkJoin({
             profile: this.http.get<ApiResponse<AdminUserProfile>>(`/api/admin/users/${userId}`),
             stats: this.http.get<ApiResponse<AdminUserStats>>(`/api/servers/admin/users/${userId}/stats`),
@@ -39,8 +35,7 @@ export class AdminPanelService {
                 ...profile.data,
                 avatarUrl: profile.data.avatarUrl || '/images/default-avatar.svg',
                 stats: stats.data,
-            })),
-            tap((details) => this.userDetailsCache.set(userId, details))
+            }))
         );
     }
     public createUser(request: CreateUserRequest): Observable<string> {

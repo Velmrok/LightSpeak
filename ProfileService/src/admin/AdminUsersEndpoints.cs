@@ -12,6 +12,7 @@ public static class AdminUsersEndpoints
         var users = app.MapGroup("/admin/users").RequireAuthorization(GlobalRolesPolicy.Admin);
 
         users.MapGet("/", ListUsers);
+        users.MapGet("/all", ListAllUsers);
         users.MapGet("/{userId}", GetUser);
         users.MapPost("/", CreateUser);
         users.MapPatch("/{userId}", UpdateUser);
@@ -26,6 +27,12 @@ public static class AdminUsersEndpoints
         var result = await service.ListUsersAsync(query, ctx.RequestAborted);
         return responseBuilder.BuildResponse(HttpStatusCode.OK, result, () => result.Data!);
     }
+     private static async Task<IResult> ListAllUsers(IAdminUsersService service,HttpContext ctx, IResponseBuilderService responseBuilder)
+    {
+        var result = await service.ListAllUsersAsync(ctx.RequestAborted);
+        return responseBuilder.BuildResponse(HttpStatusCode.OK, result, () => result.Data!);
+    }
+
 
     private static async Task<IResult> GetUser(string userId, IAdminUsersService service,
         HttpContext ctx, IResponseBuilderService responseBuilder)

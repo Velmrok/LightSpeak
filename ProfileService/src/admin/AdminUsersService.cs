@@ -10,6 +10,7 @@ namespace ProfileService.src.admin;
 public interface IAdminUsersService
 {
     Task<CallResult<PagedResponse<AdminUserListItem>>> ListUsersAsync(AdminUsersQuery query, CancellationToken ct);
+    Task<CallResult<List<AdminUserListItem>>> ListAllUsersAsync(CancellationToken ct);
     Task<CallResult<AdminUserDetails>> GetUserAsync(string userId, CancellationToken ct);
     Task<CallResult<CreateUserResponse>> CreateUserAsync(CreateUserRequest request, CancellationToken ct);
     Task<CallResult> UpdateUserAsync(string actorId, string userId, UpdateUserRequest request, CancellationToken ct);
@@ -106,6 +107,14 @@ public class AdminUsersService(IIdentityAdminClient identity, AppDbContext db) :
             .ToListAsync(ct);
 
         return CallResult.Success(Section, new PagedResponse<AdminUserListItem>(items, page, pageSize, total));
+    }
+    public async Task<CallResult<List<AdminUserListItem>>> ListAllUsersAsync(CancellationToken ct)
+    {
+        var profiles = db.Profiles.AsNoTracking();
+        var items = await profiles
+            .Select(p => new AdminUserListItem(p.Id, p.Username, p.Email, p.AvatarUrl, p.CreatedAt, p.IsDeleted, p.DeletedAt))
+            .ToListAsync(ct);
+        return CallResult.Success(Section, items);
     }
 
     public async Task<CallResult<AdminUserDetails>> GetUserAsync(string userId, CancellationToken ct)

@@ -4,6 +4,7 @@ import { AdminPanelService } from '../../../services/admin-panel.service';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { GLOBAL_ROLES, GlobalRole } from '../../../models/user';
 import { Router } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   imports: [TranslocoDirective, ReactiveFormsModule],
@@ -16,17 +17,18 @@ export class AdminUserFormComponent {
   private router = inject(Router);
   private adminPanelService = inject(AdminPanelService);
   public userId = input<string>();
-protected isEdit = computed(() => !!this.userId());
+  protected isEdit = computed(() => !!this.userId());
   protected form = this.fb.group({
     username: [null as string | null, Validators.required],
     email: [null as string | null, [Validators.required, Validators.email]],
     password: [null as string | null, this.isEdit() ? [] : [Validators.required]],
     roles: this.fb.control<string[] | null>(null),
   });
-protected submitting = signal(false);
+  private roles = toSignal(this.form.controls.roles.valueChanges, { initialValue: null });
+  protected submitting = signal(false);
   protected readonly globalRoles = GLOBAL_ROLES;
 
-    public constructor() {
+  public constructor() {
     effect(() => {
       this.userId();
       const password = this.form.controls.password;
@@ -37,7 +39,7 @@ protected submitting = signal(false);
   }
 
   protected hasRole(role: GlobalRole): boolean {
-    return this.form.controls.roles.value?.includes(role) ?? false;
+    return this.roles()?.includes(role) ?? false;
   }
 
   protected toggleRole(role: GlobalRole, checked: boolean): void {
@@ -52,8 +54,8 @@ protected submitting = signal(false);
   protected submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      
-return;
+
+      return;
     }
     this.submitting.set(true);
     if (this.isEdit()) {
@@ -71,7 +73,9 @@ return;
   private resetForm(): void {
     this.form.markAsPristine();
     if (this.isEdit()) {
+      
       this.adminPanelService.getUserDetails(this.userId()!).subscribe((details) => {
+        
         this.form.patchValue({
           username: details.username,
           email: details.email,

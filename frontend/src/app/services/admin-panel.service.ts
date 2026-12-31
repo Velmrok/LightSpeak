@@ -1,30 +1,29 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { inject, Service } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import { forkJoin, map, Observable, of, tap } from 'rxjs';
 import { ApiResponse } from '../models/api.response';
 import { AdminUserDetails, AdminUserListItem, AdminUserProfile, AdminUserStats, AdminUsersQuery, CreateUserRequest, PagedResponse, UpdateUserRequest } from '../models/admin.panel';
+import { AdminUserListFilterService } from './admin-user-list-filter.service';
 
 @Service()
 export class AdminPanelService {
     private http = inject(HttpClient);
+    private adminUserListFilterService = inject(AdminUserListFilterService);
+    private users = signal<AdminUserListItem[]>([]);
 
-    public getUsers(query: AdminUsersQuery): Observable<PagedResponse<AdminUserListItem>> {
-        let params = new HttpParams();
-        for (const [key, value] of Object.entries(query)) {
-            if (value !== undefined && value !== null && value !== '') {
-                params = params.set(key, String(value));
-            }
-        }
-
+    public fetchUsers(): Observable<void> {
         return this.http
-            .get<ApiResponse<PagedResponse<AdminUserListItem>>>('/api/admin/users', { params })
+            .get<ApiResponse<AdminUserListItem[]>>('/api/admin/users/all')
             .pipe(
-                map((res) => ({
-                    ...res.data,
-                    items: res.data.items.map((u) => ({ ...u, avatarUrl: u.avatarUrl || '/images/default-avatar.svg' })),
-                }))
+                map((res) => res.data.map((u) => ({ ...u, avatarUrl: u.avatarUrl || '/images/default-avatar.svg' }))),
+                tap((u) => this.users.set(u)),
+                map(()=>undefined)
             );
     }
+    public getUsers(query: AdminUsersQuery){
+        return this.adminUserListFilterService.Filter(query,this.users())
+    }
+
 
     public getUserDetails(userId: string): Observable<AdminUserDetails> {
         return forkJoin({

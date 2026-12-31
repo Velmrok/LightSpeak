@@ -34,10 +34,10 @@ export class AdminUsersComponent {
     };
   });
 
-  protected users = rxResource({
-    params: () => this.query(),
-    stream: ({ params }) => this.adminPanelService.getUsers(params),
+  protected download = rxResource({
+    stream: () => this.adminPanelService.fetchUsers(),
   });
+  protected users = computed(()=>this.adminPanelService.getUsers(this.query()));
 
   protected onFiltersChange(filters: AdminUsersFilters): void {
     this.filters.set(filters);
@@ -46,6 +46,6 @@ export class AdminUsersComponent {
 
   protected onDetailsClosed(): void {
     this.detailsOpen.set(false);
-    this.users.reload();
+    this.download.reload();
   }
 }

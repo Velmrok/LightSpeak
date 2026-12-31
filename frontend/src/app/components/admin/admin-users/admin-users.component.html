@@ -1,9 +1,9 @@
 <div class="users-view" [class.hidden]="detailsOpen()">
     <app-admin-users-filters (filtersChange)="onFiltersChange($event)" />
     <app-admin-users-list
-        [data]="users.value()"
-        [loading]="users.isLoading()"
-        [error]="!!users.error()"
+        [data]="users()"
+        [loading]="download.isLoading()"
+        [error]="!!download.error()"
         [(page)]="page"
         [(pageSize)]="pageSize" />
 </div>

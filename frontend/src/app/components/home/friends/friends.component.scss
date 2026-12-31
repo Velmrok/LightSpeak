@@ -1,7 +1,9 @@
 @use 'mixins' as *;
+
 .main-panel{
     @include panel($border-radius: 0);
 }
+
 .header{
-    @include panel-header();
+    @include panel-header;
 }

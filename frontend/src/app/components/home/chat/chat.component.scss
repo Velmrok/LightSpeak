@@ -1,16 +1,18 @@
 @use 'mixins' as *;
+
 .main-panel {
   @include panel($border-radius:0);
 
   border-left: none;
 
 }
+
 .empty{
+  align-items: center;
     display: flex;
   flex-direction: column;
   gap: 12px;
-  align-items: center;
+  height: 100%;
   justify-content: center;
   width: 100%;
-  height: 100%;
 }

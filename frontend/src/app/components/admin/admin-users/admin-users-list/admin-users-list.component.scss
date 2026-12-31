@@ -2,17 +2,17 @@
 @use 'mixins' as *;
 
 :host {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
     color-scheme: dark;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
 }
 
 .panel {
     display: flex;
-    flex-direction: column;
     flex: 1;
+    flex-direction: column;
     min-height: 0;
 }
 
@@ -25,42 +25,46 @@
 
 .state {
     color: $text-muted;
-    text-align: center;
     padding: 40px 0;
+    text-align: center;
+
     &.error {
         color: $error;
     }
 }
 
 .users {
-    width: 100%;
     border-collapse: collapse;
     transition: opacity 0.2s ease;
+    width: 100%;
+
     &.loading {
         opacity: 0.5;
     }
 
     th {
-        position: sticky;
-        top: 0;
+        border-bottom: 1px solid $border-sunken;
         color: $text-muted;
         font-size: 0.9rem;
-        font-weight: normal;
-        text-align: left;
+        font-weight: 400;
         padding: 12px 10px;
-        border-bottom: 1px solid $border-sunken;
+        position: sticky;
+        text-align: left;
+        top: 0;
     }
 
     td {
-        padding: 8px 10px;
         border-bottom: 1px solid $border-sunken;
+        padding: 8px 10px;
     }
 
     tbody tr {
         position: relative;
+
         &:hover {
             background-color: $surface-hover;
         }
+
         &:has(.row-link:focus-visible) {
             outline: 1px solid $primary;
             outline-offset: -1px;
@@ -74,17 +78,18 @@
 }
 
 .user {
-    display: flex;
     align-items: center;
+    display: flex;
     gap: 10px;
 }
 
 .row-link {
     outline: none;
+
     &::after {
         content: '';
-        position: absolute;
         inset: 0;
+        position: absolute;
     }
 }
 
@@ -112,9 +117,9 @@
 }
 
 .badge {
-    padding: 2px 8px;
     border-radius: 8px;
     font-size: 0.8rem;
+    padding: 2px 8px;
 }
 
 .badge-active {
@@ -122,18 +127,18 @@
 }
 
 .badge-deleted {
-    position: relative;
-    color: $error;
     border: 1px solid $error;
+    color: $error;
+    position: relative;
 }
 
 .pagination {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 20px;
     border-top: 1px solid $border-surface;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 12px 20px;
 }
 
 .label {
@@ -142,38 +147,41 @@
 }
 
 .input {
-    padding: 8px;
+    background: $surface-sunken;
     border: 1px solid $border-sunken;
     border-radius: 8px;
-    background: $surface-sunken;
     color: $text;
+    padding: 8px;
+
     &:focus {
-        outline: none;
         border-color: $primary;
+        outline: none;
     }
 }
 
 .page-size {
-    display: flex;
     align-items: center;
+    display: flex;
     gap: 8px;
 }
 
 .pages {
-    display: flex;
     align-items: center;
+    display: flex;
     gap: 6px;
 }
 
 .icon-btn {
-    min-width: 36px;
-    padding: 6px 10px;
+    background: $surface-sunken;
     border: 1px solid $border-sunken;
     border-radius: 8px;
-    background: $surface-sunken;
+    min-width: 36px;
+    padding: 6px 10px;
+
     &:hover:not(:disabled) {
         background: $surface-hover;
     }
+
     &:disabled {
         cursor: not-allowed;
         opacity: 0.5;

@@ -14,29 +14,32 @@ body {
 .btn-reset {
   background: none;
   border: 0;
-  color: inherit;
+  color: $text;
   cursor: pointer;
   font: inherit;
   margin: 0;
   padding: 0;
-  color: $text;
 }
+
 .link-reset {
   color: $text;
-  text-decoration: none;
   display: block;
+  text-decoration: none;
 }
+
 .app-backdrop {
   background: rgb(0 0 0 / 60%);
 }
+
 .btn-close{
     background-color: $close-button;
     border: none;
+    border-radius: 4px;
     color: $text;
     cursor: pointer;
-    padding: 5px 10px;
-    border-radius: 4px;
     font-size: 1rem;
+    padding: 5px 10px;
+
     &:hover{
         background-color: $close-button-hover;
     }

@@ -21,8 +21,9 @@
 
 .avatar-button {
   @include avatar-button($size: 40px);
-  min-width: 40px;
+
   min-height: 40px;
+  min-width: 40px;
 }
 
 .header {

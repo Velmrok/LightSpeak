@@ -8,9 +8,9 @@
 
 
 .channel-button {
+  border-radius: 8px;
   display: block;
   padding: 8px;
-  border-radius: 8px;
 
   &:hover { background-color: $surface-hover; font-weight: 900; }
   &.selected { background-color: $surface-selected; font-weight: 900; }

@@ -1,37 +1,36 @@
 @use 'variables' as *;
 
 :host {
-  position: fixed;
-  top: 1rem;
-  right: 1rem;
-  z-index: 10000;
-  width: 300px;
   pointer-events: none;
+  position: fixed;
+  right: 1rem;
+  top: 1rem;
+  width: 300px;
+  z-index: 10000;
 }
 
 
 
 .toast-container {
+    align-self: center;
     display: flex;
     flex-direction: column;
-    width: 100%;
-    height: 100%;
-    align-self: center;
-
     gap: 16px;
+    height: 100%;
+    width: 100%;
 }
 
 .toast {
-    pointer-events: auto;
-    display: flex;
-    width: 100%;
-    justify-content: space-between;
     align-items: center;
-    padding: 16px 12px;
     background-color: $surface-selected;
     border: 2px solid $success;
-    color: $success;
     border-radius: 6px;
+    color: $success;
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 12px;
+    pointer-events: auto;
+    width: 100%;
   
 
     &.error {
@@ -40,8 +39,8 @@
     }
 
     &:hover {
-        border: 2px solid $toast-selected;
         background-color: $surface-hover;
+        border: 2px solid $toast-selected;
     }
 
 }
@@ -55,11 +54,11 @@
 }
 
 @keyframes toast-in {
-  from { transform: translateX(100%); opacity: 0; }
-  to   { transform: translateX(0);    opacity: 1; }
+  from { opacity: 0; transform: translateX(100%); }
+  to   {    opacity: 1; transform: translateX(0); }
 }
 
 @keyframes toast-out {
-  from { transform: translateX(0);    opacity: 1; }
-  to   { transform: translateX(100%); opacity: 0; }
+  from {    opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(100%); }
 }

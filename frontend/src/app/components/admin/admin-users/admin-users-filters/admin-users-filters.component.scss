@@ -1,15 +1,15 @@
 @use 'variables' as *;
 
 :host {
-    display: block;
-    color-scheme: dark;
     border-bottom: 1px solid $border-surface;
+    color-scheme: dark;
+    display: block;
 }
 
 .filters {
+    align-items: flex-end;
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
     gap: 12px;
     padding: 16px 20px;
 }
@@ -31,14 +31,15 @@
 }
 
 .input {
-    padding: 8px;
+    background: $surface-sunken;
     border: 1px solid $border-sunken;
     border-radius: 8px;
-    background: $surface-sunken;
     color: $text;
+    padding: 8px;
+
     &:focus {
-        outline: none;
         border-color: $primary;
+        outline: none;
     }
 }
 
@@ -48,21 +49,23 @@
 }
 
 .icon-btn {
-    min-width: 36px;
-    padding: 6px 10px;
+    background: $surface-sunken;
     border: 1px solid $border-sunken;
     border-radius: 8px;
-    background: $surface-sunken;
+    min-width: 36px;
+    padding: 6px 10px;
+
     &:hover {
         background: $surface-hover;
     }
 }
 
 .cancel-btn {
-    padding: 8px 16px;
+    background: $surface-sunken;
     border: 1px solid $border-sunken;
     border-radius: 8px;
-    background: $surface-sunken;
+    padding: 8px 16px;
+
     &:hover {
         background: $surface-hover;
     }

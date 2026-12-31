@@ -1,30 +1,36 @@
 @use 'mixins' as *;
 @use 'variables' as *;
+
 .main-panel{
     @include panel($border-radius: 0 0 0 0);
 }
+
 .header{
-    @include panel-header();
+    @include panel-header;
 }
+
 .create-panel {
+  align-items: center;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  align-items: center;
+  height: 100%;
   justify-content: center;
   width: 100%;
-  height: 100%;
   
 }
+
 .create-btn {
-  padding: 8px 16px;
+  background: $primary;
   border: none;
   border-radius: 8px;
-  background: $primary;
   color: white;
+  padding: 8px 16px;
+
   &:hover:not(:disabled) {
     background: $primary-hover;
   }
+
    &:disabled {
     cursor: not-allowed;
     opacity: 0.5;

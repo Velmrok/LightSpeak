@@ -1,14 +1,14 @@
 @use 'variables' as *;
 
 .modal {
+  align-items: center;
   background-color: $surface;
   border: 1px solid $border-surface;
   border-radius: 16px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 24px;
   max-height: 85vh;
+  padding: 24px;
 }
 
 .close-btn {
@@ -18,27 +18,28 @@
   color: white;
   padding: 6px 12px;
   transition: background 0.3s ease;
+
   &:hover {
     background: $close-button-hover;
   }
 }
 
 .title {
-  font-size: 1.5rem;
-  font-weight: bold;
-  margin-bottom: 16px;
   color: $text;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 16px;
 }
 
 .modal-body {
-  width: 100%;
-  overflow-y: auto;
   min-height: 50px;
+  overflow-y: auto;
+  width: 100%;
 }
 
 .actions {
   display: flex;
   justify-content: space-between;
-  width: 100%;
   margin-top: 16px;
+  width: 100%;
 }

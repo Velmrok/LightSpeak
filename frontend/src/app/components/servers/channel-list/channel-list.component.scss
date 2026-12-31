@@ -7,15 +7,17 @@
 
 .header {
   @include panel-header;
+
   width: 100%;
 
 }
+
 .header-content {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  width: 95%;
+  display: flex;
   gap: 8px;
+  justify-content: space-between;
+  width: 95%;
 }
 
 .server-info {
@@ -23,23 +25,27 @@
   justify-content: space-between;
   width: 90%;
 }
+
 .channel-list {
   @include panel-content;
 }
+
 .channels-content{
-  width: 100%;
-  height: 100%;
+  align-items: center;
   display: flex;
   flex-direction: column;
-  align-items: center;  
+  height: 100%;
+  width: 100%;  
 
 }
+
 .settings-btn{
-  display: flex;
   align-items: center;
-  justify-content: center;
   border-radius: 16%;
+  display: flex;
+  justify-content: center;
   padding: 5px;
+
   &:hover{
     background-color: $surface-hover;
   }

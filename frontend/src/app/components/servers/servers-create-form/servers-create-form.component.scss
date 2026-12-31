@@ -9,37 +9,43 @@ form {
 }
 
 .cancel-btn{
-  padding: 8px 16px;
+  background: $surface-sunken;
   border: 1px solid $border-sunken;
   border-radius: 8px;
-  background: $surface-sunken;
+  padding: 8px 16px;
+
   &:hover{
     background: $surface-hover;
   }
 }
+
 .submit-btn{
-  padding: 8px 16px;
+  background: $primary;
   border: none;
   border-radius: 8px;
-  background: $primary;
   color: white;
+  padding: 8px 16px;
+
   &:hover:not(:disabled) {
     background: $primary-hover;
   }
+
    &:disabled {
     cursor: not-allowed;
     opacity: 0.5;
   }
 }
+
 .input{
-  width: 100%;
-  padding: 8px;
+  background: $surface-sunken;
   border: 1px solid $border-sunken;
   border-radius: 8px;
-  background: $surface-sunken;
   color: $text;
+  padding: 8px;
+  width: 100%;
+
   &:focus{
-    outline: none;
     border-color: $primary;
+    outline: none;
   }
 }

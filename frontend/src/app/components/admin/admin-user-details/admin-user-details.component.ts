@@ -31,16 +31,19 @@ export class AdminUserDetailsComponent {
 
   protected notFound = computed(() => {
     const error = this.details.error();
-    return error instanceof HttpErrorResponse && error.status === 404;
+    
+return error instanceof HttpErrorResponse && error.status === 404;
   });
 
   protected canDelete = computed(() => {
     const user = this.details.value();
-    return !!user && !user.isDeleted && user.id !== this.auth.getUser()?.id;
+    
+return !!user && !user.isDeleted && user.id !== this.auth.getUser()?.id;
   });
   protected canEdit = computed(() => {
     const user = this.details.value();
-    return !!user && !user.isDeleted;
+    
+return !!user && !user.isDeleted;
   });
 
   protected navigateToEdit(): void {

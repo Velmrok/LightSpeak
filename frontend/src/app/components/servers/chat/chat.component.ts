@@ -29,7 +29,7 @@ export class ServerChatComponent {
       ? { key: 'servers.chatInputPlaceholder', params: { channel: this.channelSummary()!.name } }
       : { key: 'servers.noWritePermission', params: {} },
   );
-  constructor() {
+  public constructor() {
     effect(() => this.channelService.selectChannel(this.channelId()));
   }
 }

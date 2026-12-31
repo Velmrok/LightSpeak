@@ -78,7 +78,8 @@ export class MessagesStoreService {
         `/api/servers/channels/${channelId}/messages`, { content })
     );
     this.addIncoming(res.data);
-    return res.data;
+    
+return res.data;
   }
 
 

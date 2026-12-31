@@ -1,4 +1,4 @@
-import { Component,  computed,  inject, input } from '@angular/core';
+import { Component,  inject } from '@angular/core';
 import { ServerSummary } from '../../../models/server';
 import {  ServerAvatarComponent } from './server-avatar/server-avatar.component';
 import { ServersAddBtnComponent} from './servers-add-btn/servers-add-btn.component';

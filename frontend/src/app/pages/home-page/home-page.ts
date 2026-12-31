@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { DmListComponent } from '../../components/home/dm-list/dm-list.component';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { HomeService } from '../../services/home-service';
@@ -12,7 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   templateUrl: './home-page.html',
 })
 export class HomePage {
-  constructor() {
+  public constructor() {
     const state = inject(HomeService);
     inject(Router).events.pipe(
       filter((e) => e instanceof NavigationEnd),

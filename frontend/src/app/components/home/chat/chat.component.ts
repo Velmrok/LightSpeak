@@ -1,6 +1,6 @@
 import { Component,computed,effect,inject, input } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { ChannelMessage, ChannelSummary } from '../../../models/server';
+import { ChannelMessage} from '../../../models/server';
 import { ChatViewComponent } from '../../chat-view/chat-view.component';
 import { DmService } from '../../../services/dm.service';
 
@@ -18,11 +18,13 @@ export class DmChatComponent {
   protected t = inject(TranslocoService);
   protected canWrite = computed(() => !this.selectedDmChannel()?.user.isDeleted);
 
+  public constructor() {
+    effect(() => this.dmService.setLastChannel(this.channelId()));
+  }
+
+
   protected onSent(message: ChannelMessage): void {
     this.dmService.addMessage(message);
-  }
-   constructor() {
-    effect(() => this.dmService.setLastChannel(this.channelId()));
   }
 
 }

@@ -1,6 +1,6 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
-import { forkJoin, map, Observable, of, tap } from 'rxjs';
+import { forkJoin, map, Observable,  tap } from 'rxjs';
 import { ApiResponse } from '../models/api.response';
 import { AdminUserDetails, AdminUserListItem, AdminUserProfile, AdminUserStats, AdminUsersQuery, CreateUserRequest, PagedResponse, UpdateUserRequest } from '../models/admin.panel';
 import { AdminUserListFilterService } from './admin-user-list-filter.service';
@@ -20,8 +20,8 @@ export class AdminPanelService {
                 map(()=>undefined)
             );
     }
-    public getUsers(query: AdminUsersQuery){
-        return this.adminUserListFilterService.Filter(query,this.users())
+    public getUsers(query: AdminUsersQuery) : PagedResponse<AdminUserListItem>{
+        return this.adminUserListFilterService.getPaged(query,this.users());
     }
 
 

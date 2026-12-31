@@ -22,7 +22,8 @@ export class AdminUsersComponent {
 
   private query = computed<AdminUsersQuery>(() => {
     const f = this.filters();
-    return {
+    
+return {
       search: f.search.trim(),
       status: f.status,
       createdFrom: f.createdFrom ? `${f.createdFrom}T00:00:00` : undefined,

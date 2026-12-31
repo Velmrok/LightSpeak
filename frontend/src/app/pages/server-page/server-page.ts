@@ -22,7 +22,8 @@ export class ServerPage {
 
   protected selectedChannelSummary = computed(() => {
     const id = this.selectedChannelId();
-    return this.server()?.channels.find((c) => c.id === id) ?? null;
+    
+return this.server()?.channels.find((c) => c.id === id) ?? null;
   });
 
   public details = rxResource({

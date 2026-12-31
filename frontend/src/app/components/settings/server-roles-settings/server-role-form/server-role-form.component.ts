@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, input, output, signal } from '@ang
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { finalize, Observable } from 'rxjs';
-import { ALL_PERMISSIONS, EVERYONE_ROLE_NAME, OWNER_ROLE_NAME, PatchRoleRequest, Permission, Role } from '../../../../models/server';
+import { ALL_PERMISSIONS, EVERYONE_ROLE_NAME, OWNER_ROLE_NAME, Permission, Role } from '../../../../models/server';
 import { RolesService } from '../../../../services/roles.service';
 
 export interface RoleFormValue {
@@ -43,7 +43,7 @@ export class ServerRoleFormComponent {
     }),
   });
 
-  constructor() {
+  public constructor() {
     effect(() => {
       const role = this.role();
       this.error.set(false);
@@ -69,14 +69,16 @@ export class ServerRoleFormComponent {
   protected cancel(): void {
     if (this.isCreate()) {
       this.cancelled.emit();
-      return;
+      
+return;
     }
     this.resetForm(this.role());
   }
 
   private create(): Observable<void> {
     const { name, color } = this.form.getRawValue();
-    return this.rolesService.createRole(
+    
+return this.rolesService.createRole(
       this.serverId(),
       name,
       this.nextPriority(),
@@ -88,7 +90,8 @@ export class ServerRoleFormComponent {
   private update(role: Role): Observable<void> {
     const { name, color } = this.form.getRawValue();
     const selected = this.selectedPermissions();
-    return this.rolesService.patchRole(this.serverId(), role.id, {
+    
+return this.rolesService.patchRole(this.serverId(), role.id, {
       newName: name !== role.name ? name : undefined,
       newColor: color !== role.color ? color : undefined,
       addedPermissions: selected.filter((p) => !role.permissions.includes(p)),
@@ -98,23 +101,26 @@ export class ServerRoleFormComponent {
 
   private selectedPermissions(): Permission[] {
     const { permissions } = this.form.getRawValue();
-    return this.allPermissions.filter((p) => permissions[p]);
+    
+return this.allPermissions.filter((p) => permissions[p]);
   }
 
   private nextPriority(): number {
     const roles = this.rolesService.getRoles(this.serverId());
-    return roles.length ? Math.max(...roles.map((r) => r.priority)) + 1 : 0;
+    
+return roles.length ? Math.max(...roles.map((r) => r.priority)) + 1 : 0;
   }
 
   private resetForm(role: Role | null): void {
+    const permissions = role?.permissions ?? [];
     this.form.reset({
       name: role?.name ?? '',
       color: role?.color ?? '#e2e2e2',
       permissions: {
-        ReadOnChannel: role?.permissions.includes('ReadOnChannel') ?? false,
-        WriteOnChannel: role?.permissions.includes('WriteOnChannel') ?? false,
-        ManageChannels: role?.permissions.includes('ManageChannels') ?? false,
-        ManageRoles: role?.permissions.includes('ManageRoles') ?? false,
+        ReadOnChannel: permissions.includes('ReadOnChannel'),
+        WriteOnChannel: permissions.includes('WriteOnChannel'),
+        ManageChannels: permissions.includes('ManageChannels'),
+        ManageRoles: permissions.includes('ManageRoles'),
       },
     });
   }
@@ -125,7 +131,8 @@ export class ServerRoleFormComponent {
 
     if (role.name === OWNER_ROLE_NAME) {
       this.form.disable();
-      return;
+      
+return;
     }
     if (role.name === EVERYONE_ROLE_NAME) {
       this.form.controls.name.disable();

@@ -1,4 +1,4 @@
-import { computed, Service, signal } from '@angular/core';
+import {  Service, signal } from '@angular/core';
 import { Section } from '../models/section';
 import { DmChannelSummary } from '../models/dm';
 import { ChannelMessage } from '../models/server';
@@ -46,7 +46,8 @@ export class DmService {
                 ...dm,
                 lastMessage: { senderId: message.sender.id, content: message.content, timestamp: message.timestamp },
             };
-            return [updated, ...list.filter((c) => c.id !== message.channelId)];
+            
+return [updated, ...list.filter((c) => c.id !== message.channelId)];
         });
     }
 }

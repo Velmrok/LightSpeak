@@ -41,7 +41,7 @@ export class ChannelCreateFormComponent {
         next: (data) => {
           const id = data.id;
           if (id) this.router.navigateByUrl(`/servers/${this.data.serverId}/${id}`);
-          this.dialogRef.close(true)}
+          this.dialogRef.close(true);}
           ,
         error: () => this.error.set('channels.create.error'),
       });

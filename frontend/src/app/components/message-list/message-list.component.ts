@@ -54,7 +54,8 @@ export class MessageListComponent {
         result.push({ id: message.id, sender: message.sender, timestamp: message.timestamp, messages: [message] });
       }
     }
-    return result;
+    
+return result;
   });
 
   public constructor() {
@@ -86,7 +87,8 @@ export class MessageListComponent {
     if (prevmessage.sender.id !== message.sender.id) return true;
     const prevTime = new Date(prevmessage.timestamp).getTime();
     const currTime = new Date(message.timestamp).getTime();
-    return (currTime - prevTime) > 5 * 60 * 1000;
+    
+return (currTime - prevTime) > 5 * 60 * 1000;
   }
 
   protected onScroll(): void {

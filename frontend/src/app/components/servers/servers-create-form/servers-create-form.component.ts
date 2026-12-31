@@ -36,7 +36,7 @@ export class ServersCreateFormComponent {
     .pipe(finalize(() => this.loading.set(false)))
     .subscribe({
       next: (response) => {
-        const id = response.data?.serverId;
+        const id = response.data.serverId;
         if (id) this.router.navigateByUrl(`/servers/${id}`);
         this.dialogRef.close(true);
         this.error.set(null);

@@ -17,7 +17,8 @@ export const serverExistsGuard: CanActivateFn = (route) => {
             if (err.status === 404) {
                 return of(new RedirectCommand(router.parseUrl('/not-found'), { skipLocationChange: true }));
             }
-            return throwError(() => err);
+            
+return throwError(() => err);
         })
     );
 };

@@ -44,7 +44,7 @@ export class AuthService {
   }
 
   public hasRole(...roles: GlobalRole[]): boolean {
-    return roles.some(role => this.roles().includes(role));
+    return roles.some((role) => this.roles().includes(role));
   }
 
   public getUser(): User | null {

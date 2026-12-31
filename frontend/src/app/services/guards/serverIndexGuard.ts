@@ -14,7 +14,8 @@ export const serverIndexGuard: CanActivateFn = (route) => {
   return servers.loadServerDetails(serverId).pipe(
     map((details) => {
       const target = channels.lastChannel(serverId) ?? details.channels[0]?.id;
-      return target ? router.createUrlTree(['/servers', serverId, target]) : true;
+      
+return target ? router.createUrlTree(['/servers', serverId, target]) : true;
     }),
     catchError(() => of(true)),
   );

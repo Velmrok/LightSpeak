@@ -22,7 +22,8 @@ export class ServersService {
         for (const [serverId, details] of this.serversDetails()) {
             result.set(serverId, new Map(details.members.map((m) => [m.id, m])));
         }
-        return result;
+        
+return result;
     });
     private readonly serverIdByChannelId = computed(() => {
         const byId = new Map<string, string>();
@@ -58,7 +59,8 @@ export class ServersService {
         if (cached) {
             return of(cached);
         }
-        return this.refreshServerDetails(serverId);
+        
+return this.refreshServerDetails(serverId);
     }
     public refreshServerDetails(serverId: string): Observable<ServerDetails> {
         return this.http
@@ -72,7 +74,8 @@ export class ServersService {
     }
     public permissionsFor(serverId: string): PermissionSet {
         const details = this.serversDetails().get(serverId);
-        return details ? new PermissionSet(details.myPermissions) : NO_PERMISSIONS;
+        
+return details ? new PermissionSet(details.myPermissions) : NO_PERMISSIONS;
     }
     public setSection(section: Section<ServerSummary[]>): void {
         if (section.status === 'ok') {
@@ -95,22 +98,25 @@ export class ServersService {
         this.serversDetails.update((m) => {
             const details = m.get(serverId);
             if (!details) return m;
-            return new Map(m).set(serverId, { ...details, channels: [...details.channels, channel] });
+            
+return new Map(m).set(serverId, { ...details, channels: [...details.channels, channel] });
         });
     }
     public setMemberRoles(serverId: string, userId: string, change: (ids: string[]) => string[]): void {
         this.serversDetails.update((m) => {
             const details = m.get(serverId);
             if (!details) return m;
-            const members = details.members.map((mb) => (mb.id === userId ? { ...mb, roleIds: change(mb.roleIds ?? []) } : mb));
-            return new Map(m).set(serverId, { ...details, members });
+            const members = details.members.map((mb) => (mb.id === userId ? { ...mb, roleIds: change(mb.roleIds) } : mb));
+            
+return new Map(m).set(serverId, { ...details, members });
         });
     }
     public setRoles(serverId: string, roles: Role[]): void {
         this.serversDetails.update((m) => {
             const details = m.get(serverId);
             if (!details) return m;
-            return new Map(m).set(serverId, { ...details, roles });
+            
+return new Map(m).set(serverId, { ...details, roles });
         });
     }
 

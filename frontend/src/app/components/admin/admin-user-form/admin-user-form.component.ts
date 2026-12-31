@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import { FormBuilder, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdminPanelService } from '../../../services/admin-panel.service';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { GLOBAL_ROLES, GlobalRole } from '../../../models/user';
@@ -26,6 +26,16 @@ protected isEdit = computed(() => !!this.userId());
 protected submitting = signal(false);
   protected readonly globalRoles = GLOBAL_ROLES;
 
+    public constructor() {
+    effect(() => {
+      this.userId();
+      const password = this.form.controls.password;
+      password.setValidators(this.isEdit() ? [] : [Validators.required]);
+      password.updateValueAndValidity();
+      this.resetForm();
+    });
+  }
+
   protected hasRole(role: GlobalRole): boolean {
     return this.form.controls.roles.value?.includes(role) ?? false;
   }
@@ -37,20 +47,13 @@ protected submitting = signal(false);
     control.markAsDirty();
   }
 
-  public constructor() {
-    effect(() => {
-      this.userId();
-      const password = this.form.controls.password;
-      password.setValidators(this.isEdit() ? [] : [Validators.required]);
-      password.updateValueAndValidity();
-      this.resetForm();
-    })
-  }
+
 
   protected submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      return;
+      
+return;
     }
     this.submitting.set(true);
     if (this.isEdit()) {

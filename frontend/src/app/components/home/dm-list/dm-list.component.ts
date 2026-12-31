@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component,  inject } from '@angular/core';
 import { DmService } from '../../../services/dm.service';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { RouterLink, RouterLinkActive } from '@angular/router';

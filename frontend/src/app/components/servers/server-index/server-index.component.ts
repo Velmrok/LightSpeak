@@ -22,16 +22,18 @@ export class ServerIndexComponent {
   protected perms = computed(() => this.serversService.permissionsFor(this.serverId()));
   private dialog = inject(Dialog);
 
+  public constructor() {
+    effect(() => {
+      const target = this.channelService.lastChannel(this.serverId()) ?? this.server()?.channels[0]?.id;
+      if (target) this.router.navigate([target], { relativeTo: this.route.parent, replaceUrl: true });
+    });
+  }
+
   protected open(): void {
     this.dialog.open<boolean, ChannelCreateFormData>(ChannelCreateFormComponent, {
       data: { serverId: this.serverId() },
       backdropClass: 'app-backdrop',
     });
   }
-  constructor() {
-    effect(() => {
-      const target = this.channelService.lastChannel(this.serverId()) ?? this.server()?.channels[0]?.id;
-      if (target) this.router.navigate([target], { relativeTo: this.route.parent, replaceUrl: true });
-    });
-  }
+
 }

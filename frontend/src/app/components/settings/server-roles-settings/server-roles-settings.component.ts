@@ -21,12 +21,14 @@ export class ServerRolesSettingsComponent {
   protected myTopRole = computed(() => {
     const userId = this.authService.getUser()?.id;
     const member = userId ? this.serversService.getMember(userId, this.serverId()) : null;
-    return member ? this.rolesService.getMemberRoles(this.serverId(), member)[0] ?? null : null;
+    
+return member ? this.rolesService.getMemberRoles(this.serverId(), member)[0] ?? null : null;
   });
 
   private myTopIndex = computed(() => {
     const top = this.myTopRole();
-    return top ? this.roles().findIndex((r) => r.id === top.id) : this.roles().length;
+    
+return top ? this.roles().findIndex((r) => r.id === top.id) : this.roles().length;
   });
   public serverId = input.required<string>();
 
@@ -37,7 +39,7 @@ export class ServerRolesSettingsComponent {
   private selectedRoleId = signal<string | null>(null);
 
   protected selectedRole = computed(() =>
-    this.roles().find((r) => r.id === this.selectedRoleId()) ?? this.roles()[0] ?? null
+    this.roles().find((r) => r.id === this.selectedRoleId()) ?? this.roles()[0]
   );
 
   protected selectRole(id: string): void {

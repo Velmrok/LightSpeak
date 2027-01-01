@@ -1,10 +1,11 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdminPanelService } from '../../../services/admin-panel.service';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { GLOBAL_ROLES, GlobalRole } from '../../../models/user';
 import { Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ToastService } from '../../../services/toast.service';
 
 @Component({
   imports: [TranslocoDirective, ReactiveFormsModule],
@@ -16,6 +17,8 @@ export class AdminUserFormComponent {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private adminPanelService = inject(AdminPanelService);
+  private toastService = inject(ToastService);
+  private transoloco = inject(TranslocoService);
   public userId = input<string>();
   protected isEdit = computed(() => !!this.userId());
   protected form = this.fb.group({
@@ -61,6 +64,7 @@ export class AdminUserFormComponent {
     if (this.isEdit()) {
       this.adminPanelService.updateUser(this.userId()!, this.form.getRawValue()).subscribe(() => {
         this.submitting.set(false);
+        this.router.navigate(['/admin/users', this.userId()]);
       });
     } else {
       const { username, email, password, roles } = this.form.getRawValue();
@@ -69,6 +73,8 @@ export class AdminUserFormComponent {
         this.router.navigate(['/admin/users', id]);
       });
     }
+    this.toastService.success(this.transoloco.translate("success"))
+    
   }
   private resetForm(): void {
     this.form.markAsPristine();

@@ -62,6 +62,7 @@ return result;
 
     effect(() => {
       const id = this.channelId();
+      this.store.statesCacheVersion();
       untracked(() => void this.enterChannel(id));
     });
 

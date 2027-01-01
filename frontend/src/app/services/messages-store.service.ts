@@ -14,6 +14,8 @@ export class MessagesStoreService {
 
 
   private readonly states = signal<ReadonlyMap<string, ChannelState>>(new Map());
+  private readonly statesCacheVersionSignal = signal(0);
+  public readonly statesCacheVersion = this.statesCacheVersionSignal.asReadonly();
 
   private readonly scrollPositions = new Map<string, number>();
   private readonly drafts = signal<ReadonlyMap<string, string>>(new Map());
@@ -110,6 +112,11 @@ return res.data;
 
       return next;
     });
+  }
+  public clear(): void {
+    this.states.set(new Map());
+    this.scrollPositions.clear();
+    this.statesCacheVersionSignal.update((v) => v + 1);
   }
 }
 

@@ -3,8 +3,8 @@ using Common.Dto.Events;
 
 namespace NotificationsService.src.dto;
 public record MessageCreatedClientDto(
-    string MessageId,
+    string Id,
     string ChannelId,
     string Content,
-    DateTime CreatedAt,
+    DateTime Timestamp,
     SenderSnapshot Sender);

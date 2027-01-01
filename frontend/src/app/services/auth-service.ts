@@ -5,6 +5,7 @@ import { GlobalRole, User } from '../models/user';
 import { LoginCredentials, RegisterCredentials } from '../models/auth';
 import { TranslocoService } from '@jsverse/transloco';
 import { ApiResponse } from '../models/api.response';
+import { HubConnectionService } from './realtime/hub-connection.service';
 
 
 
@@ -12,7 +13,7 @@ import { ApiResponse } from '../models/api.response';
 export class AuthService {
   private http = inject(HttpClient);
   private transloco = inject(TranslocoService);
-
+  private hub = inject(HubConnectionService);
   private user = signal<User | null>(null);
   public readonly isLoggedIn = computed(() => this.user() !== null);
   public readonly roles = computed(() => this.user()?.roles ?? []);
@@ -59,11 +60,11 @@ export class AuthService {
     );
   }
   public logout(): Observable<void> {
-    console.log('Logging out...');
 
     return this.http.post<void>('/api/logout', {}, { withCredentials: true }).pipe(
       tap(() => {
         this.clear();
+        this.hub.stop();
       }),
     );
   }

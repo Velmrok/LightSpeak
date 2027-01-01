@@ -173,5 +173,6 @@
     "errors": {
         "default": "An unexpected error has occurred."
     },
-    "unexpectedError": "Something went wrong. Please try again."
+    "unexpectedError": "Something went wrong. Please try again.",
+    "success": "Success!"
 }

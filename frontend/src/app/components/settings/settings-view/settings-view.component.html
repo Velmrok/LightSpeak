@@ -11,12 +11,17 @@
     </div>
     <div class="right">
         <div class="header">
-           <span> {{ t(titleKey()) }}</span>
+            @if (canGoBack()) {
+            <button class="btn-reset back-button" (click)="goBack()">
+                <mat-icon>arrow_back</mat-icon>
+            </button>
+            }
+            <span> {{ t(titleKey()) }}</span>
             <a routerLink=".." class="link-reset close-button">X</a>
         </div>
         <div class="settings">
-        <router-outlet></router-outlet>
+            <router-outlet></router-outlet>
         </div>
     </div>
-
-</div>
+    
+    </div>

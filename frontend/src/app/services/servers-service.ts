@@ -111,6 +111,14 @@ return new Map(m).set(serverId, { ...details, channels: [...details.channels, ch
 return new Map(m).set(serverId, { ...details, members });
         });
     }
+    public removeMember(serverId: string, userId: string): void {
+        this.serversDetails.update((m) => {
+            const details = m.get(serverId);
+            if (!details) return m;
+
+            return new Map(m).set(serverId, { ...details, members: details.members.filter((mb) => mb.id !== userId) });
+        });
+    }
     public setRoles(serverId: string, roles: Role[]): void {
         this.serversDetails.update((m) => {
             const details = m.get(serverId);

@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<ChannelPermissionOverwrite> ChannelPermissionOverwrites => Set<ChannelPermissionOverwrite>();
+    public DbSet<ServerBan> ServerBans => Set<ServerBan>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -68,6 +69,14 @@ public class AppDbContext : DbContext
     .HasIndex(c => new { c.UserLowId, c.UserHighId }).IsUnique();
         modelBuilder.Entity<ChatMessage>()
             .HasIndex(m => m.SenderId);
+
+        modelBuilder.Entity<ServerBan>()
+            .HasKey(b => new { b.ServerId, b.UserId });
+        modelBuilder.Entity<ServerBan>()
+            .HasOne(b => b.Server)
+            .WithMany()
+            .HasForeignKey(b => b.ServerId)
+            .OnDelete(DeleteBehavior.Cascade);
 
        
     }

@@ -177,6 +177,26 @@ namespace ServersService.Migrations
                     b.ToTable("Servers");
                 });
 
+            modelBuilder.Entity("ServersService.src.models.ServerBan", b =>
+                {
+                    b.Property<string>("ServerId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("BannedById")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("ServerId", "UserId");
+
+                    b.ToTable("ServerBans");
+                });
+
             modelBuilder.Entity("ServersService.src.models.UserSnapshot", b =>
                 {
                     b.Property<string>("Id")
@@ -297,6 +317,17 @@ namespace ServersService.Migrations
                         .HasForeignKey("ServerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ServersService.src.models.ServerBan", b =>
+                {
+                    b.HasOne("ServersService.src.models.Server", "Server")
+                        .WithMany()
+                        .HasForeignKey("ServerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Server");
                 });
 
             modelBuilder.Entity("ServersService.src.models.ServerChannel", b =>

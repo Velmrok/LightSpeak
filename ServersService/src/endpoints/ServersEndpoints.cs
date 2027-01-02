@@ -34,6 +34,9 @@ public static class ServersEndpoints
 
         app.MapPut("/{serverId}/roles/order", UpdateRoleOrder).RequirePermission(Permission.ManageRoles);
 
+        app.MapDelete("/{serverId}/members/{targetUserId}", KickMember).RequirePermission(Permission.KickMembers);
+        app.MapPost("/{serverId}/bans/{targetUserId}", BanMember).RequirePermission(Permission.BanMembers);
+
         return app;
     }
         private static async Task<IResult> UpdateRoleOrder(string serverId, UpdateRoleOrderRequest request, IRoleService service,
@@ -169,6 +172,22 @@ public static class ServersEndpoints
     {
         var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
         var result = await service.RemoveRoleAsync(serverId, userId, targetUserId, roleId, ctx.RequestAborted);
+        return responseBuilder.BuildResponse(result);
+    }
+
+    private static async Task<IResult> KickMember(string serverId, string targetUserId, IMemberService service,
+        HttpContext ctx, IResponseBuilderService responseBuilder)
+    {
+        var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
+        var result = await service.KickMemberAsync(serverId, userId, targetUserId, ctx.RequestAborted);
+        return responseBuilder.BuildResponse(result);
+    }
+
+    private static async Task<IResult> BanMember(string serverId, string targetUserId, IMemberService service,
+        HttpContext ctx, IResponseBuilderService responseBuilder)
+    {
+        var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
+        var result = await service.BanMemberAsync(serverId, userId, targetUserId, ctx.RequestAborted);
         return responseBuilder.BuildResponse(result);
     }
 

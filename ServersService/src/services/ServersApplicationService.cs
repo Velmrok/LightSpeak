@@ -130,6 +130,45 @@ public class ServersApplicationService(AppDbContext db, IProfileClient profileCl
         );
         return CallResult.Success(section, response);
     }
+    public async Task<CallResult<JoinServerResponse>> JoinServerAsync(string code, string userId, CancellationToken cancellationToken)
+    {
+        var invite = await db.ServerInvites.FirstOrDefaultAsync(i => i.Code == code, cancellationToken);
+        if (invite is null || invite.ExpiresAt <= DateTime.UtcNow)
+        {
+            var error = new AppError(DomainErrorCode.NotFound, "Invite.NotFound", "Invite does not exist or has expired.");
+            return CallResult.Fail(section, error);
+        }
+
+        var isBanned = await db.ServerBans.AnyAsync(b => b.ServerId == invite.ServerId && b.UserId == userId, cancellationToken);
+        if (isBanned)
+        {
+            var error = new AppError(DomainErrorCode.Forbidden, "Invite.Banned", "You are banned from this server.");
+            return CallResult.Fail(section, error);
+        }
+
+        var isMember = await db.Members.AnyAsync(m => m.ServerId == invite.ServerId && m.UserId == userId, cancellationToken);
+        if (isMember)
+        {
+            var error = new AppError(DomainErrorCode.Conflict, "Invite.AlreadyMember", "You are already a member of this server.");
+            return CallResult.Fail(section, error);
+        }
+
+        var user = await GetUserSnapshot(userId, cancellationToken);
+        if (!user.IsSuccess) return user.AsFailure();
+
+        var everyoneRole = await db.Roles.FirstAsync(r => r.ServerId == invite.ServerId && r.Name == DefaultRoles.EveryoneRoleName, cancellationToken);
+        db.Members.Add(new Member
+        {
+            UserId = userId,
+            ServerId = invite.ServerId,
+            Roles = [everyoneRole],
+        });
+        await db.SaveChangesAsync(cancellationToken);
+        await eventPublisher.PublishEventAsync(new UserJoinedServerEvent(userId, invite.ServerId), cancellationToken);
+
+        return CallResult.Success(section, new JoinServerResponse(invite.ServerId));
+    }
+
     private async Task<CallResult<UserSnapshot>> GetUserSnapshot(string userId, CancellationToken cancellationToken)
     {
         var user = await db.UserSnapshots.FirstOrDefaultAsync(m => m.Id == userId, cancellationToken);

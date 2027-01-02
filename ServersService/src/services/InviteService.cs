@@ -15,7 +15,7 @@ public class InviteService(AppDbContext db, IConfiguration configuration) : IInv
     private const string codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
     private const int codeLength = 8;
 
-    private string BuildJoinUrl(string code) => $"{configuration["ClientUrl"]}/invite/{code}";
+    private string BuildJoinUrl(string code) => $"{configuration["ClientUrl"]}/invite?code={code}";
 
     public async Task<CallResult<InviteDto>> CreateInviteAsync(string serverId, string userId, CreateInviteRequest request, CancellationToken ct)
     {

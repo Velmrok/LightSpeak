@@ -17,7 +17,9 @@
                 "ReadOnChannel": "Czytanie kanałów",
                 "WriteOnChannel": "Pisanie na kanałach",
                 "ManageChannels": "Zarządzanie kanałami",
-                "ManageRoles": "Zarządzanie rolami"
+                "ManageRoles": "Zarządzanie rolami",
+                "KickMembers": "Wyrzucanie członków",
+                "BanMembers": "Banowanie członków"
             },
             "readonly": "Tylko do odczytu",
             "newRole": "Nowa rola",
@@ -103,6 +105,36 @@
                     "confirm": "Usuń",
                     "error": "Nie udało się usunąć użytkownika."
                 }
+            }
+        },
+        "members": {
+            "searchPlaceholder": "Szukaj po nicku",
+            "count": "Członkowie: {{count}}",
+            "empty": "Brak członków pasujących do wyszukiwania.",
+            "assignRoles": "Przypisz role",
+            "kick": "Wyrzuć",
+            "ban": "Zbanuj",
+            "rolesDialog": {
+                "title": "Role użytkownika {{username}}",
+                "selectPlaceholder": "Wybierz rolę",
+                "assign": "Przypisz",
+                "current": "Obecne role",
+                "remove": "Usuń rolę",
+                "error": "Nie udało się zmienić ról."
+            },
+            "kickDialog": {
+                "title": "Wyrzuć członka",
+                "message": "Na pewno wyrzucić {{username}} z serwera?",
+                "confirm": "Wyrzuć",
+                "error": "Nie udało się wyrzucić członka.",
+                "success": "Wyrzucono {{username}}."
+            },
+            "banDialog": {
+                "title": "Zbanuj członka",
+                "message": "Na pewno zbanować {{username}}? Nie będzie mógł ponownie dołączyć.",
+                "confirm": "Zbanuj",
+                "error": "Nie udało się zbanować członka.",
+                "success": "Zbanowano {{username}}."
             }
         }
     },

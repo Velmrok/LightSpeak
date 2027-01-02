@@ -17,7 +17,9 @@
                 "ReadOnChannel": "Read channels",
                 "WriteOnChannel": "Write on channels",
                 "ManageChannels": "Manage channels",
-                "ManageRoles": "Manage roles"
+                "ManageRoles": "Manage roles",
+                "KickMembers": "Kick members",
+                "BanMembers": "Ban members"
             },
             "readonly": "Read-only",
             "newRole": "New role",
@@ -103,6 +105,36 @@
                     "confirm": "Delete",
                     "error": "Failed to delete the user."
                 }
+            }
+        },
+        "members": {
+            "searchPlaceholder": "Search by username",
+            "count": "Members: {{count}}",
+            "empty": "No members match the search.",
+            "assignRoles": "Assign roles",
+            "kick": "Kick",
+            "ban": "Ban",
+            "rolesDialog": {
+                "title": "Roles of {{username}}",
+                "selectPlaceholder": "Select a role",
+                "assign": "Assign",
+                "current": "Current roles",
+                "remove": "Remove role",
+                "error": "Failed to update roles."
+            },
+            "kickDialog": {
+                "title": "Kick member",
+                "message": "Are you sure you want to kick {{username}} from the server?",
+                "confirm": "Kick",
+                "error": "Failed to kick the member.",
+                "success": "{{username}} was kicked."
+            },
+            "banDialog": {
+                "title": "Ban member",
+                "message": "Are you sure you want to ban {{username}}? They will not be able to rejoin.",
+                "confirm": "Ban",
+                "error": "Failed to ban the member.",
+                "success": "{{username}} was banned."
             }
         }
     },

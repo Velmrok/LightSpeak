@@ -119,9 +119,13 @@
     color: $text;
     padding: 8px 14px;
 
-    &:hover {
+    &:hover:not(:disabled) {
         background: $primary-hover;
        
+    }
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
     }
 }
 

@@ -23,6 +23,9 @@
         @if (username.touched && username.hasError('required')) {
                 <span class="error">{{ t('auth.usernameRequired') }}</span>
             }
+        @if (username.touched && username.hasError('minlength')) {
+                <span class="error">{{ t('auth.usernameTooShort') }}</span>
+            }
     </label>
 
     <label class="field">

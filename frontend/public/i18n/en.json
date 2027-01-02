@@ -160,6 +160,7 @@
         "invalidCredentials": "Invalid username or password.",
         "userAlreadyExists": "A user with this username already exists.",
         "usernameRequired": "Username is required.",
+        "usernameTooShort": "Username is too short.",
         "emailRequired": "E-mail is required.",
         "emailInvalid": "Invalid e-mail address.",
         "passwordRequired": "Password is required.",

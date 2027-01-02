@@ -22,7 +22,7 @@ export class AdminUserFormComponent {
   public userId = input<string>();
   protected isEdit = computed(() => !!this.userId());
   protected form = this.fb.group({
-    username: [null as string | null, Validators.required],
+    username: [null as string | null, [Validators.required, Validators.minLength(3)]],
     email: [null as string | null, [Validators.required, Validators.email]],
     password: [null as string | null, this.isEdit() ? [] : [Validators.required]],
     roles: this.fb.control<string[] | null>(null),
@@ -65,15 +65,17 @@ export class AdminUserFormComponent {
       this.adminPanelService.updateUser(this.userId()!, this.form.getRawValue()).subscribe(() => {
         this.submitting.set(false);
         this.router.navigate(['/admin/users', this.userId()]);
+        this.toastService.success(this.transoloco.translate("success"))
       });
     } else {
       const { username, email, password, roles } = this.form.getRawValue();
       this.adminPanelService.createUser({ username: username!, email: email!, password: password!, roles }).subscribe((id) => {
         this.submitting.set(false);
         this.router.navigate(['/admin/users', id]);
+        this.toastService.success(this.transoloco.translate("success"))
       });
     }
-    this.toastService.success(this.transoloco.translate("success"))
+    
     
   }
   private resetForm(): void {

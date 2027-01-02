@@ -6,7 +6,9 @@
         </a>
         <div class="server-info">
             <span class="server-name">{{ serverName() }}</span>
-            <span class="invite-btn">+</span>
+            @if (perms().has('ManageInvites')) {
+            <button class="btn-reset invite-btn" type="button" (click)="openInvite()">+</button>
+            }
         </div>
         </div>
     </div>

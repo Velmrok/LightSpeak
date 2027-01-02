@@ -1,4 +1,5 @@
 import { Component,  computed,  inject,  input } from '@angular/core';
+import { Dialog } from '@angular/cdk/dialog';
 import { ChannelSummary } from '../../../models/server';
 import { ChannelButtonComponent } from './channel-button/channel-button.component';
 import { ChannelService } from '../../../services/channel-service';
@@ -6,6 +7,7 @@ import { AddChannelButtonComponent } from './add-channel-button/add-channel-butt
 import { ServersService } from '../../../services/servers-service';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
+import { InviteCreateFormComponent, InviteCreateFormData } from '../invite-create-form/invite-create-form.component';
 
 @Component({
   imports: [ChannelButtonComponent, AddChannelButtonComponent, MatIcon, RouterLink],
@@ -21,5 +23,13 @@ export class ChannelListComponent {
   protected selectedChannelId = computed(() => this.channelService.getSelectedChannel(this.serverId()));
   private serversService = inject(ServersService);
   protected perms = computed(() => this.serversService.permissionsFor(this.serverId()));
+  private dialog = inject(Dialog);
+
+  protected openInvite(): void {
+    this.dialog.open<void, InviteCreateFormData>(InviteCreateFormComponent, {
+      data: { serverId: this.serverId() },
+      backdropClass: 'app-backdrop',
+    });
+  }
 
 }

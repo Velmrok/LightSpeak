@@ -1,0 +1,37 @@
+@use 'variables' as *;
+
+.message {
+  color: $text;
+  margin: 0;
+}
+
+.cancel-btn {
+  background: $surface-sunken;
+  border: 1px solid $border-sunken;
+  border-radius: 8px;
+  padding: 8px 16px;
+
+  &:hover {
+    background: $surface-hover;
+  }
+}
+
+.confirm-btn {
+  background: $close-button;
+  border-radius: 8px;
+  color: white;
+  padding: 8px 16px;
+
+  &:hover:not(:disabled) {
+    background: $close-button-hover;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.error {
+  color: $error;
+}

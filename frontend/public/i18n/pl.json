@@ -116,11 +116,10 @@
             "ban": "Zbanuj",
             "rolesDialog": {
                 "title": "Role użytkownika {{username}}",
-                "selectPlaceholder": "Wybierz rolę",
-                "assign": "Przypisz",
-                "current": "Obecne role",
-                "remove": "Usuń rolę",
-                "error": "Nie udało się zmienić ról."
+                "save": "Zapisz",
+                "empty": "Nie masz ról, które możesz przypisać.",
+                "error": "Nie udało się zmienić ról.",
+                "success": "Zaktualizowano role użytkownika {{username}}."
             },
             "kickDialog": {
                 "title": "Wyrzuć członka",

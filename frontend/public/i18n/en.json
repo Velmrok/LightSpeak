@@ -116,11 +116,10 @@
             "ban": "Ban",
             "rolesDialog": {
                 "title": "Roles of {{username}}",
-                "selectPlaceholder": "Select a role",
-                "assign": "Assign",
-                "current": "Current roles",
-                "remove": "Remove role",
-                "error": "Failed to update roles."
+                "save": "Save",
+                "empty": "You have no roles you can assign.",
+                "error": "Failed to update roles.",
+                "success": "Roles of {{username}} updated."
             },
             "kickDialog": {
                 "title": "Kick member",

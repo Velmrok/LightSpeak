@@ -1,0 +1,19 @@
+<app-modal-shell *transloco="let t" [title]="t('settings.members.rolesDialog.title', { username: data.username })" width="400px">
+  @for (role of roles; track role.id) {
+    <label class="role">
+      <input type="checkbox" [checked]="selectedIds().includes(role.id)" (change)="toggle(role.id)" />
+      <span [style.color]="role.color">{{ role.name }}</span>
+    </label>
+  } @empty {
+    <p class="empty">{{ t('settings.members.rolesDialog.empty') }}</p>
+  }
+
+  @if (error()) {
+    <p class="error">{{ t('settings.members.rolesDialog.error') }}</p>
+  }
+
+  <ng-container modal-actions>
+    <button class="btn-reset cancel-btn" type="button" (click)="cancel()" >{{ t('common.cancel') }}</button>
+    <button class="btn-reset submit-btn" type="button" [disabled]="saving()" (click)="save()" [disabled]="!touched()">{{ t('settings.members.rolesDialog.save') }}</button>
+  </ng-container>
+</app-modal-shell>

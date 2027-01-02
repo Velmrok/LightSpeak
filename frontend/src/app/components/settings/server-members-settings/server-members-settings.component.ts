@@ -51,7 +51,7 @@ export class ServerMembersSettingsComponent {
   protected openRoles(member: Member): void {
     this.dialog.open<void, MemberRolesDialogData>(MemberRolesDialogComponent, {
       backdropClass: 'app-backdrop',
-      data: { serverId: this.serverId(), userId: member.id },
+      data: { serverId: this.serverId(), userId: member.id, username: member.username },
     });
   }
 

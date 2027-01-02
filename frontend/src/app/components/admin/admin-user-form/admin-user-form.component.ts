@@ -6,6 +6,7 @@ import { GLOBAL_ROLES, GlobalRole } from '../../../models/user';
 import { Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ToastService } from '../../../services/toast.service';
+import { map } from 'rxjs';
 
 @Component({
   imports: [TranslocoDirective, ReactiveFormsModule],
@@ -27,6 +28,9 @@ export class AdminUserFormComponent {
     password: [null as string | null, this.isEdit() ? [] : [Validators.required]],
     roles: this.fb.control<string[] | null>(null),
   });
+  protected initialValue = signal(this.form.getRawValue());
+  protected currentValue = toSignal(this.form.valueChanges.pipe(map(()=>this.form.getRawValue())),{initialValue:this.initialValue()})
+  protected valueChanged = computed(()=>JSON.stringify(this.currentValue())!==JSON.stringify(this.initialValue()));
   private roles = toSignal(this.form.controls.roles.valueChanges, { initialValue: null });
   protected submitting = signal(false);
   protected readonly globalRoles = GLOBAL_ROLES;
@@ -90,6 +94,7 @@ export class AdminUserFormComponent {
           roles: details.roles,
           password: null,
         });
+        this.initialValue.set(this.form.getRawValue());
       });
     } else {
       this.form.reset();

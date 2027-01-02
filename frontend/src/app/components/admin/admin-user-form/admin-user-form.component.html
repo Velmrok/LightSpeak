@@ -60,10 +60,10 @@
         }
     </fieldset>
     <div class="actions">
-        <button class="btn-reset reset-form" type="button" [disabled]="form.pristine || submitting()" (click)="resetForm()">
+        <button class="btn-reset reset-form" type="button" [disabled]="form.pristine || submitting() || !valueChanged()" (click)="resetForm()">
             {{ t('common.resetForm') }}
         </button>
-        <button class="btn-reset submit" type="submit" [disabled]="form.invalid || submitting()">
+        <button class="btn-reset submit" type="submit" [disabled]="form.invalid || submitting() || form.pristine || !valueChanged()">
             {{ isEdit() ? t('settings.admin.confirm') : t('settings.admin.userForm.create') }}
         </button>
     </div>

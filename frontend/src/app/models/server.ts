@@ -52,6 +52,13 @@ export interface Role {
   permissions: Permission[];
   color: string;
 }
+export interface Ban {
+  userId: string;
+  username: string;
+  avatarUrl: string;
+  bannedById: string;
+  createdAt: string;
+}
 export interface PatchRoleRequest {
   newName?: string;
   newColor?: string;

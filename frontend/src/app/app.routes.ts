@@ -13,9 +13,10 @@ import { inject } from '@angular/core/primitives/di';
 import { HomeService } from './services/home-service';
 import { AppShellComponent } from './components/app-shell/app-shell.component';
 import { ServerSettingsPageComponent } from './pages/server-settings-page/server-settings-page.component';
-import { MEMBERS_CATEGORY, ROLES_CATEGORY } from './pages/server-settings-page/server-settings.categories';
+import { BANS_CATEGORY, MEMBERS_CATEGORY, ROLES_CATEGORY } from './pages/server-settings-page/server-settings.categories';
 import { ServerRolesSettingsComponent } from './components/settings/server-roles-settings/server-roles-settings.component';
 import { ServerMembersSettingsComponent } from './components/settings/server-members-settings/server-members-settings.component';
+import { ServerBansSettingsComponent } from './components/settings/server-bans-settings/server-bans-settings.component';
 import { serverExistsGuard } from './services/guards/serverExistsGuard';
 import { roleGuard } from './services/guards/roleGuard';
 import { AdminPanelPageComponent } from './pages/admin-panel-page/admin-panel-page.component';
@@ -34,6 +35,7 @@ export const routes: Routes = [
         { path: '', redirectTo: ROLES_CATEGORY.route, pathMatch: 'full' },
         { path: ROLES_CATEGORY.route, component: ServerRolesSettingsComponent },
         { path: MEMBERS_CATEGORY.route, component: ServerMembersSettingsComponent },
+        { path: BANS_CATEGORY.route, component: ServerBansSettingsComponent },
     ]},
     {path: 'admin', component: AdminPanelPageComponent, canActivate: [authGuard, roleGuard('admin')], children: [
         { path: '', redirectTo: USERS_CATEGORY.route, pathMatch: 'full' },

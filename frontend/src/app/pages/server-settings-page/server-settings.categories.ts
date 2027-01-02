@@ -12,7 +12,14 @@ export const MEMBERS_CATEGORY: CategorySettings = {
     route: 'members',
     permission: undefined,
 };
+export const BANS_CATEGORY: CategorySettings = {
+    nameKey: 'settings.server.bans',
+    icon: 'block',
+    route: 'bans',
+    permission: undefined,
+};
 export const CATEGORIES: CategorySettings[] = [
     ROLES_CATEGORY,
     MEMBERS_CATEGORY,
+    BANS_CATEGORY,
 ];

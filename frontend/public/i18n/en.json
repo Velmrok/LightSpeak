@@ -2,7 +2,8 @@
     "settings": {
         "server": {
             "roles": "Roles",
-            "members": "Members"
+            "members": "Members",
+            "bans": "Bans"
         },
         "title": "Settings",
         "roles": {
@@ -135,6 +136,14 @@
                 "error": "Failed to ban the member.",
                 "success": "{{username}} was banned."
             }
+        },
+        "bans": {
+            "count": "Banned: {{count}}",
+            "empty": "No banned users.",
+            "loading": "Loading bans...",
+            "loadError": "Failed to load bans.",
+            "unban": "Unban",
+            "success": "{{username}} was unbanned."
         }
     },
     "auth": {

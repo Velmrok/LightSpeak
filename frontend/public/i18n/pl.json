@@ -2,7 +2,8 @@
     "settings": {
         "server": {
             "roles": "Role",
-            "members": "Członkowie"
+            "members": "Członkowie",
+            "bans": "Bany"
         },
         "title": "Ustawienia",
         "roles": {
@@ -135,6 +136,14 @@
                 "error": "Nie udało się zbanować członka.",
                 "success": "Zbanowano {{username}}."
             }
+        },
+        "bans": {
+            "count": "Zbanowani: {{count}}",
+            "empty": "Brak zbanowanych użytkowników.",
+            "loading": "Ładowanie banów...",
+            "loadError": "Nie udało się pobrać banów.",
+            "unban": "Odbanuj",
+            "success": "Odbanowano {{username}}."
         }
     },
     "auth": {

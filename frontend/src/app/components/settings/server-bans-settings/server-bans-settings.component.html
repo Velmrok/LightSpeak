@@ -1,0 +1,29 @@
+<div *transloco="let t" class="panel">
+    <div class="toolbar">
+        <span class="count">{{ t('settings.bans.count', { count: bans.value()?.length ?? 0 }) }}</span>
+    </div>
+
+    <div class="ban-list">
+        @if (bans.error()) {
+        <p class="state error">{{ t('settings.bans.loadError') }}</p>
+        } @else if (bans.value(); as list) {
+        @for (ban of list; track ban.userId) {
+        <div class="ban">
+            <img [src]="ban.avatarUrl" [alt]="t('common.userAvatar')" class="avatar" />
+            <span class="username">{{ ban.username }}</span>
+            <span class="date">{{ ban.createdAt | date: 'medium' }}</span>
+
+            @if (canUnban()) {
+            <button class="btn-reset action-btn" type="button" [disabled]="unbanningId() === ban.userId" (click)="unban(ban)">
+                {{ t('settings.bans.unban') }}
+            </button>
+            }
+        </div>
+        } @empty {
+        <p class="state">{{ t('settings.bans.empty') }}</p>
+        }
+        } @else {
+        <p class="state">{{ t('settings.bans.loading') }}</p>
+        }
+    </div>
+</div>

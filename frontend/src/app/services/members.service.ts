@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { Observable, tap } from 'rxjs';
-import { EVERYONE_ROLE_NAME, OWNER_ROLE_NAME, Role } from '../models/server';
+import { map, Observable, tap } from 'rxjs';
+import { ApiResponse } from '../models/api.response';
+import { Ban, EVERYONE_ROLE_NAME, OWNER_ROLE_NAME, Role } from '../models/server';
 import { Member } from '../models/user';
 import { AuthService } from './auth-service';
 import { RolesService } from './roles.service';
@@ -51,6 +52,16 @@ export class MembersService {
     return this.http
       .post<void>(`/api/servers/${serverId}/bans/${userId}`, {})
       .pipe(tap(() => this.serversService.removeMember(serverId, userId)));
+  }
+
+  public getBans(serverId: string): Observable<Ban[]> {
+    return this.http
+      .get<ApiResponse<{ bans: Ban[] }>>(`/api/servers/${serverId}/bans`)
+      .pipe(map((res) => res.data.bans.map((b) => ({ ...b, avatarUrl: b.avatarUrl || '/images/default-avatar.svg' }))));
+  }
+
+  public unban(serverId: string, userId: string): Observable<void> {
+    return this.http.delete<void>(`/api/servers/${serverId}/bans/${userId}`);
   }
 
   private isOwner(serverId: string, member: Member): boolean {

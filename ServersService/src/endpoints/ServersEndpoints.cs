@@ -36,6 +36,8 @@ public static class ServersEndpoints
 
         app.MapDelete("/{serverId}/members/{targetUserId}", KickMember).RequirePermission(Permission.KickMembers);
         app.MapPost("/{serverId}/bans/{targetUserId}", BanMember).RequirePermission(Permission.BanMembers);
+        app.MapGet("/{serverId}/bans", GetBans).RequireAuthorization();
+        app.MapDelete("/{serverId}/bans/{targetUserId}", UnbanMember).RequirePermission(Permission.UnbanMembers);
 
         return app;
     }
@@ -188,6 +190,23 @@ public static class ServersEndpoints
     {
         var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
         var result = await service.BanMemberAsync(serverId, userId, targetUserId, ctx.RequestAborted);
+        return responseBuilder.BuildResponse(result);
+    }
+
+    private static async Task<IResult> GetBans(string serverId, IMemberService service,
+        HttpContext ctx, IResponseBuilderService responseBuilder)
+    {
+        var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
+        var result = await service.GetBansAsync(serverId, userId, ctx.RequestAborted);
+
+        var data = result.Data;
+        return responseBuilder.BuildResponse(HttpStatusCode.OK, result, () => data!);
+    }
+
+    private static async Task<IResult> UnbanMember(string serverId, string targetUserId, IMemberService service,
+        HttpContext ctx, IResponseBuilderService responseBuilder)
+    {
+        var result = await service.UnbanMemberAsync(serverId, targetUserId, ctx.RequestAborted);
         return responseBuilder.BuildResponse(result);
     }
 

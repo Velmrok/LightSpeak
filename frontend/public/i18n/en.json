@@ -235,6 +235,9 @@
                 "10080": "7 days",
                 "43200": "30 days"
             }
+        },
+        "join": {
+            "error": "Could not join the server."
         }
     }
 }

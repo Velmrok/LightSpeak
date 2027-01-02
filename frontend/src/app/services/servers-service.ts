@@ -4,7 +4,7 @@ import { CreateServerRequest, CreateServerResponse } from '../models/api/create.
 import { tap } from 'rxjs/internal/operators/tap';
 import { HttpClient } from '@angular/common/http';
 import { ApiResponse } from '../models/api.response';
-import { map, Observable, of } from 'rxjs';
+import { map, Observable, of, switchMap } from 'rxjs';
 import { Section } from '../models/section';
 import { Member } from '../models/user';
 import { NO_PERMISSIONS, PermissionSet } from './permission-set';
@@ -41,6 +41,17 @@ return result;
         return this.http.post<ApiResponse<CreateServerResponse>>('/api/servers', request).pipe(
             tap((res) => this.add({ id: res.data.serverId, name: request.name, avatarUrl: '' }))
         );
+    }
+    public join(code: string): Observable<string> {
+        return this.http
+            .post<ApiResponse<{ serverId: string }>>('/api/servers/join', {}, { params: { code } })
+            .pipe(
+                map((res) => res.data.serverId),
+                switchMap((id) => this.refreshServerDetails(id).pipe(
+                    tap((d) => this.add({ id: d.id, name: d.name, avatarUrl: d.avatarUrl })),
+                    map(() => id),
+                )),
+            );
     }
     public createInvite(serverId: string, lifetimeMinutes: number): Observable<Invite> {
         return this.http

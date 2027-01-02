@@ -234,6 +234,9 @@
                 "10080": "7 dniach",
                 "43200": "30 dniach"
             }
+        },
+        "join": {
+            "error": "Nie udało się dołączyć do serwera."
         }
     }
 }

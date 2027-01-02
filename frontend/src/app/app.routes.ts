@@ -19,6 +19,7 @@ import { ServerMembersSettingsComponent } from './components/settings/server-mem
 import { ServerBansSettingsComponent } from './components/settings/server-bans-settings/server-bans-settings.component';
 import { serverExistsGuard } from './services/guards/serverExistsGuard';
 import { roleGuard } from './services/guards/roleGuard';
+import { inviteGuard } from './services/guards/inviteGuard';
 import { AdminPanelPageComponent } from './pages/admin-panel-page/admin-panel-page.component';
 import { USERS_CATEGORY } from './pages/admin-panel-page/admin-panel.categories';
 import { AdminUsersComponent } from './components/admin/admin-users/admin-users.component';
@@ -31,6 +32,7 @@ export const routes: Routes = [
     { path: 'not-found', component: NotFoundPageComponent },
     { path: 'login', component: AuthPageComponent, data: { mode: 'login' } },
     { path: 'register', component: AuthPageComponent, data: { mode: 'register' } },
+    { path: 'invite', canActivate: [authGuard, inviteGuard], children: [] },
     {path: 'servers/:serverId/settings', component: ServerSettingsPageComponent, canActivate: [authGuard, serverExistsGuard], children: [
         { path: '', redirectTo: ROLES_CATEGORY.route, pathMatch: 'full' },
         { path: ROLES_CATEGORY.route, component: ServerRolesSettingsComponent },

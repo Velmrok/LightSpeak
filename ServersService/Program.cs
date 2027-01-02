@@ -43,6 +43,7 @@ builder.Services.AddScoped<IPermissionService, PermissionService>();
 builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>(); 
 builder.Services.AddScoped<IRoleService, RoleService>();
 builder.Services.AddScoped<IMemberService, MemberService>();
+builder.Services.AddScoped<IInviteService, InviteService>();
 builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, AuthResultHandler>();
 builder.Services.AddScoped<IChannelStrategy, DmChannelStrategy>();
 builder.Services.AddScoped<IChannelStrategy, ServerChannelStrategy>();

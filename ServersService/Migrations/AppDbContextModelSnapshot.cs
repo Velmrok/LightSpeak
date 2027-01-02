@@ -197,6 +197,32 @@ namespace ServersService.Migrations
                     b.ToTable("ServerBans");
                 });
 
+            modelBuilder.Entity("ServersService.src.models.ServerInvite", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedById")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ServerId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Code");
+
+                    b.HasIndex("ServerId");
+
+                    b.ToTable("ServerInvites");
+                });
+
             modelBuilder.Entity("ServersService.src.models.UserSnapshot", b =>
                 {
                     b.Property<string>("Id")
@@ -320,6 +346,17 @@ namespace ServersService.Migrations
                 });
 
             modelBuilder.Entity("ServersService.src.models.ServerBan", b =>
+                {
+                    b.HasOne("ServersService.src.models.Server", "Server")
+                        .WithMany()
+                        .HasForeignKey("ServerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Server");
+                });
+
+            modelBuilder.Entity("ServersService.src.models.ServerInvite", b =>
                 {
                     b.HasOne("ServersService.src.models.Server", "Server")
                         .WithMany()

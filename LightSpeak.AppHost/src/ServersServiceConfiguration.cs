@@ -15,6 +15,7 @@ public static class ServersServiceConfiguration
             .WithEnvironment("AuthSettings__Authority", p.ClientAuthority)
             .WithEnvironment("AuthSettings__Audience", p.ClientAudience)
             .WithEnvironment("IsTesting", s.IsTesting.ToString())
+            .WithEnvironment("ClientUrl", p.ClientUrl)
             .WaitFor(a.PostgresServer)
             .WaitFor(a.ServersDatabase)
             .WaitFor(a.RabbitMQ);

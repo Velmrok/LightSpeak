@@ -14,6 +14,7 @@ public enum Permission : long
     KickMembers = 1L << 4,
     BanMembers = 1L << 5,
     UnbanMembers = 1L << 6,
+    ManageInvites = 1L << 7,
 
     UnreachableRolePermission = 1L << 63,
     All = ~0L & ~UnreachableRolePermission

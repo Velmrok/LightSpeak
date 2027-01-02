@@ -39,6 +39,11 @@ public static class ServersEndpoints
         app.MapGet("/{serverId}/bans", GetBans).RequireAuthorization();
         app.MapDelete("/{serverId}/bans/{targetUserId}", UnbanMember).RequirePermission(Permission.UnbanMembers);
 
+        app.MapPost("/{serverId}/invites", CreateInvite).RequirePermission(Permission.ManageInvites);
+        app.MapGet("/{serverId}/invites", GetInvites).RequirePermission(Permission.ManageInvites);
+        app.MapDelete("/{serverId}/invites/{code}", CancelInvite).RequirePermission(Permission.ManageInvites);
+        app.MapPost("/join", JoinServer).RequireAuthorization();
+
         return app;
     }
         private static async Task<IResult> UpdateRoleOrder(string serverId, UpdateRoleOrderRequest request, IRoleService service,
@@ -198,6 +203,42 @@ public static class ServersEndpoints
     {
         var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
         var result = await service.GetBansAsync(serverId, userId, ctx.RequestAborted);
+
+        var data = result.Data;
+        return responseBuilder.BuildResponse(HttpStatusCode.OK, result, () => data!);
+    }
+
+    private static async Task<IResult> CreateInvite(string serverId, CreateInviteRequest request, IInviteService service,
+        HttpContext ctx, IResponseBuilderService responseBuilder)
+    {
+        var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
+        var result = await service.CreateInviteAsync(serverId, userId, request, ctx.RequestAborted);
+
+        var data = result.Data;
+        return responseBuilder.BuildResponse(HttpStatusCode.Created, result, () => data!);
+    }
+
+    private static async Task<IResult> GetInvites(string serverId, IInviteService service,
+        HttpContext ctx, IResponseBuilderService responseBuilder)
+    {
+        var result = await service.GetInvitesAsync(serverId, ctx.RequestAborted);
+
+        var data = result.Data;
+        return responseBuilder.BuildResponse(HttpStatusCode.OK, result, () => data!);
+    }
+
+    private static async Task<IResult> CancelInvite(string serverId, string code, IInviteService service,
+        HttpContext ctx, IResponseBuilderService responseBuilder)
+    {
+        var result = await service.CancelInviteAsync(serverId, code, ctx.RequestAborted);
+        return responseBuilder.BuildResponse(result);
+    }
+
+    private static async Task<IResult> JoinServer(string code, IServersApplicationService service,
+        HttpContext ctx, IResponseBuilderService responseBuilder)
+    {
+        var userId = ctx.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value!;
+        var result = await service.JoinServerAsync(code, userId, ctx.RequestAborted);
 
         var data = result.Data;
         return responseBuilder.BuildResponse(HttpStatusCode.OK, result, () => data!);

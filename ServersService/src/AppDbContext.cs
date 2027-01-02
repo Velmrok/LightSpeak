@@ -18,6 +18,7 @@ public class AppDbContext : DbContext
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<ChannelPermissionOverwrite> ChannelPermissionOverwrites => Set<ChannelPermissionOverwrite>();
     public DbSet<ServerBan> ServerBans => Set<ServerBan>();
+    public DbSet<ServerInvite> ServerInvites => Set<ServerInvite>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -76,6 +77,14 @@ public class AppDbContext : DbContext
             .HasOne(b => b.Server)
             .WithMany()
             .HasForeignKey(b => b.ServerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<ServerInvite>()
+            .HasKey(i => i.Code);
+        modelBuilder.Entity<ServerInvite>()
+            .HasOne(i => i.Server)
+            .WithMany()
+            .HasForeignKey(i => i.ServerId)
             .OnDelete(DeleteBehavior.Cascade);
 
        

@@ -20,7 +20,8 @@
                 "ManageChannels": "Manage channels",
                 "ManageRoles": "Manage roles",
                 "KickMembers": "Kick members",
-                "BanMembers": "Ban members"
+                "BanMembers": "Ban members",
+                "ManageInvites": "Manage invites"
             },
             "readonly": "Read-only",
             "newRole": "New role",
@@ -214,5 +215,26 @@
         "default": "An unexpected error has occurred."
     },
     "unexpectedError": "Something went wrong. Please try again.",
-    "success": "Success!"
+    "success": "Success!",
+    "invites": {
+        "create": {
+            "title": "Invite to server",
+            "lifetime": "Expires after",
+            "link": "Invite link",
+            "copy": "Copy",
+            "copied": "Link copied.",
+            "generate": "Generate link",
+            "regenerate": "Generate new link",
+            "error": "Failed to create the invite.",
+            "lifetimes": {
+                "30": "30 minutes",
+                "60": "1 hour",
+                "360": "6 hours",
+                "720": "12 hours",
+                "1440": "1 day",
+                "10080": "7 days",
+                "43200": "30 days"
+            }
+        }
+    }
 }

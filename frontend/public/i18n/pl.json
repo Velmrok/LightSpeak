@@ -20,7 +20,8 @@
                 "ManageChannels": "Zarządzanie kanałami",
                 "ManageRoles": "Zarządzanie rolami",
                 "KickMembers": "Wyrzucanie członków",
-                "BanMembers": "Banowanie członków"
+                "BanMembers": "Banowanie członków",
+                "ManageInvites": "Zarządzanie zaproszeniami"
             },
             "readonly": "Tylko do odczytu",
             "newRole": "Nowa rola",
@@ -213,5 +214,26 @@
     "errors": {
         "default": "Wystąpił nieoczekiwany błąd."
     },
-    "unexpectedError": "Coś poszło nie tak. Spróbuj ponownie."
+    "unexpectedError": "Coś poszło nie tak. Spróbuj ponownie.",
+    "invites": {
+        "create": {
+            "title": "Zaproś na serwer",
+            "lifetime": "Wygasa po",
+            "link": "Link z zaproszeniem",
+            "copy": "Kopiuj",
+            "copied": "Skopiowano link.",
+            "generate": "Generuj link",
+            "regenerate": "Generuj nowy link",
+            "error": "Nie udało się utworzyć zaproszenia.",
+            "lifetimes": {
+                "30": "30 minutach",
+                "60": "1 godzinie",
+                "360": "6 godzinach",
+                "720": "12 godzinach",
+                "1440": "1 dniu",
+                "10080": "7 dniach",
+                "43200": "30 dniach"
+            }
+        }
+    }
 }

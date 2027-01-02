@@ -1,5 +1,5 @@
 import { computed, inject, Service, signal } from '@angular/core';
-import { ChannelSummary, Role, ServerDetails, ServerSummary } from '../models/server';
+import { ChannelSummary, Invite, Role, ServerDetails, ServerSummary } from '../models/server';
 import { CreateServerRequest, CreateServerResponse } from '../models/api/create.server';
 import { tap } from 'rxjs/internal/operators/tap';
 import { HttpClient } from '@angular/common/http';
@@ -41,6 +41,11 @@ return result;
         return this.http.post<ApiResponse<CreateServerResponse>>('/api/servers', request).pipe(
             tap((res) => this.add({ id: res.data.serverId, name: request.name, avatarUrl: '' }))
         );
+    }
+    public createInvite(serverId: string, lifetimeMinutes: number): Observable<Invite> {
+        return this.http
+            .post<ApiResponse<Invite>>(`/api/servers/${serverId}/invites`, { lifetimeMinutes })
+            .pipe(map((res) => res.data));
     }
     public getServerSummary(serverId: string): ServerSummary | null {
         return this.serversSummary().find((s) => s.id === serverId) ?? null;

@@ -59,6 +59,14 @@ export interface Ban {
   bannedById: string;
   createdAt: string;
 }
+export interface Invite {
+  code: string;
+  url: string;
+  createdById: string;
+  createdByUsername: string;
+  createdAt: string;
+  expiresAt: string;
+}
 export interface PatchRoleRequest {
   newName?: string;
   newColor?: string;
@@ -69,8 +77,8 @@ export interface PatchRoleRequest {
 export const INITIAL_CHANNEL_STATE: ChannelState = {
   messages: [], initialized: false, hasMore: true, loading: false, error: null,
 };
-export type Permission = 'WriteOnChannel' | 'ReadOnChannel' | 'ManageChannels' | 'ManageRoles' | 'KickMembers' | 'BanMembers' | 'UnbanMembers';
-export const ALL_PERMISSIONS: Permission[] = ['ReadOnChannel', 'WriteOnChannel', 'ManageChannels', 'ManageRoles', 'KickMembers', 'BanMembers', 'UnbanMembers'];
+export type Permission = 'WriteOnChannel' | 'ReadOnChannel' | 'ManageChannels' | 'ManageRoles' | 'KickMembers' | 'BanMembers' | 'UnbanMembers' | 'ManageInvites';
+export const ALL_PERMISSIONS: Permission[] = ['ReadOnChannel', 'WriteOnChannel', 'ManageChannels', 'ManageRoles', 'KickMembers', 'BanMembers', 'UnbanMembers', 'ManageInvites'];
 
 export const OWNER_ROLE_NAME = 'Owner';
 export const EVERYONE_ROLE_NAME = 'Everyone';

@@ -1,1 +1,40 @@
-<p>server-members-settings works!</p>
+<div *transloco="let t" class="panel">
+    <div class="toolbar">
+        <input class="search"
+               type="search"
+               [value]="query()"
+               [placeholder]="t('settings.members.searchPlaceholder')"
+               (input)="onSearch($event)" />
+        <span class="count">{{ t('settings.members.count', { count: members().length }) }}</span>
+    </div>
+
+    <div class="member-list">
+        @for (item of members(); track item.member.id) {
+        @let member = item.member;
+        <div class="member">
+            <img [src]="member.avatarUrl" [alt]="t('common.userAvatar')" class="avatar" />
+            <span class="username" [style.color]="item.color">{{ member.username }}</span>
+
+            <div class="actions">
+                @if (canManageRoles() && item.canBeManagedByMe) {
+                <button class="btn-reset action-btn" type="button" (click)="openRoles(member)">
+                    {{ t('settings.members.assignRoles') }}
+                </button>
+                }
+                @if (canKick() && item.canBeModeratedByMe) {
+                <button class="btn-reset action-btn danger" type="button" (click)="openAction(member, 'kick')">
+                    {{ t('settings.members.kick') }}
+                </button>
+                }
+                @if (canBan() && item.canBeModeratedByMe) {
+                <button class="btn-reset action-btn danger" type="button" (click)="openAction(member, 'ban')">
+                    {{ t('settings.members.ban') }}
+                </button>
+                }
+            </div>
+        </div>
+        } @empty {
+        <p class="empty">{{ t('settings.members.empty') }}</p>
+        }
+    </div>
+</div>

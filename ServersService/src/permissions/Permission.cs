@@ -11,6 +11,8 @@ public enum Permission : long
     ReadOnChannel = 1L << 1,
     ManageChannels = 1L << 2,
     ManageRoles = 1L << 3,
+    KickMembers = 1L << 4,
+    BanMembers = 1L << 5,
 
     UnreachableRolePermission = 1L << 63,
     All = ~0L & ~UnreachableRolePermission

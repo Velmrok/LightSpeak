@@ -40,6 +40,8 @@ export class ServerRoleFormComponent {
       WriteOnChannel: [false],
       ManageChannels: [false],
       ManageRoles: [false],
+      KickMembers: [false],
+      BanMembers: [false],
     }),
   });
 
@@ -121,6 +123,8 @@ return roles.length ? Math.max(...roles.map((r) => r.priority)) + 1 : 0;
         WriteOnChannel: permissions.includes('WriteOnChannel'),
         ManageChannels: permissions.includes('ManageChannels'),
         ManageRoles: permissions.includes('ManageRoles'),
+        KickMembers: permissions.includes('KickMembers'),
+        BanMembers: permissions.includes('BanMembers'),
       },
     });
   }

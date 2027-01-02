@@ -22,18 +22,17 @@ export class MembersService {
     return this.authService.getUser()?.id === member.id;
   }
 
-  public canManage(serverId: string, member: Member): boolean {
-    const myTop = this.myTopPriority(serverId);
+  public canBeManagedByMe(serverId: string, member: Member): boolean {
     if (this.isMe(member)) return true;
 
-    return myTop < this.topPriority(serverId, member);
+    return this.myTopPriority(serverId) < this.topPriority(serverId, member);
   }
 
-  public canModerate(serverId: string, member: Member): boolean {
-    return !this.isMe(member) && !this.isOwner(serverId, member) && this.canManage(serverId, member);
+  public canBeModeratedByMe(serverId: string, member: Member): boolean {
+    return !this.isMe(member) && !this.isOwner(serverId, member) && this.canBeManagedByMe(serverId, member);
   }
 
-  public getAssignableRoles(serverId: string): Role[] {
+  public getRolesAssignableByMe(serverId: string): Role[] {
     const myTop = this.myTopPriority(serverId);
 
     return this.rolesService

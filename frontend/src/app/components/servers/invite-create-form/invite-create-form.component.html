@@ -1,0 +1,33 @@
+<app-modal-shell *transloco="let t" [title]="t('invites.create.title')" width="400px">
+  <div class="form">
+    <label class="field">
+      <span class="label">{{ t('invites.create.lifetime') }}</span>
+      <select class="input" (change)="onLifetimeChange($event)">
+        @for (minutes of lifetimes; track minutes) {
+          <option [value]="minutes" [selected]="minutes === lifetime()">{{ t('invites.create.lifetimes.' + minutes) }}</option>
+        }
+      </select>
+    </label>
+
+    @if (url(); as link) {
+      <div class="field">
+        <span class="label">{{ t('invites.create.link') }}</span>
+        <div class="link-row">
+          <input class="input" [value]="link" readonly />
+          <button class="btn-reset copy-btn" type="button" (click)="copy()">{{ t('invites.create.copy') }}</button>
+        </div>
+      </div>
+    }
+
+    @if (error()) {
+      <p class="error">{{ t('invites.create.error') }}</p>
+    }
+  </div>
+
+  <ng-container modal-actions>
+    <button class="btn-reset cancel-btn" type="button" (click)="close()">{{ t('common.close') }}</button>
+    <button class="btn-reset submit-btn" type="button" [disabled]="loading()" (click)="generate()">
+      {{ url() ? t('invites.create.regenerate') : t('invites.create.generate') }}
+    </button>
+  </ng-container>
+</app-modal-shell>

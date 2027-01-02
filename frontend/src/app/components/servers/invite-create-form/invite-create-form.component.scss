@@ -1,0 +1,86 @@
+@use 'variables' as *;
+
+app-modal-shell {
+  display: block;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  color: $text-muted;
+  font-size: 0.9rem;
+}
+
+.input {
+  background: $surface-sunken;
+  border: 1px solid $border-sunken;
+  border-radius: 8px;
+  color: $text;
+  min-width: 0;
+  padding: 8px;
+  width: 100%;
+
+  &:focus {
+    border-color: $primary;
+    outline: none;
+  }
+}
+
+.link-row {
+  display: flex;
+  gap: 8px;
+}
+
+.copy-btn {
+  background: $primary;
+  border-radius: 8px;
+  color: white;
+  padding: 8px 12px;
+
+  &:hover {
+    background: $primary-hover;
+  }
+}
+
+.cancel-btn {
+  background: $surface-sunken;
+  border: 1px solid $border-sunken;
+  border-radius: 8px;
+  padding: 8px 16px;
+
+  &:hover {
+    background: $surface-hover;
+  }
+}
+
+.submit-btn {
+  background: $primary;
+  border-radius: 8px;
+  color: white;
+  padding: 8px 16px;
+
+  &:hover:not(:disabled) {
+    background: $primary-hover;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.error {
+  color: $error;
+  margin: 0;
+}

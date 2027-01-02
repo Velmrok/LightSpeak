@@ -157,6 +157,10 @@ public class AdminUsersService(IIdentityAdminClient identity, AppDbContext db) :
 
     public async Task<CallResult> UpdateUserAsync(string actorId, string userId, UpdateUserRequest request, CancellationToken ct)
     {
+        var profile = await db.Profiles.FirstOrDefaultAsync(p => p.Id == userId, ct);
+        if (profile is null)
+            return Fail(DomainErrorCode.NotFound, "Admin.User.NotFound", "User not found.");
+            
         if (IsBlankWhenGiven(request.Username) || IsBlankWhenGiven(request.Email) || IsBlankWhenGiven(request.Password))
             return Fail(DomainErrorCode.Validation, "Admin.User.Update.Invalid", "Username, email and password cannot be empty.");
 
@@ -175,7 +179,12 @@ public class AdminUsersService(IIdentityAdminClient identity, AppDbContext db) :
         if (!update.IsEmpty)
         {
             var updated = await identity.UpdateUserAsync(userId, update, ct);
+        
             if (!updated.IsSuccess) return updated;
+            if (request.Username is not null) profile.Username = request.Username;
+            if (request.Email is not null) profile.Email = request.Email;
+            
+            await db.SaveChangesAsync(ct);
         }
 
         if (request.Password is not null)

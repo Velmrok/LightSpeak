@@ -43,6 +43,7 @@ export class ServerRoleFormComponent {
       KickMembers: [false],
       BanMembers: [false],
       UnbanMembers: [false],
+      ManageInvites: [false],
     }),
   });
 
@@ -127,6 +128,7 @@ return roles.length ? Math.max(...roles.map((r) => r.priority)) + 1 : 0;
         KickMembers: permissions.includes('KickMembers'),
         BanMembers: permissions.includes('BanMembers'),
         UnbanMembers: permissions.includes('UnbanMembers'),
+        ManageInvites: permissions.includes('ManageInvites'),
       },
     });
   }
